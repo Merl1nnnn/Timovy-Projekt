@@ -6,6 +6,7 @@ and it returns English for only 5 of the 40 postings that require it. Rules only
 
 import re
 import unicodedata
+from typing import Callable
 
 
 def fold(s: str) -> str:
@@ -80,6 +81,22 @@ def check_experience(years: int | None, page_text: str) -> int | None:
     return None
 
 
+# ------------------------------------------------------------------ quotes
+
+MAX_QUOTE_CHARS = 220
+
+
+def excerpt(line: str, mentions: Callable[[str], bool]) -> str:
+    """The line without its bullet; a long paragraph is cut to the words around the mention."""
+    line = line.lstrip("-•*·–\u200b ").strip()
+    if len(line) <= MAX_QUOTE_CHARS:
+        return line
+    words = line.split()
+    end = next((i for i in range(1, len(words) + 1) if mentions(" ".join(words[:i]))), len(words))
+    first, last = max(0, end - 14), min(len(words), end + 12)
+    return ("… " if first else "") + " ".join(words[first:last]) + (" …" if last < len(words) else "")
+
+
 # ------------------------------------------------------------------ languages
 
 NICE_MARKERS = ["vyhodou", "(plus)", "plusove body", "nice to have", "a plus", "(bonus)", "bonus points"]
@@ -113,47 +130,44 @@ def languages_from_text(page_text: str) -> dict[str, tuple[bool, str]]:
                     continue
                 nice = (bullet and heading_is_nice) or any(m in clause for m in _LANGUAGE_NICE)
                 if language not in found or (nice and found[language][0]):
-                    found[language] = (not nice, line.lstrip("-•* ").strip())
+                    found[language] = (not nice, excerpt(line, lambda text: pattern.search(fold(text)) is not None))
     return found
 
 
-# ------------------------------------------------------------------ evidence
+# ------------------------------------------------------------------ skill names on the page
 
-_REQUIREMENTS = re.compile(r"poziadavk|pozadujeme|ocakavame|hladame|predpoklady a zrucnosti|znalosti|requirement|must have|"
-                           r"we expect|looking for|you bring|your (?:skills|expertise|profile)|skills|qualification")
-MAX_HEADING_WORDS = 8
 # "znalosť Pythonu", "práca s Dockerom": Slovak case endings on a foreign name. "APIs": English plural.
 _ENDING = "(?:s|u|e|a|y|om|ov|och|ami|mi)?"
 
 
-def _plain(s: str) -> str:
+def plain(s: str) -> str:
     """Letters, digits and + # only, so bullets, dashes and punctuation do not matter: "CI/CD" -> "ci cd"."""
     return " ".join(re.sub(r"[^\w+#]+", " ", fold(s)).split())
 
 
 def name_pattern(names: list[str]) -> re.Pattern[str]:
-    """Matches any of the names as whole words in text processed by _plain."""
+    """Matches any of the names as whole words in text processed by plain."""
     parts = []
-    for name in dict.fromkeys(filter(None, map(_plain, names))):
+    for name in dict.fromkeys(filter(None, map(plain, names))):
         if not name[-1].isalpha() or len(name) < 3:
             ending = ""
+        elif name[-1] == "a" and len(name) >= 4:  # "vo Figme", "znalosť Javy"
+            name, ending = name[:-1], "(?:a|as|e|y|u|ou)"
         else:
             ending = _ENDING if len(name) >= 5 else "s?"
         parts.append(re.escape(name) + ending)
     return re.compile(rf"(?<![\w+#])(?:{'|'.join(parts)})(?![\w+#])" if parts else r"(?!)")
 
 
-def find_evidence(pattern: re.Pattern[str], page_text: str) -> str | None:
-    """The page line that names a skill, preferably one after the requirements heading. None: not on the page."""
-    first = None
-    in_requirements = False
-    for line in page_text.splitlines():
-        plain = _plain(line)
-        if len(plain.split()) <= MAX_HEADING_WORDS and _REQUIREMENTS.search(plain):
-            in_requirements = True
-        if pattern.search(plain):
-            quote = line.lstrip("-•* ").strip()
-            if in_requirements:
-                return quote
-            first = first or quote
-    return first
+_TRAIT = re.compile(
+    r"problem[- ]solv|team ?work|team player|timov|responsib|zodpovedn|samostatn|independen|analytick\w* (?:mysl|schop)|"
+    r"analytic\w* (?:think|skill|mind)|^analytical$|critical thinking|time[- ]management|flexib|creativ|kreativ|"
+    r"proactiv|proaktiv|spolahliv|reliab|dosledn|precizn|trpezliv|patien|empat|curios|zvedav|"
+    r"organi[sz]a(?:tional|cne) (?:skill|schop)|attention to detail|detail[- ]orient|self[- ]|motivat|adaptab|"
+    r"stres|ochota|willing|learning ability|continuous learning|collaborat|strategick\w* mysl|strategic think|"
+    r"orientacia na")
+
+
+def is_trait(skill: str) -> bool:
+    """Personality traits are not skills. Communication is kept: normalisation turns it into a canonical skill."""
+    return _TRAIT.search(fold(skill)) is not None

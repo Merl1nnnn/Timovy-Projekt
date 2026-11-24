@@ -73,7 +73,8 @@ Some facts are not left to the model, because it invents them (`parser/rules.py`
 - **title** comes from the page markup, and **seniority** only from a level named in the title (otherwise empty).
 - **min_experience_years** is kept only if the page states the number; Profesia's own fields are the fallback.
 - **English, German and Slovak** are found by rule, required or nice-to-have.
-- Every skill needs **evidence**: the page line that names it, saved in `skill_evidence`. Skills without evidence move to `unsupported_skills`. Both fields stay local and are not published.
+- Every skill needs **evidence**: a short quote from the page that names it, saved in `skill_evidence` and shown in the dashboard (click a skill in the job details). Skills without evidence move to `unsupported_skills`, which is not published.
+- The page decides between required and nice-to-have (`parser/sections.py`): by section ("Nice to have", "Výhodou je") and by words in the sentence ("… is an advantage", "(optional)"). Skills named only among duties, benefits or the company description are dropped, and so are personality traits.
 
 After a parser change, use `--force` to parse unchanged pages again.
 

@@ -46,7 +46,7 @@ class JobExtraction(_SalaryCheck):
     employment_type: EmploymentType | None
     specialization: Specialization | None
     # Quotes are not requested from the LLM: with them qwen2.5:7b lists far fewer skills (dev F1 0.50 instead
-    # of 0.61) and about a third of the quotes do not name the skill. parser/rules.py:find_evidence finds them.
+    # of 0.61) and about a third of the quotes do not name the skill. parser/sections.py:place_skill finds them.
     required_skills: list[str] = Field(description="Short skill names (1-4 words) from the requirements")
     nice_to_have_skills: list[str] = Field(description="Short skill names marked as an advantage / a plus")
     min_experience_years: int | None = Field(description="Minimum years of required experience; null if not stated")
@@ -72,9 +72,10 @@ class JobPosting(_SalaryCheck):
     specialization: Specialization | None
     required_skills: list[str]  # required skills (technical + English/Slovak/Scrum/Communication)
     nice_to_have_skills: list[str]  # nice-to-have ("výhodou", "a plus"); never overlap with required
-    # skill -> the page line that names it. Stays local: scripts/export_results.py does not publish page text.
+    # skill -> short quote from the page that names it
     skill_evidence: dict[str, str]
-    unsupported_skills: list[str]  # returned by the LLM, not named on the page, removed from the lists above
+    # Returned by the LLM but not named on the page, or only among duties, benefits or the company description.
+    unsupported_skills: list[str]
     min_experience_years: int | None
     education: Education | None
     salary_min: int | None

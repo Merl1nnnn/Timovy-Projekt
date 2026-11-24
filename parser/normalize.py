@@ -6,9 +6,9 @@ commonly used name variants, not the generator's specific templates.
 
 import re
 
-from parser.rules import (NICE_MARKERS, check_experience, find_evidence, fold, languages_from_text, name_pattern,
-                          seniority_from_title)
+from parser.rules import check_experience, fold, is_trait, languages_from_text, name_pattern, seniority_from_title
 from parser.schema import JobExtraction, JobPosting
+from parser.sections import Line, Placement, place_skill, split_sections
 
 # Canonical name -> spelling variants (case-insensitive comparison).
 CANONICAL: dict[str, list[str]] = {
@@ -139,10 +139,9 @@ _SOFT_MENTION: dict[str, re.Pattern[str]] = {
 }
 
 
-def skill_evidence(skill: str, raw: str, page_text: str) -> str | None:
-    """The page line that supports a skill returned by the LLM (by its canonical name, an alias or as written)."""
-    pattern = _SOFT_MENTION.get(skill) or name_pattern([skill, raw, *CANONICAL.get(skill, [])])
-    return find_evidence(pattern, page_text)
+def find_skill(skill: str, raw: str, lines: list[Line]) -> Placement:
+    """Where the page names a skill returned by the LLM (by its canonical name, an alias or as written)."""
+    return place_skill(_SOFT_MENTION.get(skill) or name_pattern([skill, raw, *CANONICAL.get(skill, [])]), lines)
 
 
 def dedupe(items: list[str]) -> list[str]:
@@ -192,27 +191,6 @@ def detect_language(text: str) -> str:
     return "en" if en and en / (en + sk) >= EN_RATIO_THRESHOLD else "sk"
 
 
-def _word_in(phrase: str, text_folded: str) -> bool:
-    return re.search(rf"(?<![a-z0-9]){re.escape(fold(phrase))}(?![a-z0-9])", text_folded) is not None
-
-
-def move_marked_to_nice(required: list[str], nice: list[str], page_text: str) -> tuple[list[str], list[str]]:
-    """A list item marked "(výhodou)", "– a plus" etc. is nice-to-have even if the LLM put it into required.
-
-    Only for bullet lines ("- ..."): in free text a single sentence mixes both kinds.
-    """
-    bullets = [fold(line) for line in page_text.splitlines() if line.startswith("- ")]
-    marked = [b for b in bullets if any(m in b for m in NICE_MARKERS)]
-    unmarked = [b for b in bullets if b not in marked]
-    keep, moved = [], []
-    for skill in required:
-        variants = [skill] + CANONICAL.get(skill, [])
-        in_marked = any(_word_in(v, b) for v in variants for b in marked)
-        in_unmarked = any(_word_in(v, b) for v in variants for b in unmarked)
-        (moved if in_marked and not in_unmarked else keep).append(skill)
-    return keep, dedupe(nice + moved)
-
-
 _AMOUNT = r"(\d{1,2}[  .,]?\d{3})"
 _SALARY_RANGE = re.compile(_AMOUNT + r"\s*[-–]\s*(?:€\s*)?" + _AMOUNT + r"\s*(?:EUR|€)", re.IGNORECASE)
 _SALARY_ONE = re.compile(r"(?:€\s*" + _AMOUNT + r"|" + _AMOUNT + r"\s*(?:EUR|€))", re.IGNORECASE)
@@ -242,31 +220,29 @@ MAX_SKILL_WORDS = 2  # after normalisation, unless CANONICAL knows the name (gol
 
 def normalize(ex: JobExtraction, source_url: str, page_text: str, page_title: str | None = None) -> JobPosting:
     """Raw LLM extraction -> final JobPosting (canonical names, consistent lists, derived fields)."""
+    lines = split_sections(page_text)
     evidence: dict[str, str] = {}
     unsupported: list[str] = []
-
-    def clean(items: list[str]) -> list[str]:
-        out = []
+    required: list[str] = []
+    nice: list[str] = []
+    for items, listed in ((ex.required_skills, required), (ex.nice_to_have_skills, nice)):
         for raw in items:
             if is_experience(raw) or len(raw.split()) > MAX_RAW_WORDS:
                 continue
             skill = normalize_skill(raw)
-            if not skill or skill in LANGUAGES:
+            if not skill or skill in LANGUAGES or is_trait(skill):
                 continue
             if len(skill.split()) > MAX_SKILL_WORDS and skill not in CANONICAL:
                 continue
-            quote = skill_evidence(skill, raw, page_text)
-            if quote is None:
+            place = find_skill(skill, raw, lines)
+            if place.quote is None or place.kind == "outside":
                 unsupported.append(skill)
                 continue
-            evidence[skill] = quote
-            out.append(skill)
-        return dedupe(out)
-
-    required = clean(ex.required_skills)
-    nice = [s for s in clean(ex.nice_to_have_skills)
-            if s.lower() not in {r.lower() for r in required}]  # required takes precedence over nice-to-have
-    required, nice = move_marked_to_nice(required, nice, page_text)
+            evidence[skill] = place.quote
+            # The page decides between the lists; the LLM only when the page does not say.
+            {"required": required, "nice": nice}.get(place.kind, listed).append(skill)
+    required = dedupe(required)
+    nice = [s for s in dedupe(nice) if s.lower() not in {r.lower() for r in required}]
     for language, (is_required, line) in languages_from_text(page_text).items():
         (required if is_required else nice).append(language)
         evidence[language] = line

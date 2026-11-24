@@ -49,7 +49,7 @@ def check(ex: JobPosting, page_text: str) -> QualityReport:
     # Hallucinations: normalize has already removed these skills, but they still say the record is doubtful.
     for skill in ex.unsupported_skills:
         if skill not in SOFT_SKILLS:
-            issues.append((f"skill not found in text: {skill}", 0.15))
+            issues.append((f"skill not found in requirements: {skill}", 0.15))
 
     if not _contains(t, ex.title):
         issues.append(("title not found verbatim in text (translated or invented?)", 0.2))

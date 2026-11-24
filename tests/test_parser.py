@@ -6,10 +6,11 @@ import pytest
 
 from parser.extract import ExtractionError, extract
 from parser.html_text import html_to_text, page_title
-from parser.normalize import (detect_language, move_marked_to_nice, normalize, normalize_location, normalize_skill,
-                              salary_from_text)
+from parser.normalize import detect_language, normalize, normalize_location, normalize_skill, salary_from_text
 from parser.quality import check
-from parser.rules import check_experience, find_evidence, languages_from_text, name_pattern, seniority_from_title
+from parser.rules import (MAX_QUOTE_CHARS, check_experience, excerpt, is_trait, languages_from_text, name_pattern,
+                          seniority_from_title)
+from parser.sections import marked_nice, place_skill, split_sections
 from parser.run import run
 from parser.schema import JobExtraction, llm_json_schema
 
@@ -116,7 +117,7 @@ def test_normalize_location(raw: str | None, city: str | None) -> None:
 def test_normalize_lists_consistency() -> None:
     ex = JobExtraction(**(GOOD | {"required_skills": ["js", "Communication skills", "JavaScript"],
                                   "nice_to_have_skills": ["javascript", "ts"]}))
-    n = normalize(ex, "u", PAGE_TEXT + "\n- dobré komunikačné schopnosti\n- JavaScript, TypeScript")
+    n = normalize(ex, "u", PAGE_TEXT + "\n- dobré komunikačné schopnosti\n- JavaScript, TypeScript (a plus)")
     assert n.required_skills == ["JavaScript", "Communication", "English"]  # English comes from the page rule
     assert n.nice_to_have_skills == ["TypeScript"]  # duplicate of a required skill removed
 
@@ -148,14 +149,69 @@ def test_detect_language_ignores_slovak_site_chrome() -> None:
     assert detect_language(chrome + "Hľadáme posilu do tímu, ktorá má prax. Pracovať budeš s Java a Kafka.") == "sk"
 
 
-def test_marked_bullets_move_to_nice_to_have() -> None:
-    text = "Who we're looking for:\n- Azure\n- dbt – a plus\n- Airflow (bonus)\n- Kafka (výhodou)\n- SQL"
-    req, nice = move_marked_to_nice(["Azure", "dbt", "Airflow", "Kafka", "SQL"], ["Python"], text)
-    assert req == ["Azure", "SQL"]
-    assert nice == ["Python", "dbt", "Airflow", "Kafka"]
-    # free text is left alone: a single sentence there holds both required and nice-to-have skills
-    req, nice = move_marked_to_nice(["Java"], [], "Pracovať budeš s Java. Výhodou je Kafka.")
-    assert req == ["Java"]
+def test_page_decides_between_the_lists() -> None:
+    text = ("Who we're looking for:\n- Azure\n- dbt – a plus\n- Airflow (bonus)\n- Kafka (výhodou)\n- SQL\n"
+            "Nice to have:\n- Docker\nWhat we offer\n- Multisport")
+    reply = GOOD | {"required_skills": ["Azure", "dbt", "Airflow", "Kafka", "Docker", "Multisport"],
+                    "nice_to_have_skills": ["SQL"]}
+    p, _ = extract(FakeClient([json.dumps(reply)]), text, "u")
+    assert p.required_skills == ["Azure", "SQL"]
+    assert p.nice_to_have_skills == ["dbt", "Airflow", "Kafka", "Docker"]
+    assert p.unsupported_skills == ["Multisport"]  # only among benefits
+
+
+@pytest.mark.parametrize("line, nice, required", [
+    ("Experience with Workday is an advantage.", ["Workday"], []),
+    ("Java Spring, Spring Boot on a pro level, Apache Wicket (optional).", ["Apache Wicket"], ["Spring Boot"]),
+    ("Skúsenosti s migráciami na SAP S/4HANA sú výhodou.", ["SAP S/4HANA"], []),
+    ("Experience with RAP, SAP BTP or SAPUI5 is an advantage.", ["RAP", "SAP BTP", "SAPUI5"], []),
+    ("Confident knowledge of SQL. Databricks or Python is a plus.", ["Databricks", "Python"], ["SQL"]),
+    ("MS Office, najmä Excel; skúsenosť s ARIBA, SRM alebo inými je výhodou", ["ARIBA", "SRM"], ["Excel"]),
+    ("Výhodou je znalosť Kafka, Docker", ["Kafka", "Docker"], []),
+    ("Kafka and RabbitMQ, with a basic understanding of brokers, is an advantage.", ["Kafka", "RabbitMQ"], []),
+    ("Java, Kafka is a plus", ["Kafka"], ["Java"]),
+    ("Kafka výhodou, Java", ["Kafka"], ["Java"]),
+    ("Java, CI/CD is a plus", ["CI/CD"], ["Java"]),
+    ("Java a SQL", [], ["Java", "SQL"]),
+])
+def test_marked_nice_in_a_sentence(line: str, nice: list[str], required: list[str]) -> None:
+    for skill in nice:
+        assert marked_nice(name_pattern([skill]), line), skill
+    for skill in required:
+        assert not marked_nice(name_pattern([skill]), line), skill
+
+
+def test_split_sections() -> None:
+    text = ("Dev\nNáplň práce, právomoci a zodpovednosti\n- práca s Java\nZamestnanecké výhody, benefity\n- Multisport\n"
+            "Požiadavky na zamestnanca\n- SQL\nCertifikát výhodou\n- Git\nVýhodou je:\n- Kafka\nInzerujúca spoločnosť\nX")
+    sections = {line.text: line.section for line in split_sections(text)}
+    assert sections["Dev"] == "other" and sections["- práca s Java"] == "duties"
+    assert sections["- Multisport"] == "benefits" and sections["- SQL"] == "required"
+    assert sections["- Git"] == "required"  # "Certifikát výhodou" is an item, not a heading
+    assert sections["- Kafka"] == "nice" and sections["X"] == "company"
+    two_lines = {line.text: line.section for line in split_sections("WHAT WE\nEXPECT\n• SQL\nWHAT WE\nOFFER\n• Gym")}
+    assert two_lines["• SQL"] == "required" and two_lines["• Gym"] == "benefits"
+
+
+def test_duties_are_kept_when_the_page_has_no_requirements_section() -> None:
+    lines = split_sections("Náplň práce\n- vývoj v Java")
+    assert place_skill(name_pattern(["Java"]), lines).kind == "unknown"
+    lines = split_sections("Náplň práce\n- vývoj v Java\nPožiadavky\n- SQL")
+    assert place_skill(name_pattern(["Java"]), lines).kind == "outside"
+
+
+def test_traits_are_not_skills() -> None:
+    for trait in ["Problem-solving", "Team player", "Zodpovednosť", "Analytické myslenie", "Time-management"]:
+        assert is_trait(trait)
+    for skill in ["Communication", "Analytics", "Google Analytics", "Project management", "Testing", "Scrum"]:
+        assert not is_trait(skill)
+
+
+def test_long_quotes_are_cut_around_the_mention() -> None:
+    line = "- " + "slovo " * 100 + "Kafka " + "koniec " * 100
+    quote = excerpt(line, lambda text: "Kafka" in text)
+    assert "Kafka" in quote and quote.startswith("… ") and quote.endswith(" …") and len(quote) <= MAX_QUOTE_CHARS
+    assert excerpt("- Kafka (výhodou)", lambda text: "Kafka" in text) == "Kafka (výhodou)"
 
 
 def test_drops_invented_soft_skills_experience_and_markers() -> None:
@@ -215,13 +271,16 @@ def test_languages_come_from_the_page(text: str, expected: dict[str, bool]) -> N
 
 
 def test_evidence_is_the_page_line_that_names_the_skill() -> None:
-    text = "Kubernetes tím\nPožiadavky:\n- skúsenosti s k8s\n- znalosť Pythonu, REST APIs"
-    assert find_evidence(name_pattern(["Kubernetes", "k8s"]), text) == "skúsenosti s k8s"  # requirements win
-    assert find_evidence(name_pattern(["Python"]), text) == "znalosť Pythonu, REST APIs"
-    assert find_evidence(name_pattern(["API"]), text) == "znalosť Pythonu, REST APIs"
-    assert find_evidence(name_pattern(["Java"]), "JavaScript") is None
-    assert find_evidence(name_pattern(["C"]), "C++ a C#") is None
-    assert find_evidence(name_pattern([""]), text) is None
+    lines = split_sections("Kubernetes tím\nPožiadavky:\n- skúsenosti s k8s\n- znalosť Pythonu, REST APIs\n- UX vo Figme")
+
+    def quote(*names: str) -> str | None:
+        return place_skill(name_pattern(list(names)), lines).quote
+
+    assert quote("Kubernetes", "k8s") == "skúsenosti s k8s"  # requirements win over the first mention
+    assert quote("Python") == quote("API") == "znalosť Pythonu, REST APIs"
+    assert quote("Figma") == "UX vo Figme"
+    assert quote("Java") is None and quote("") is None
+    assert not name_pattern(["Java"]).search("javascript") and not name_pattern(["C"]).search("c++ a c#")
 
 
 def test_every_skill_has_evidence_and_unsupported_ones_are_dropped() -> None:
