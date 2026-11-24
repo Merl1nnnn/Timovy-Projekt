@@ -66,6 +66,17 @@ uv run python -m parser.run --real
 - LinkedIn is intentionally not scraped: its terms prohibit automated access without permission.
 - Real pages are longer than mock pages. With Ollama, set `OLLAMA_NUM_CTX=8192`.
 
+#### Rules and evidence
+
+Some facts are not left to the model, because it invents them (`parser/rules.py`):
+
+- **title** comes from the page markup, and **seniority** only from a level named in the title (otherwise empty).
+- **min_experience_years** is kept only if the page states the number; Profesia's own fields are the fallback.
+- **English, German and Slovak** are found by rule, required or nice-to-have.
+- Every skill needs **evidence**: the page line that names it, saved in `skill_evidence`. Skills without evidence move to `unsupported_skills`. Both fields stay local and are not published.
+
+After a parser change, use `--force` to parse unchanged pages again.
+
 #### Evaluate against the gold set
 
 The team hand-annotated 50 real postings (`data/real/gold/`, git-ignored). `scripts/evaluate.py` compares `data/real/parsed/jobs.jsonl` with them: accuracy per field, micro precision / recall / F1 for skills, and whether `low_confidence` really marks worse records.
@@ -74,6 +85,8 @@ The team hand-annotated 50 real postings (`data/real/gold/`, git-ignored). `scri
 uv run python -m parser.run --real
 uv run python -m scripts.evaluate --json data/real/eval/report.json
 ```
+
+The gold set is split by job ID into 30 **dev** and 20 **test** postings. The split is computed, so everyone gets the same one. `scripts.evaluate` shows dev by default: use it to look at errors and tune rules or prompts. `--split test` prints totals only; run it rarely, to confirm a finished change. `--split all` covers all 50.
 
 `specialization` is not scored yet, because the gold set uses `other` for postings outside the parser's six specialisations.
 

@@ -44,8 +44,9 @@ class JobExtraction(_SalaryCheck):
     location: str | None = Field(description="City only, canonical Slovak spelling; null if fully remote")
     workplace_type: WorkplaceType
     employment_type: EmploymentType | None
-    seniority: Seniority | None
     specialization: Specialization | None
+    # Quotes are not requested from the LLM: with them qwen2.5:7b lists far fewer skills (dev F1 0.50 instead
+    # of 0.61) and about a third of the quotes do not name the skill. parser/rules.py:find_evidence finds them.
     required_skills: list[str] = Field(description="Short skill names (1-4 words) from the requirements")
     nice_to_have_skills: list[str] = Field(description="Short skill names marked as an advantage / a plus")
     min_experience_years: int | None = Field(description="Minimum years of required experience; null if not stated")
@@ -57,6 +58,8 @@ class JobExtraction(_SalaryCheck):
     summary: str = Field(description="2-3 sentences in English: what the job is about")
     # language is deliberately not requested from the LLM: qwen2.5:7b kept answering "Slovak" for English
     # postings (0.38-0.56 accuracy). The rule parser/normalize.py:detect_language sets the language.
+    # seniority is not requested either: the model invents a level when the title has none (0.48 accuracy
+    # on the gold set). The rule parser/rules.py:seniority_from_title sets it.
 
 
 class JobPosting(_SalaryCheck):
@@ -69,6 +72,9 @@ class JobPosting(_SalaryCheck):
     specialization: Specialization | None
     required_skills: list[str]  # required skills (technical + English/Slovak/Scrum/Communication)
     nice_to_have_skills: list[str]  # nice-to-have ("výhodou", "a plus"); never overlap with required
+    # skill -> the page line that names it. Stays local: scripts/export_results.py does not publish page text.
+    skill_evidence: dict[str, str]
+    unsupported_skills: list[str]  # returned by the LLM, not named on the page, removed from the lists above
     min_experience_years: int | None
     education: Education | None
     salary_min: int | None

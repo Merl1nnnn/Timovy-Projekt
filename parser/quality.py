@@ -8,17 +8,11 @@ import re
 
 from pydantic import BaseModel
 
-from parser.normalize import CANONICAL, CITY_ABBREV, REMOTE_WORDS, SOFT_SKILLS, fold
+from parser.normalize import CITY_ABBREV, REMOTE_WORDS, SOFT_SKILLS
+from parser.rules import fold
 from parser.schema import JobPosting
 
 LOW_CONFIDENCE_THRESHOLD = 0.7
-
-SENIORITY_WORDS: dict[str, list[str]] = {
-    "junior": ["junior", "jr", "entry-level", "entry level", "zacinajuci", "absolvent", "graduate"],
-    "medior": ["medior", "mid-level", "mid level"],
-    "senior": ["senior", "sr", "skuseny"],
-    "lead": ["lead", "principal", "head of", "veduci"],
-}
 
 
 class QualityReport(BaseModel):
@@ -52,16 +46,10 @@ def check(ex: JobPosting, page_text: str) -> QualityReport:
     t = fold(page_text)
     issues: list[tuple[str, float]] = []
 
-    # Hallucinations: every technical skill must appear in the text (canonical name or alias).
-    for skill in ex.required_skills + ex.nice_to_have_skills:
-        if skill in SOFT_SKILLS:
-            continue  # already filtered in normalize by whether the page mentions them
-        variants = [skill] + CANONICAL.get(skill, [])
-        if not any(_contains(t, v) for v in variants):
+    # Hallucinations: normalize has already removed these skills, but they still say the record is doubtful.
+    for skill in ex.unsupported_skills:
+        if skill not in SOFT_SKILLS:
             issues.append((f"skill not found in text: {skill}", 0.15))
-
-    if ex.min_experience_years is not None and not re.search(rf"(?<!\d){ex.min_experience_years}(?!\d)", page_text):
-        issues.append((f"experience {ex.min_experience_years} years not found in text", 0.15))
 
     if not _contains(t, ex.title):
         issues.append(("title not found verbatim in text (translated or invented?)", 0.2))
@@ -88,13 +76,7 @@ def check(ex: JobPosting, page_text: str) -> QualityReport:
     if ex.salary_min is not None and ex.salary_max is None and _has_salary_range(page_text):
         issues.append(("text has a salary range, but salary_max not extracted", 0.3))
 
-    # Seniority stated explicitly in the title must match the extracted one.
-    title_levels = {lvl for lvl, words in SENIORITY_WORDS.items() if any(_contains(fold(ex.title), w) for w in words)}
-    if ex.seniority is None:
-        issues.append(("seniority missing", 0.1))
-    elif title_levels and ex.seniority not in title_levels:
-        issues.append((f"seniority '{ex.seniority}' contradicts title ({', '.join(sorted(title_levels))})", 0.3))
-
+    # seniority and min_experience_years are not checked: rules set them only from what the page states.
     if not ex.required_skills:
         issues.append(("no required skills extracted", 0.3))
     if ex.specialization is None:

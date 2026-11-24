@@ -5,10 +5,11 @@ from typing import Any
 import pytest
 
 from parser.extract import ExtractionError, extract
-from parser.html_text import html_to_text
+from parser.html_text import html_to_text, page_title
 from parser.normalize import (detect_language, move_marked_to_nice, normalize, normalize_location, normalize_skill,
                               salary_from_text)
 from parser.quality import check
+from parser.rules import check_experience, find_evidence, languages_from_text, name_pattern, seniority_from_title
 from parser.run import run
 from parser.schema import JobExtraction, llm_json_schema
 
@@ -27,7 +28,7 @@ Možnosť home office 2 dni v týždni."""
 
 GOOD: dict[str, Any] = {
     "title": "Senior Java vývojár (m/ž)", "company": "TatraSoft s.r.o.", "location": "Bratislava - Staré Mesto",
-    "workplace_type": "hybrid", "employment_type": "full_time", "seniority": "senior", "specialization": "Java",
+    "workplace_type": "hybrid", "employment_type": "full_time", "specialization": "Java",
     "required_skills": ["Java", "spring boot", "Kubernetes (k8s)", "English (B2+)"],
     "nice_to_have_skills": ["Kafka"], "min_experience_years": 5, "education": None,
     "salary_min": 3000, "salary_max": 4200, "salary_currency": "eur",
@@ -115,15 +116,15 @@ def test_normalize_location(raw: str | None, city: str | None) -> None:
 def test_normalize_lists_consistency() -> None:
     ex = JobExtraction(**(GOOD | {"required_skills": ["js", "Communication skills", "JavaScript"],
                                   "nice_to_have_skills": ["javascript", "ts"]}))
-    n = normalize(ex, "u", PAGE_TEXT + "\n- dobré komunikačné schopnosti")
-    assert n.required_skills == ["JavaScript", "Communication"]
+    n = normalize(ex, "u", PAGE_TEXT + "\n- dobré komunikačné schopnosti\n- JavaScript, TypeScript")
+    assert n.required_skills == ["JavaScript", "Communication", "English"]  # English comes from the page rule
     assert n.nice_to_have_skills == ["TypeScript"]  # duplicate of a required skill removed
 
 
 def test_long_duty_sentences_are_not_skills() -> None:
     reply = GOOD | {"required_skills": ["Java", "analýza a vyhodnocovanie bezpečnostných incidentov v sieti"]}
     p, _ = extract(FakeClient([json.dumps(reply)]), PAGE_TEXT, "u")
-    assert p.required_skills == ["Java"]
+    assert p.required_skills == ["Java", "English"]
 
 
 def test_workplace_type_maps_to_remote_and_location() -> None:
@@ -168,6 +169,91 @@ def test_drops_invented_soft_skills_experience_and_markers() -> None:
     assert p.min_experience_years is None  # an unrealistic value is dropped
 
 
+# ------------------------------------------------------------------ rules
+
+@pytest.mark.parametrize("title, level", [
+    ("Senior Java vývojár (m/ž)", "senior"), ("Skúsený programátor", "senior"), ("Jr. QA Tester", "junior"),
+    ("IP sieťový inžinier (Medior / Senior)", "medior"), ("Senior Team Lead", "lead"),
+    ("Global IT Director", "lead"), ("AI Solutions Architect", None), ("Middleware Engineer", None),
+    ("Leadership Trainer", None),
+])
+def test_seniority_comes_only_from_the_title(title: str, level: str | None) -> None:
+    assert seniority_from_title(title) == level
+
+
+@pytest.mark.parametrize("model, text, years", [
+    (3, "Požadujeme Java", None),                              # invented
+    (3, "min. 3 roky praxe", 3), (5, "5+ years of experience", 5), (2, "2 – 4 roky praxe", 2),
+    (2, "at least two years", 2), (5, "minimálne päť rokov praxe", 5),
+    (3, "13 rokov na trhu", None),                             # 3 is not 13
+    (None, "Počet rokov praxe\n4", 4), (None, "Prax na pozícii/v oblasti\n5-10 years", 5),
+    (None, "Prax na pozícii/v oblasti\nIT, ICT", None),
+    (None, "Number of years of experience\n5\nExperience in the position/sector\n3", 5),
+    (None, "Pozícia je vhodná pre\nAbsolventa", 0), (None, "The job is suitable for:\nGraduate", 0),
+    (None, "We are not looking for fresh graduates.", None),
+    (2, "Pozícia je vhodná pre\nAbsolventa\nmin. 2 roky praxe", 2),
+    (0, "Požadujeme Java", None), (99, "99 rokov", None),
+])
+def test_experience_needs_proof_on_the_page(model: int | None, text: str, years: int | None) -> None:
+    assert check_experience(model, text) == years
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Jazykové znalosti\nAnglický jazyk - Pokročilý (C1) a Slovenský jazyk - Expert (C2)",
+     {"English": True, "Slovak": True}),
+    ("Fluent English; German is a plus", {"English": True, "German": False}),
+    ("Proficiency in English (B2-C1), German skills are a plus.", {"English": True, "German": False}),
+    ("- nemčina výhodou", {"German": False}),
+    ("Výhodou je:\n- znalosť nemčiny\nPonúkame", {"German": False}),
+    ("English and Slovak language", {"English": True, "Slovak": True}),
+    ("Please send your CV in English", {}), ("Životopis v slovenčine", {}),
+    ("German language bonus up to 400€", {}), ("language courses for German & English", {}),
+    ("Sídlo firmy je v Nemecku, offices in Slovakia, Slovak Republic", {}),
+])
+def test_languages_come_from_the_page(text: str, expected: dict[str, bool]) -> None:
+    assert {lang: required for lang, (required, _) in languages_from_text(text).items()} == expected
+
+
+def test_evidence_is_the_page_line_that_names_the_skill() -> None:
+    text = "Kubernetes tím\nPožiadavky:\n- skúsenosti s k8s\n- znalosť Pythonu, REST APIs"
+    assert find_evidence(name_pattern(["Kubernetes", "k8s"]), text) == "skúsenosti s k8s"  # requirements win
+    assert find_evidence(name_pattern(["Python"]), text) == "znalosť Pythonu, REST APIs"
+    assert find_evidence(name_pattern(["API"]), text) == "znalosť Pythonu, REST APIs"
+    assert find_evidence(name_pattern(["Java"]), "JavaScript") is None
+    assert find_evidence(name_pattern(["C"]), "C++ a C#") is None
+    assert find_evidence(name_pattern([""]), text) is None
+
+
+def test_every_skill_has_evidence_and_unsupported_ones_are_dropped() -> None:
+    reply = GOOD | {"required_skills": ["Java", "Kubernetes", "Rust"], "nice_to_have_skills": ["Kafka", "Go"]}
+    p, _ = extract(FakeClient([json.dumps(reply)]), PAGE_TEXT, "u")
+    assert p.required_skills == ["Java", "Kubernetes", "English"] and p.nice_to_have_skills == ["Kafka"]
+    assert p.skill_evidence == {"Java": "Java, spring boot, k8s", "Kubernetes": "Java, spring boot, k8s",
+                                "English": "English (B2+)", "Kafka": "Výhodou je: Kafka"}
+    assert p.unsupported_skills == ["Rust", "Go"]
+
+
+def test_long_skill_names_are_kept_only_if_known() -> None:
+    page = PAGE_TEXT + "\n- tool-use patterns design\n- dobré komunikačné schopnosti"
+    reply = GOOD | {"required_skills": ["tool-use patterns design", "dobré komunikačné schopnosti"]}
+    p, _ = extract(FakeClient([json.dumps(reply)]), page, "u")
+    assert p.required_skills == ["Communication", "English"]
+
+
+def test_title_from_markup_wins_over_the_model() -> None:
+    p, _ = extract(FakeClient([json.dumps(GOOD)]), PAGE_TEXT, "u", page_title="Java vývojár (junior)")
+    assert p.title == "Java vývojár (junior)" and p.seniority == "junior"
+
+
+@pytest.mark.parametrize("html, title", [
+    ('<h1>Iné</h1><h1 class="x"><span itemprop="title">Dev &amp; Ops\n (m/ž)</span></h1>', "Dev & Ops (m/ž)"),
+    ("<h1>Open positions Technical</h1><h1>Security <b>Engineer</b></h1>", "Security Engineer"),
+    ("<h1>Open positions</h1>", None), ("<p>no heading</p>", None),
+])
+def test_page_title(html: str, title: str | None) -> None:
+    assert page_title(html) == title
+
+
 # ------------------------------------------------------------------ quality
 
 def test_quality_good_extraction_is_confident() -> None:
@@ -179,13 +265,15 @@ def test_quality_good_extraction_is_confident() -> None:
 
 def test_quality_flags_hallucinations() -> None:
     bad = GOOD | {"title": "Senior Java Developer", "nice_to_have_skills": ["Rust"], "min_experience_years": 7,
-                  "salary_min": 9999, "salary_max": None, "seniority": "junior", "workplace_type": "on-site"}
+                  "salary_min": 9999, "salary_max": None, "workplace_type": "on-site"}
     posting, _ = extract(FakeClient([json.dumps(bad)]), PAGE_TEXT, "u")
     report = check(posting, PAGE_TEXT)
     text = " | ".join(report.issues)
     assert report.low_confidence
-    for expected in ["Rust", "title", "9999", "seniority 'junior'", "remote=false", "experience 7"]:
+    for expected in ["Rust", "title", "9999", "remote=false"]:
         assert expected in text
+    assert "Rust" not in posting.nice_to_have_skills and posting.unsupported_skills == ["Rust"]
+    assert posting.min_experience_years is None  # the page says 5, the model invented 7
 
 
 def test_quality_flags_remote_contradiction() -> None:
@@ -204,6 +292,12 @@ def test_quality_flags_remote_contradiction() -> None:
 ])
 def test_salary_from_text(line: str, expected: tuple) -> None:
     assert salary_from_text("Pozícia\n" + line) == expected
+
+
+def test_hourly_rate_is_not_a_monthly_salary() -> None:
+    hourly = GOOD | {"salary_min": 40, "salary_max": 45}
+    posting, _ = extract(FakeClient([json.dumps(hourly)]), "Programátor\n40 - 45 EUR/hour", "u")
+    assert (posting.salary_min, posting.salary_max, posting.salary_currency) == (None, None, None)
 
 
 def test_missed_salary_is_filled_by_rule() -> None:
