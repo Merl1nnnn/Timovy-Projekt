@@ -4,8 +4,9 @@ Field accuracy for single-value fields, micro precision / recall / F1 for skills
 whether the rule-based `confidence` actually separates good records from bad ones.
 
 Usage:
-    uv run python -m scripts.evaluate
-    uv run python -m scripts.evaluate --pred data/real/parsed/jobs.jsonl --gold data/real/gold --json out.json
+    uv run python -m scripts.evaluate                # 30 dev jobs: look at errors, tune rules and prompts
+    uv run python -m scripts.evaluate --split test   # 20 held-out jobs: totals only, run rarely
+    uv run python -m scripts.evaluate --split all --pred data/real/parsed/jobs.jsonl --gold data/real/gold --json out.json
 """
 
 import argparse
@@ -13,9 +14,10 @@ import json
 import re
 import sys
 from collections import Counter
+from hashlib import sha256
 from pathlib import Path
 from statistics import mean
-from typing import Any
+from typing import Any, Iterable
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -27,6 +29,9 @@ from parser.normalize import fold, normalize_skill  # noqa: E402
 # "other" for 34 of 60 records, which the parser's six-value list cannot express yet.
 FIELDS = ["title", "company", "location", "remote", "employment_type", "seniority",
           "min_experience_years", "education", "salary_min", "salary_max", "language"]
+# The gold files are git-ignored, so the split is computed from job IDs: every teammate gets the same one.
+SPLIT_SEED = "gold-split-v1"
+TEST_SIZE = 20
 LEGAL_FORMS = re.compile(r"\b(spol|s\s*r\s*o|a\s*s|gmbh|ltd|inc|k\s*s|v\s*o\s*s)\b")
 
 
@@ -37,6 +42,13 @@ def load_gold(gold_dir: Path) -> dict[str, dict[str, Any]]:
         for job in json.loads(path.read_text(encoding="utf-8"))["jobs"]:
             gold.setdefault(job["id"], job)
     return gold
+
+
+def split_ids(ids: Iterable[str], split: str) -> set[str]:
+    """"dev" is for tuning, "test" is held out, "all" is both."""
+    ordered = sorted(ids, key=lambda jid: sha256(f"{SPLIT_SEED}:{jid}".encode()).hexdigest())
+    parts = {"test": ordered[:TEST_SIZE], "dev": ordered[TEST_SIZE:], "all": ordered}
+    return set(parts[split])
 
 
 def load_predictions(path: Path) -> dict[str, dict[str, Any]]:
@@ -136,6 +148,12 @@ def evaluate(gold: dict[str, dict[str, Any]], pred: dict[str, dict[str, Any]]) -
     }
 
 
+def totals_only(report: dict[str, Any]) -> dict[str, Any]:
+    """Drops everything that shows individual errors, so the held-out jobs stay unseen while tuning."""
+    details = {"field_errors", "top_false_positive_skills", "top_missed_skills", "per_job"}
+    return {k: v for k, v in report.items() if k not in details}
+
+
 def print_report(r: dict[str, Any]) -> None:
     print(f"Вакансій в оцінці: {r['jobs_evaluated']}" +
           (f"  (без передбачення: {', '.join(r['missing_predictions'])})" if r["missing_predictions"] else ""))
@@ -148,8 +166,9 @@ def print_report(r: dict[str, Any]) -> None:
         print(f"  {k:9} P={s['precision']:.3f}  R={s['recall']:.3f}  F1={s['f1']:.3f}   tp={s['tp']} fp={s['fp']} fn={s['fn']}")
     w = r["skills"]["matched_but_wrong_list"]
     print(f"  знайдено, але не в тому списку (required↔nice): {w['count']} ({w['share']:.1%} знайдених)")
-    print("\nНайчастіше зайві навички:", ", ".join(f"{s} ({c})" for s, c in r["top_false_positive_skills"][:10]))
-    print("Найчастіше пропущені:   ", ", ".join(f"{s} ({c})" for s, c in r["top_missed_skills"][:10]))
+    if "top_missed_skills" in r:
+        print("\nНайчастіше зайві навички:", ", ".join(f"{s} ({c})" for s, c in r["top_false_positive_skills"][:10]))
+        print("Найчастіше пропущені:   ", ", ".join(f"{s} ({c})" for s, c in r["top_missed_skills"][:10]))
     c = r["confidence_check"]
     print("\nЧи відрізняє confidence погані записи:")
     for name, label in (("low_confidence", "low_confidence"), ("confident", "решта")):
@@ -163,14 +182,21 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--pred", type=Path, default=ROOT / "data" / "real" / "parsed" / "jobs.jsonl")
     ap.add_argument("--gold", type=Path, default=ROOT / "data" / "real" / "gold")
-    ap.add_argument("--json", type=Path, help="зберегти повний звіт (з усіма помилками) у JSON")
+    ap.add_argument("--split", choices=["dev", "test", "all"], default="dev",
+                    help="dev: 30 вакансій для налаштування; test: 20 контрольних, лише підсумки; all: усі 50")
+    ap.add_argument("--json", type=Path, help="зберегти звіт у JSON (для test без окремих помилок)")
     args = ap.parse_args()
-    report = evaluate(load_gold(args.gold), load_predictions(args.pred))
+    gold = load_gold(args.gold)
+    ids = split_ids(gold, args.split)
+    report = evaluate({jid: job for jid, job in gold.items() if jid in ids}, load_predictions(args.pred))
+    if args.split == "test":
+        report = totals_only(report)
+    print(f"Набір: {args.split}")
     print_report(report)
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"\nПовний звіт: {args.json}")
+        print(f"\nЗвіт: {args.json}")
 
 
 if __name__ == "__main__":
