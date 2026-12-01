@@ -5,7 +5,10 @@
   container does not skip a day. A failed run is written to runs.jsonl with "error" and also counts.
 - GET  /health             -> "ok", no token (container health check)
 - GET  /status   (token)   -> JSON: posting counts, next run, the last runs
-- GET  /download (token)   -> data/real/raw as .tar.gz
+- GET  /download (token)   -> data/real/raw as .tar.gz; ?day=YYYY-MM-DD or ?since=<ISO date/time> (UTC) narrow
+                              it to postings first seen or updated then (with their history); index.json,
+                              runs.jsonl and skipped.json are always complete, so archives can be unpacked
+                              over each other
 - POST /collect  (token)   -> starts a run now (409 while one is running)
 
 The token is COLLECTOR_TOKEN, sent as "Authorization: Bearer <token>". Without it the service does not start:
@@ -24,10 +27,11 @@ import sys
 import tarfile
 import threading
 from collections.abc import Callable
-from datetime import datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs
 
 from scraper import profesia_daily
 from scraper.profesia_live import REAL_RAW_DIR, SITE, PoliteClient, _load_index
@@ -44,6 +48,56 @@ def next_run(now: datetime, at: time) -> datetime:
     """The next moment `at` (UTC) strictly after `now`."""
     candidate = now.replace(hour=at.hour, minute=at.minute, second=0, microsecond=0)
     return candidate if candidate > now else candidate + timedelta(days=1)
+
+
+ALWAYS_SENT = {"index.json", "runs.jsonl", "skipped.json"}
+
+
+def parse_window(query: str) -> tuple[datetime, datetime | None, str]:
+    """?day= / ?since= -> (from, to or None, label for the file name). Raises ValueError on a bad query."""
+    params = parse_qs(query)
+    if "day" in params and "since" in params:
+        raise ValueError("use either day or since")
+    if "day" in params:
+        start = datetime.combine(date.fromisoformat(params["day"][0]), time(), timezone.utc)
+        return start, start + timedelta(days=1), start.strftime("%Y%m%d")
+    if "since" in params:
+        start = datetime.fromisoformat(params["since"][0].replace("Z", "+00:00"))
+        if start.tzinfo is None:
+            start = start.replace(tzinfo=timezone.utc)
+        return start, None, "since-" + start.astimezone(timezone.utc).strftime("%Y%m%d-%H%M")
+    raise ValueError("no window")
+
+
+def changed_in(index: list[dict[str, Any]], start: datetime, end: datetime | None) -> set[str]:
+    """IDs of postings first seen or updated in [start, end)."""
+    ids = set()
+    for entry in index:
+        for stamp in (entry.get("first_seen") or entry.get("scraped_at"), entry.get("updated_at")):
+            if not stamp:
+                continue
+            moment = datetime.fromisoformat(stamp)
+            if start <= moment and (end is None or moment < end):
+                ids.add(entry["id"])
+    return ids
+
+
+def archive_filter(ids: set[str] | None) -> Callable[[tarfile.TarInfo], tarfile.TarInfo | None]:
+    """Leaves out temporary files and, when `ids` is given, the pages of all other postings."""
+    def keep(info: tarfile.TarInfo) -> tarfile.TarInfo | None:
+        if info.name.endswith(".tmp"):
+            return None
+        if ids is None:
+            return info
+        parts = info.name.split("/")  # raw/profesia/<id>.html, raw/profesia/history/<id>/<stamp>.html
+        if len(parts) <= 2 or info.isdir() and parts[2:] == ["history"]:
+            return info
+        if parts[2] == "history":
+            return info if parts[3] in ids else None
+        if len(parts) == 3 and (parts[2] in ALWAYS_SENT or parts[2].removesuffix(".html") in ids):
+            return info
+        return None
+    return keep
 
 
 def overdue(runs: list[dict[str, Any]], now: datetime) -> bool:
@@ -164,7 +218,7 @@ def make_handler(collector: Collector, token: str, at: time | None) -> type[Base
                     self._json(200, body)
             elif path == "/download":
                 if self._authorized():
-                    self._download()
+                    self._download(self.path.partition("?")[2])
             else:
                 self._json(404, {"error": "not found"})
 
@@ -178,18 +232,27 @@ def make_handler(collector: Collector, token: str, at: time | None) -> type[Base
                     self._json(409, {"error": "a collection is already running",
                                      "running_since": collector.running_since})
 
-        def _download(self) -> None:
+        def _download(self, query: str) -> None:
             if not collector.raw_dir.exists():
                 self._json(404, {"error": "nothing collected yet"})
                 return
-            stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
+            ids: set[str] | None = None
+            label = "all-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
+            if query:
+                try:
+                    start, end, label = parse_window(query)
+                except ValueError:
+                    self._json(400, {"error": "use ?day=YYYY-MM-DD or ?since=YYYY-MM-DDTHH:MM (UTC)"})
+                    return
+                ids = changed_in(_load_index(collector.raw_dir / SITE / "index.json"), start, end)
             self.send_response(200)
             self.send_header("Content-Type", "application/gzip")
-            self.send_header("Content-Disposition", f'attachment; filename="skillminer-raw-{stamp}.tar.gz"')
+            self.send_header("Content-Disposition", f'attachment; filename="skillminer-raw-{label}.tar.gz"')
+            if ids is not None:
+                self.send_header("X-Postings", str(len(ids)))
             self.end_headers()  # no Content-Length: the archive is streamed, the connection closes at the end
             with tarfile.open(fileobj=self.wfile, mode="w|gz") as tar:
-                tar.add(collector.raw_dir, arcname="raw",
-                        filter=lambda info: None if info.name.endswith(".tmp") else info)
+                tar.add(collector.raw_dir, arcname="raw", filter=archive_filter(ids))
 
     return Handler
 

@@ -92,7 +92,7 @@ It writes to the same `data/real/raw/profesia/` as `profesia_live`, with the sam
 | --- | --- |
 | `GET /health` | `ok`, for the container health check |
 | `GET /status` | posting counts, next run, the last 10 runs (failed runs have `error`) |
-| `GET /download` | the whole `data/real/raw/` as `.tar.gz` |
+| `GET /download` | the whole `data/real/raw/` as `.tar.gz`; `?day=2026-11-30` or `?since=2026-11-30T12:00Z` (UTC) narrows it to postings first seen or updated then |
 | `POST /collect` | starts a run now (`409` while one is running) |
 
 The image (`deploy/collector.Dockerfile`) contains only the collector and `httpx`. Data lives in the named volume `collector-data`, mounted at `/app/data/real`.
@@ -109,7 +109,13 @@ $h = "Authorization: Bearer <token>"
 curl.exe -H $h https://skillminer-data.student.kpi.fei.tuke.sk/status
 curl.exe -H $h https://skillminer-data.student.kpi.fei.tuke.sk/download -o server_raw.tar.gz
 mkdir data/real/server_raw; tar xzf server_raw.tar.gz -C data/real/server_raw
+# later, only what changed: one day, or everything since the last download
+curl.exe -H $h "https://skillminer-data.student.kpi.fei.tuke.sk/download?day=2026-11-30" -o day.tar.gz
+curl.exe -H $h "https://skillminer-data.student.kpi.fei.tuke.sk/download?since=2026-11-30" -o new.tar.gz
+tar xzf new.tar.gz -C data/real/server_raw
 ```
+
+The archive keeps the server layout: one file per posting (its latest version) and `history/<id>/` for older versions, not a folder per day. A posting stays listed for weeks, so per-day folders would hold copies of the same page. The dates are in `index.json` (`first_seen`, `last_seen`, `updated_at`, `removed_at`). `index.json`, `runs.jsonl` and `skipped.json` are always complete, so a partial archive can be unpacked over a full one.
 
 Extract it next to the local data, not over `data/real/raw/`. The gold set's postings may have newer versions on the server. The volume is the only copy, so download a backup from time to time. Deleting the resource together with its volume deletes the data.
 

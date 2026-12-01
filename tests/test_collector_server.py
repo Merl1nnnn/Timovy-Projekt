@@ -80,11 +80,20 @@ def test_schedule_does_not_rerun_after_a_recent_run(tmp_path: Path) -> None:
 def service(tmp_path: Path) -> Iterator[tuple[str, cs.Collector, threading.Event]]:
     raw = tmp_path / "raw"
     (raw / "profesia" / "history" / "1").mkdir(parents=True)
+    # 1: seen on 28 Nov, updated on 30 Nov; 2: seen on 29 Nov, removed; 3: written by profesia_live (no first_seen).
     (raw / "profesia" / "index.json").write_text(json.dumps([
-        {"id": "1", "file": "profesia/1.html", "scraped_at": "x", "versions": 2, "removed_at": None},
-        {"id": "2", "file": "profesia/2.html", "scraped_at": "x", "removed_at": "2026-11-20T00:00:00+00:00"},
+        {"id": "1", "file": "profesia/1.html", "scraped_at": "2026-11-30T03:40:00+00:00",
+         "first_seen": "2026-11-28T03:40:00+00:00", "updated_at": "2026-11-30T03:40:00+00:00",
+         "versions": 2, "removed_at": None},
+        {"id": "2", "file": "profesia/2.html", "scraped_at": "2026-11-29T03:40:00+00:00",
+         "first_seen": "2026-11-29T03:40:00+00:00", "updated_at": None,
+         "removed_at": "2026-11-30T00:00:00+00:00"},
+        {"id": "3", "file": "profesia/3.html", "scraped_at": "2026-11-18T15:00:00+00:00"},
     ]), encoding="utf-8")
     (raw / "profesia" / "1.html").write_text("<main>Python</main>", encoding="utf-8")
+    (raw / "profesia" / "2.html").write_text("<main>Go</main>", encoding="utf-8")
+    (raw / "profesia" / "3.html").write_text("<main>C#</main>", encoding="utf-8")
+    (raw / "profesia" / "runs.jsonl").write_text("{}\n", encoding="utf-8")
     (raw / "profesia" / "history" / "1" / "old.html").write_text("<main>Java</main>", encoding="utf-8")
     (raw / "profesia" / "index.json.tmp").write_text("half", encoding="utf-8")
     release = threading.Event()
@@ -127,7 +136,7 @@ def test_status_counts_postings(service: tuple[str, cs.Collector, threading.Even
     code, body = call(base + "/status")
     status = json.loads(body)
     assert code == 200
-    assert (status["postings"], status["active"], status["removed"], status["with_old_versions"]) == (2, 1, 1, 1)
+    assert (status["postings"], status["active"], status["removed"], status["with_old_versions"]) == (3, 2, 1, 1)
     assert status["next_run"].endswith("03:30:00+00:00") and status["running_since"] is None
 
 
@@ -140,6 +149,37 @@ def test_download_is_a_tar_of_raw_without_temp_files(service: tuple[str, cs.Coll
         assert {"raw/profesia/index.json", "raw/profesia/1.html", "raw/profesia/history/1/old.html"} <= names
         assert "raw/profesia/index.json.tmp" not in names
         assert tar.extractfile("raw/profesia/1.html").read() == b"<main>Python</main>"  # type: ignore[union-attr]
+
+
+def files(body: bytes) -> set[str]:
+    with tarfile.open(fileobj=io.BytesIO(body), mode="r:gz") as tar:
+        return {m.name for m in tar.getmembers() if m.isfile()}
+
+
+EVERY_TIME = {"raw/profesia/index.json", "raw/profesia/runs.jsonl"}
+
+
+@pytest.mark.parametrize("query,pages", [
+    ("day=2026-11-28", {"raw/profesia/1.html", "raw/profesia/history/1/old.html"}),   # first seen
+    ("day=2026-11-29", {"raw/profesia/2.html"}),
+    ("day=2026-11-30", {"raw/profesia/1.html", "raw/profesia/history/1/old.html"}),   # updated
+    ("day=2026-11-18", {"raw/profesia/3.html"}),                                       # old entry: scraped_at
+    ("day=2026-11-01", set()),
+    ("since=2026-11-29", {"raw/profesia/1.html", "raw/profesia/history/1/old.html", "raw/profesia/2.html"}),
+    ("since=2026-11-29T12:00Z", {"raw/profesia/1.html", "raw/profesia/history/1/old.html"}),
+])
+def test_download_for_a_day_or_since(service: tuple[str, cs.Collector, threading.Event],
+                                     query: str, pages: set[str]) -> None:
+    base, _, _ = service
+    code, body = call(f"{base}/download?{query}")
+    assert code == 200
+    assert files(body) == EVERY_TIME | pages
+
+
+@pytest.mark.parametrize("query", ["day=28.11.2026", "since=yesterday", "day=2026-11-28&since=2026-11-28", "x=1"])
+def test_download_rejects_a_bad_window(service: tuple[str, cs.Collector, threading.Event], query: str) -> None:
+    base, _, _ = service
+    assert call(f"{base}/download?{query}")[0] == 400
 
 
 def test_collect_starts_once(service: tuple[str, cs.Collector, threading.Event]) -> None:
