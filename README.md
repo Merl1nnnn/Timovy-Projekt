@@ -178,6 +178,13 @@ Run `python3 -m http.server 8773 --bind 127.0.0.1 --directory frontend`, then op
 published snapshots as Job postings; it does not scrape, run an LLM or publish results.
 
 Analytics uses deduplicated postings without a review flag, not human verification.
+The three sections are Demand & skills, Salaries, and Compare profiles. Demand and
+Salaries share selected tags, dates and display units; Compare profiles uses the same
+dataset and dates with independent requirements. Tab selection is saved in this browser.
+Demand includes frequent skill pairs, employer counts and required/nice-to-have shares.
+Click a skill pair to add both skills to the current AND filter. Salary breakdowns
+group the converted minima by seniority, city or work format and report salary coverage.
+Profile comparison also shows how removing each required skill changes sample size.
 Select any number of required/nice-to-have skill tags: every selected skill must occur
 in the same posting. Real and synthetic selections are kept separately. Date filters,
 median advertised minima, quartiles, salary distributions and matching postings update

@@ -399,6 +399,32 @@ body[data-dataset="real"] .dot { background: var(--real); }
 .skill-picker { padding: 22px; }
 .skill-picker .section-title { align-items: flex-start; gap: 14px; }
 .skill-picker .section-title p { margin-top: 6px; font-size: .75rem; line-height: 1.55; }
+.analytics-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.analytics-tabs [role="tab"] { min-width: 0; padding: 12px 10px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); font-size: .8125rem; font-weight: 650; white-space: normal; overflow-wrap: anywhere; }
+.analytics-tabs [role="tab"]:hover { background: var(--page); color: var(--ink); }
+.analytics-tabs [role="tab"][aria-selected="true"] { background: var(--soft); border-color: var(--accent); color: var(--accent); }
+.analytics-tabs [role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.analytics-pane { display: grid; gap: 13px; min-width: 0; }
+.analytics-pane table { font-size: .8125rem; }
+.analytics-pane-intro { margin: 0 2px 3px; font-size: .8125rem; line-height: 1.65; color: var(--muted); }
+.analytics-pane .period { min-width: 0; max-width: 100%; }
+.analytics-pane .period select { min-width: 0; max-width: 100%; }
+#analytics-skill-pairs th, #analytics-skill-pairs td, #analytics-skill-presence th, #analytics-skill-presence td, #analytics-salary-breakdown th, #analytics-salary-breakdown td, #profiles-sensitivity th, #profiles-sensitivity td { white-space: normal; font-variant-numeric: tabular-nums; }
+.profile-sensitivity { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+.profile-sensitivity h3 { margin-bottom: 8px; }
+.analytics-skill-details, .analytics-method-details { margin: 10px 0; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--page); }
+.analytics-skill-details summary, .analytics-method-details summary { padding: 10px 0; color: var(--accent); font-size: .875rem; font-weight: 650; line-height: 1.6; cursor: pointer; }
+.analytics-skill-details summary:focus-visible, .analytics-method-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.analytics-skill-details[open], .analytics-method-details[open] { padding-bottom: 10px; }
+.analytics-skill-details .skill-search-label { margin-top: 10px; }
+.analytics-method-details .analytics-hint { margin: 10px 0; }
+#profiles-sensitivity { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+#profiles-sensitivity > section { min-width: 0; overflow-x: auto; }
+#profiles-sensitivity .profile-skill-differences { grid-column: 1 / -1; min-width: 0; }
+#analytics-top-companies th, #analytics-top-companies td { white-space: normal; }
+#analytics-salary-breakdown table { min-width: 600px; }
+#profiles-sensitivity h4 { margin: 0 0 10px; font-size: .875rem; line-height: 1.5; }
+#profiles-sensitivity table { min-width: 300px; }
 .analytics-dataset { flex-shrink: 0; padding: 8px 13px; border: 1px solid var(--line); border-radius: 99px; background: var(--soft); color: var(--accent); font-size: .75rem; font-weight: 650; }
 .skill-selected-row { display: flex; align-items: center; gap: 12px; min-height: 61px; margin: 20px 0 8px; padding: 12px; border-radius: 10px; background: var(--page); border: 1px solid var(--line); }
 .and-badge { padding: 5px 7px; font-size: .625rem; letter-spacing: .08em; font-weight: 800; border: 1px solid var(--accent); border-radius: 5px; color: var(--accent); }
@@ -432,7 +458,7 @@ body[data-dataset="real"] .dot { background: var(--real); }
 #analytics-histogram { margin-top: 16px; }
 #analytics-date-note { margin: -3px 2px 3px; }
 #analytics .chart-panel .section-title { flex-wrap: wrap; align-items: flex-start; }
-#analytics .chart-panel .section-title > div:not(.segmented) { min-width: 0; flex: 1 1 220px; }
+#analytics .chart-panel .section-title > .section-heading { min-width: 0; flex: 1 1 220px; }
 #analytics .chart-panel .section-title h2, #analytics .chart-panel .section-title p { overflow-wrap: anywhere; }
 #analytics .chart-panel .section-title p { line-height: 1.55; }
 .related-skills-panel .section-title .segmented { flex: 0 0 auto; max-width: 100%; }
@@ -489,10 +515,12 @@ body[data-dataset="real"] .dot { background: var(--real); }
 @media (max-width: 1150px) {
   .analytics-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .analytics-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .offer-layout, .profiles-grid { grid-template-columns: minmax(0, 1fr); }
+  .offer-layout, .profiles-grid, #profiles-sensitivity { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 580px) {
   .skill-picker { padding: 15px; }
+  .analytics-tabs { gap: 4px; padding: 4px; }
+  .analytics-tabs [role="tab"] { padding: 11px 6px; font-size: .8125rem; }
   #screen-analytics .screen-heading { align-items: flex-start; }
   .analytics-dataset { font-size: .625rem; padding: 6px 9px; }
   .skill-picker .section-title { flex-wrap: wrap; }

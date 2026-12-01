@@ -163,6 +163,7 @@ function renderAnalyticsResults() {
 }
 
 function renderSkillAnalytics() {
+  initAnalyticsTabs();
   const eligible = SkillAnalytics.eligibleJobs(baseJobs);
   const scoped = analyticsDateScope(eligible);
   analyticsJobs = SkillAnalytics.matchingJobs(scoped, analyticsSelected);
@@ -185,7 +186,10 @@ function renderSkillAnalytics() {
   $('analytics-remote').textContent = t('remote') + ': ' + (summary.count ? number(summary.remoteCount / summary.count, {style: 'percent', maximumFractionDigits: 0}) : '—');
   $('analytics-empty').hidden = !!summary.count;
   bars($('bars'), rank(analyticsJobs, job => (rankMode === 'nice' ? job.nice_to_have_skills : job.required_skills) ?? []), summary.count);
-  bars($('distribution'), rank(analyticsJobs, job => [job[$('group-by').value] || t('unknown')]), summary.count);
+  const distributionField = $('group-by').value;
+  bars($('distribution'), rank(analyticsJobs, job => [distributionField === 'remote'
+    ? t(job.remote === true ? 'remoteGroup' : job.remote === false ? 'onsiteGroup' : 'unknownGroup')
+    : job[distributionField] || t('unknown')]), summary.count);
   const salaryOptions = analyticsSalaryOptions();
   const convertedJobs = analyticsJobs.flatMap(job => {
     const amount = SkillAnalytics.convertedSalary(job, salaryOptions);
@@ -197,9 +201,11 @@ function renderSkillAnalytics() {
   renderAnalyticsResults();
   renderSkillFunnel(scoped);
   renderSkillComparisons(scoped);
+  renderAnalyticsPanels();
 }
 
 function initSkillAnalytics() {
+  initAnalyticsTabs();
   $('period').value = '0';
   $('skill-search').addEventListener('input', renderSkillCatalog);
   $('skill-clear').addEventListener('click', () => {

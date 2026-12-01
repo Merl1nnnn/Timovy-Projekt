@@ -33,6 +33,45 @@ const SkillAnalytics = (() => {
     return [...skills.values()].sort(byCount);
   }
 
+  function skillPairs(jobs, {limit = 10, selected = []} = {}) {
+    const names = new Map(catalog(jobs).map(skill => [skill.key, skill.name]));
+    const selectedKeys = new Set(Array.from(selected || [], keyOf).filter(Boolean));
+    const pairs = new Map();
+    for (const job of jobs) {
+      const keys = skillsOf(job).map(keyOf).sort();
+      for (let first = 0; first < keys.length; first++) {
+        for (let second = first + 1; second < keys.length; second++) {
+          const pair = [keys[first], keys[second]];
+          if (pair.every(key => selectedKeys.has(key))) continue;
+          const id = JSON.stringify(pair);
+          if (!pairs.has(id)) pairs.set(id, {keys: pair, names: pair.map(key => names.get(key)), count: 0});
+          pairs.get(id).count++;
+        }
+      }
+    }
+    return [...pairs.values()].sort((a, b) => b.count - a.count ||
+      a.keys[0].localeCompare(b.keys[0], 'en') || a.keys[1].localeCompare(b.keys[1], 'en'))
+      .slice(0, Math.max(0, limit)).map(pair => ({...pair, share: pair.count / jobs.length}));
+  }
+
+  function knownLabel(value) {
+    const name = clean(value);
+    return !name || ['null', 'undefined', 'unknown'].includes(keyOf(name)) ? null : name;
+  }
+
+  function companyRanking(jobs, limit = 10) {
+    const companies = new Map();
+    for (const job of jobs) {
+      const name = knownLabel(job.company);
+      if (!name) continue;
+      const key = keyOf(name);
+      if (!companies.has(key)) companies.set(key, {name, count: 0});
+      companies.get(key).count++;
+    }
+    return [...companies.values()].sort(byCount).slice(0, Math.max(0, limit))
+      .map(company => ({...company, share: company.count / jobs.length}));
+  }
+
   function matchingJobs(jobs, selectedKeys) {
     const selected = [...new Set(Array.from(selectedKeys || [], keyOf).filter(Boolean))];
     return jobs.filter(job => {
@@ -192,6 +231,24 @@ const SkillAnalytics = (() => {
     }).sort((a, b) => b.count - a.count || a.currency.localeCompare(b.currency, 'en') || a.period.localeCompare(b.period, 'en'));
   }
 
+  function groupedSalary(jobs, field, options) {
+    if (!['seniority', 'location', 'remote'].includes(field)) return [];
+    const buckets = new Map();
+    for (const job of jobs) {
+      const name = field === 'remote' ? job.remote === true ? 'remote' : job.remote === false ? 'onsite' : 'unknown'
+        : knownLabel(job[field]) || 'unknown';
+      const key = keyOf(name);
+      if (!buckets.has(key)) buckets.set(key, {name, jobs: []});
+      buckets.get(key).jobs.push(job);
+    }
+    return [...buckets.values()].map(bucket => {
+      const salary = salaryGroups(bucket.jobs, options)[0];
+      return {name: bucket.name, total: bucket.jobs.length, count: salary?.count || 0,
+        median: salary?.median ?? null, p25: salary?.p25 ?? null, p75: salary?.p75 ?? null,
+        excludedCount: bucket.jobs.length - (salary?.count || 0)};
+    }).sort((a, b) => b.total - a.total || keyOf(a.name).localeCompare(keyOf(b.name), 'en'));
+  }
+
   function summarize(jobs, options) {
     return {
       count: jobs.length,
@@ -290,6 +347,6 @@ const SkillAnalytics = (() => {
     }));
   }
 
-  return {eligibleJobs, skillsOf, catalog, matchingJobs, rolesOf, roleOptions, filterProfile, funnel,
-    compareOffer, compareProfiles, convertedSalary, conversionCoverage, salaryGroups, summarize, dateOf, dateKind, trend};
+  return {eligibleJobs, skillsOf, catalog, skillPairs, companyRanking, matchingJobs, rolesOf, roleOptions, filterProfile, funnel,
+    compareOffer, compareProfiles, convertedSalary, conversionCoverage, salaryGroups, groupedSalary, summarize, dateOf, dateKind, trend};
 })();

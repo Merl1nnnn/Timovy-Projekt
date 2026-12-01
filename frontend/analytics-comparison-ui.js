@@ -194,6 +194,7 @@ function renderProfileComparison() {
   $('profiles-overlap').textContent = t('comparisonOverlap', {n: number(result.overlap)});
   $('profiles-difference').textContent = result.medianDifferencePercent == null ? t('comparisonNoDifference')
     : t('comparisonDifference', {difference: number(result.medianDifferencePercent / 100, {style: 'percent', signDisplay: 'exceptZero', maximumFractionDigits: 1})});
+  renderProfileSensitivity();
 }
 
 function renderComparisonResults() { renderCompanyOffer(); renderProfileComparison(); }

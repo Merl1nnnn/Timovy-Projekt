@@ -338,3 +338,64 @@ test('converted offer and profile comparison share comparable units without dupl
   assert.equal(comparison.a.salaryGroups.length, 1);
   assert.equal(comparison.medianDifferencePercent, 800 / 1500 * 100);
 });
+
+test('skill pairs use the required/nice union, deduplicate each posting and retain sample shares', () => {
+  const jobs = [
+    {required_skills: [' Python ', 'SQL', 'PYTHON'], nice_to_have_skills: ['sql', 'Docker', 'python']},
+    {required_skills: ['sql', 'python'], nice_to_have_skills: ['docker']},
+    {required_skills: ['Python'], nice_to_have_skills: ['SQL']},
+    {required_skills: 'Python', nice_to_have_skills: ['Docker', null, 42, '', ' DOCKER ']},
+    {required_skills: [null, 42, {}], nice_to_have_skills: {skill: 'SQL'}}
+  ];
+  assert.deepEqual(evaluate('SkillAnalytics.skillPairs(jobs)', {jobs}), [
+    {keys: ['python', 'sql'], names: ['Python', 'SQL'], count: 3, share: 3 / 5},
+    {keys: ['docker', 'python'], names: ['Docker', 'Python'], count: 2, share: 2 / 5},
+    {keys: ['docker', 'sql'], names: ['Docker', 'SQL'], count: 2, share: 2 / 5}
+  ]);
+  const selected = evaluate('SkillAnalytics.skillPairs(jobs, {selected: [" PYTHON ", "sql", "PYTHON"]})', {jobs});
+  assert.deepEqual(selected.map(pair => pair.keys), [['docker', 'python'], ['docker', 'sql']]);
+  assert.equal(evaluate('SkillAnalytics.skillPairs(jobs, {selected: ["Python"]}).length', {jobs}), 3);
+  assert.equal(evaluate('SkillAnalytics.skillPairs(jobs, {limit: 1})[0].count', {jobs}), 3);
+  assert.deepEqual(evaluate('SkillAnalytics.skillPairs(jobs, {limit: 0})', {jobs}), []);
+  assert.deepEqual(evaluate('SkillAnalytics.skillPairs([])'), []);
+});
+
+test('company ranking merges normalized exact names while excluding placeholder companies', () => {
+  const jobs = [' ACME ', 'acme', 'Acme s.r.o.', 'Beta', null, undefined, 'NULL', 'unknown', ' undefined ', ' ']
+    .map(company => ({company}));
+  assert.deepEqual(evaluate('SkillAnalytics.companyRanking(jobs)', {jobs}), [
+    {name: 'ACME', count: 2, share: 0.2}, {name: 'Acme s.r.o.', count: 1, share: 0.1},
+    {name: 'Beta', count: 1, share: 0.1}
+  ]);
+  assert.deepEqual(evaluate('SkillAnalytics.companyRanking(jobs, 1)', {jobs}), [{name: 'ACME', count: 2, share: 0.2}]);
+  assert.deepEqual(evaluate('SkillAnalytics.companyRanking([])'), []);
+});
+
+test('salary grouping converts FX and working schedules and preserves groups with no comparable pay', () => {
+  const jobs = [
+    {seniority: 'Senior', location: ' Bratislava ', remote: true, salary_min: 2600, salary_currency: 'EUR', employment_type: 'full_time'},
+    {seniority: ' senior ', location: 'bratislava', remote: false, salary_min: 2600, salary_currency: 'EUR', employment_type: 'part_time'},
+    {seniority: 'Junior', location: 'Košice', salary_min: 31200, salary_currency: 'USD', salary_period: 'year', employment_type: 'full_time'},
+    {seniority: 'junior', location: 'unknown', remote: 'true', salary_min: 20, salary_currency: 'EUR', salary_period: 'hour'},
+    {seniority: '', location: null, remote: false},
+    {seniority: 'null', location: 'undefined', remote: false, salary_min: 1000, salary_currency: 'HUF'}
+  ];
+  const options = {currency: 'EUR', period: 'hour', rates: {USD: 1.2}};
+  assert.deepEqual(evaluate('SkillAnalytics.groupedSalary(jobs, "seniority", options)', {jobs, options}), [
+    {name: 'Junior', total: 2, count: 2, median: 16.25, p25: 14.375, p75: 18.125, excludedCount: 0},
+    {name: 'Senior', total: 2, count: 2, median: 22.5, p25: 18.75, p75: 26.25, excludedCount: 0},
+    {name: 'unknown', total: 2, count: 0, median: null, p25: null, p75: null, excludedCount: 2}
+  ]);
+  assert.deepEqual(evaluate('SkillAnalytics.groupedSalary(jobs, "location", options)', {jobs, options}), [
+    {name: 'unknown', total: 3, count: 1, median: 20, p25: 20, p75: 20, excludedCount: 2},
+    {name: 'Bratislava', total: 2, count: 2, median: 22.5, p25: 18.75, p75: 26.25, excludedCount: 0},
+    {name: 'Košice', total: 1, count: 1, median: 12.5, p25: 12.5, p75: 12.5, excludedCount: 0}
+  ]);
+  assert.deepEqual(evaluate('SkillAnalytics.groupedSalary(jobs, "remote", options)', {jobs, options}), [
+    {name: 'onsite', total: 3, count: 1, median: 30, p25: 30, p75: 30, excludedCount: 2},
+    {name: 'unknown', total: 2, count: 2, median: 16.25, p25: 14.375, p75: 18.125, excludedCount: 0},
+    {name: 'remote', total: 1, count: 1, median: 15, p25: 15, p75: 15, excludedCount: 0}
+  ]);
+  assert.deepEqual(evaluate('SkillAnalytics.groupedSalary([], "seniority", options)', {options}), []);
+  assert.deepEqual(evaluate('SkillAnalytics.groupedSalary(jobs, "company", options)', {jobs, options}), []);
+});
