@@ -4,14 +4,19 @@ Field accuracy for single-value fields, micro precision / recall / F1 for skills
 whether the rule-based `confidence` actually separates good records from bad ones.
 
 Usage:
-    uv run python -m scripts.evaluate
+    uv run python -m scripts.evaluate                # all gold jobs
+    uv run python -m scripts.evaluate --split dev    # 30 dev jobs: look at errors, tune rules and prompts
+    uv run python -m scripts.evaluate --split test   # 20 held-out jobs: totals only, run rarely
     uv run python -m scripts.evaluate --pred data/real/parsed/jobs.jsonl --gold data/real/gold --json out.json
+See docs/EVALUATION.md for --ids, --out-dir and --baseline.
 """
 
 import argparse
 import re
 import sys
 from collections import Counter
+from collections.abc import Iterable
+from hashlib import sha256
 from pathlib import Path
 from statistics import mean
 from typing import Any
@@ -26,7 +31,26 @@ from scripts.evaluation_data import (  # noqa: E402
     DatasetError, FIELDS, identity_conflicts, load_gold, load_predictions, read_json, select_gold,
 )
 
+# The gold files are git-ignored, so the split is computed from job IDs: every teammate gets the same one.
+SPLIT_SEED = "gold-split-v1"
+TEST_SIZE = 20
 LEGAL_FORMS = re.compile(r"\b(spol|s\s*r\s*o|a\s*s|gmbh|ltd|inc|k\s*s|v\s*o\s*s)\b")
+
+
+def split_ids(ids: Iterable[str], split: str) -> set[str]:
+    """"dev" is for tuning, "test" is held out, "all" is both."""
+    ordered = sorted(ids, key=lambda jid: sha256(f"{SPLIT_SEED}:{jid}".encode()).hexdigest())
+    parts = {"test": ordered[:TEST_SIZE], "dev": ordered[TEST_SIZE:], "all": ordered}
+    return set(parts[split])
+
+
+def totals_only(report: dict[str, Any]) -> dict[str, Any]:
+    """Empties everything that shows individual errors, so the held-out jobs stay unseen while tuning.
+    The keys stay (empty), so report.md, errors.csv and --baseline comparison still work."""
+    out = dict(report)
+    out.update(errors=[], field_errors={f: [] for f in report["field_errors"]}, per_job=[],
+               top_false_positive_skills=[], top_missed_skills=[])
+    return out
 
 
 def _company_key(name: str) -> str:
@@ -173,7 +197,11 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--pred", type=Path, default=ROOT / "data/real/parsed/jobs.jsonl")
     ap.add_argument("--gold", type=Path, default=ROOT / "data/real/gold")
-    ap.add_argument("--ids", type=Path, help="Fixed dev/test cohort: JSON list of gold IDs")
+    cohort = ap.add_mutually_exclusive_group()
+    cohort.add_argument("--ids", type=Path, help="Fixed dev/test cohort: JSON list of gold IDs")
+    cohort.add_argument("--split", choices=["dev", "test", "all"], default="all",
+                        help="Computed split: dev = 30 jobs for tuning; test = 20 held-out jobs, totals only; "
+                             "all = every gold job (default)")
     ap.add_argument("--validate-only", action="store_true", help="Validate gold without loading predictions")
     ap.add_argument("--out-dir", type=Path, help="NEW directory for report.json, report.md and errors.csv")
     ap.add_argument("--json", type=Path, help="Save JSON report to a NEW file (legacy option)")
@@ -186,12 +214,18 @@ def main() -> None:
 
     try:
         gold = select_gold(load_gold(args.gold), args.ids)
+        if not args.ids and args.split != "all":
+            chosen = split_ids(gold, args.split)
+            gold = {jid: job for jid, job in gold.items() if jid in chosen}
         if args.validate_only:
             print(f"Gold validation passed: {len(gold)} unique jobs. No files changed.")
             return
         pred = load_predictions(args.pred)
         report = evaluate(gold, pred)
+        if args.split == "test" and not args.ids:
+            report = totals_only(report)
         add_metadata(report, gold, pred, args.pred, args.run_name, args.prompt_version, args.schema_version)
+        report["metadata"]["split"] = "ids" if args.ids else args.split
         if args.baseline:
             report["comparison"] = compare_reports(read_json(args.baseline), report)
         save_report(report, args.out_dir, args.json, [args.pred, args.ids, args.baseline,

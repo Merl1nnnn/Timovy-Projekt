@@ -445,6 +445,44 @@ function renderSalaryHistory(container, job) {
   }
 }
 
+// Skill tags; a skill with a quote from the posting is a button that shows or hides it.
+function skillTags(job, field) {
+  const tags = element('div', '', 'tags');
+  const quotes = element('ul', '', 'quotes');
+  const buttons = [];
+  job[field].forEach((skill, index) => {
+    const quote = job.skill_evidence?.[skill];
+    if (typeof quote !== 'string' || !quote) {
+      tags.append(element('span', skill, 'tag'));
+      return;
+    }
+    const item = element('li');
+    item.id = 'quote-' + field + '-' + index;
+    item.hidden = true;
+    const text = element('q', quote);
+    text.lang = job.language ?? '';
+    item.append(element('strong', skill), text);
+    quotes.append(item);
+    const tag = button(skill, () => toggle(tag, tag.getAttribute('aria-expanded') !== 'true'), 'tag tag-button');
+    tag.title = t('showQuote');
+    tag.setAttribute('aria-expanded', 'false');
+    tag.setAttribute('aria-controls', item.id);
+    tags.append(tag);
+    buttons.push([tag, item]);
+  });
+  if (!buttons.length) return [tags];
+  const all = button(t('showQuotes'), () => {
+    const show = buttons.some(([, item]) => item.hidden);
+    for (const [tag] of buttons) toggle(tag, show);
+  });
+  function toggle(tag, show) {
+    tag.setAttribute('aria-expanded', String(show));
+    buttons.find(([candidate]) => candidate === tag)[1].hidden = !show;
+    all.textContent = t(buttons.some(([, item]) => item.hidden) ? 'showQuotes' : 'hideQuotes');
+  }
+  return [tags, quotes, all];
+}
+
 function detail(job) {
   selectedJob = job;
   const box = $('detail-content');
@@ -484,9 +522,7 @@ function detail(job) {
   }
   for (const field of listFields) {
     if (!job[field]?.length) continue;
-    const tags = element('div', '', 'tags');
-    tags.append(...job[field].map(label => element('span', label, 'tag')));
-    box.append(element('h3', t(field)), tags);
+    box.append(element('h3', t(field)), ...skillTags(job, field));
   }
   if (job.confidence != null || job.quality_issues?.length) {
     box.append(element('h3', t('quality')), element('p', t('confidence', {score: job.confidence ?? '—'})));

@@ -32,6 +32,20 @@ class ExportTests(unittest.TestCase):
             result = export(source, root / 'out.json', 'synthetic')
             self.assertEqual(result['jobs'][0]['title'], 'Developer 2 000 - 2 500 EUR, call [phone removed]')
 
+    def test_skill_quotes_are_exported_redacted_and_must_be_short(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            record = {'title': 'Dev', 'source_url': 'http://localhost/job/1', 'required_skills': ['Python'],
+                      'skill_evidence': {'Python': 'Python, write to hr@example.com'}, 'unsupported_skills': ['Rust']}
+            source = root / 'in.jsonl'
+            source.write_text(json.dumps(record))
+            job = export(source, root / 'out.json', 'real')['jobs'][0]
+            self.assertEqual(job['skill_evidence'], {'Python': 'Python, write to [email removed]'})
+            self.assertNotIn('unsupported_skills', job)
+            source.write_text(json.dumps(record | {'skill_evidence': {'Python': 'x' * 401}}))
+            with self.assertRaises(ValueError):
+                export(source, root / 'out.json', 'real')
+
     def test_invalid_input_preserves_published_file(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
