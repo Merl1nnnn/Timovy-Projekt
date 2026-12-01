@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.evaluate import evaluate, field_equal, load_gold, prf, skill_key
+from scripts.evaluate import evaluate, field_equal, load_gold, prf, skill_key, split_ids, totals_only
 from scripts.evaluation_data import DatasetError, load_predictions, select_gold
 from scripts.evaluation_report import add_metadata, compare_reports, save_report
 
@@ -52,6 +52,19 @@ def test_evaluate_counts_skills_lists_and_fields() -> None:
     assert r["skills"]["all"] == prf(3, 1, 1)           # java, docker, selenium found; kafka extra; sql missed
     assert r["skills"]["matched_but_wrong_list"]["count"] == 1  # docker: nice in gold, required in pred
     assert r["confidence_check"]["low_confidence"]["jobs"] == 1
+
+
+def test_split_is_stable_and_disjoint() -> None:
+    ids = [str(n) for n in range(50)]
+    dev, test = split_ids(ids, "dev"), split_ids(reversed(ids), "test")
+    assert len(dev) == 30 and len(test) == 20
+    assert dev | test == split_ids(ids, "all") and not dev & test
+
+
+def test_test_split_report_hides_individual_errors() -> None:
+    report = totals_only(evaluate({"1": job(required_skills=["Java"])}, {"1": job(title="X")}))
+    assert "fields" in report and "skills" in report
+    assert "X" not in json.dumps(report) and "java" not in json.dumps(report)
 
 
 def test_load_gold_keeps_one_copy_of_control_jobs(tmp_path: Path) -> None:

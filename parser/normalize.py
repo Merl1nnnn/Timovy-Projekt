@@ -5,9 +5,10 @@ commonly used name variants, not the generator's specific templates.
 """
 
 import re
-import unicodedata
 
+from parser.rules import check_experience, fold, is_trait, languages_from_text, name_pattern, seniority_from_title
 from parser.schema import JobExtraction, JobPosting
+from parser.sections import Line, Placement, place_skill, split_sections
 
 # Canonical name -> spelling variants (case-insensitive comparison).
 CANONICAL: dict[str, list[str]] = {
@@ -68,14 +69,18 @@ CANONICAL: dict[str, list[str]] = {
     # non-technical skills
     "English": ["english", "angličtina", "anglický jazyk", "english language", "fluent english"],
     "Slovak": ["slovak", "slovenčina", "slovak language", "slovak or czech", "slovenský jazyk"],
+    "German": ["german", "nemčina", "nemecký jazyk", "german language"],
     "Scrum": ["scrum", "agile", "agile/scrum", "agilný vývoj", "agile scrum", "scrum/agile"],
     "Communication": ["communication", "communication skills", "komunikatívnosť",
                       "komunikačné schopnosti", "strong communication skills"],
 }
-SOFT_SKILLS = {"English", "Slovak", "Scrum", "Communication"}
+# Set by the rule parser/rules.py:languages_from_text, not by the LLM.
+LANGUAGES = {"English", "German", "Slovak"}
+SOFT_SKILLS = LANGUAGES | {"Scrum", "Communication"}
 # Word stems (without diacritics) for recognising non-technical skills in free-form wording.
 SOFT_STEMS: dict[str, list[str]] = {
     "Slovak": ["slovak", "slovensk", "slovencin"],
+    "German": ["german lang", "nemeck", "nemcin"],
     "English": ["english", "anglick", "anglictin"],
     "Scrum": ["scrum", "agil"],
     "Communication": ["communicat", "komunika"],
@@ -93,11 +98,6 @@ CITIES = ["Bratislava", "Košice", "Žilina", "Prešov", "Nitra", "Banská Bystr
           "Lučenec", "Revúca", "Rimavská Sobota", "Považská Bystrica", "Dubnica nad Váhom", "Senica", "Skalica"]
 CITY_ABBREV = {"ba": "Bratislava", "ke": "Košice", "za": "Žilina"}
 REMOTE_WORDS = ["remote", "home office", "z domu", "anywhere"]
-
-
-def fold(s: str) -> str:
-    """Lowercase without diacritics: 'Košice' -> 'kosice'."""
-    return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c)).lower()
 
 
 _CITY_BY_FOLD = {fold(c): c for c in CITIES}
@@ -132,18 +132,16 @@ def normalize_skill(name: str) -> str:
     return base or raw
 
 
-# Whether the page mentions a non-technical skill. Stricter than SOFT_STEMS for Slovak:
-# "Slovakia" / "Slovensko" (the country) is not a language requirement.
+# How a page mentions a non-technical skill (stems: the wording is free).
 _SOFT_MENTION: dict[str, re.Pattern[str]] = {
-    "Slovak": re.compile(r"slovak(?!ia)|slovencin|slovensk(?:y|eho|om) jazyk"),
-    "English": re.compile(r"english|anglick|anglictin"),
     "Scrum": re.compile(r"scrum|agil"),
     "Communication": re.compile(r"communicat|komunika"),
 }
 
 
-def soft_skill_mentioned(skill: str, page_text: str) -> bool:
-    return _SOFT_MENTION[skill].search(fold(page_text)) is not None
+def find_skill(skill: str, raw: str, lines: list[Line]) -> Placement:
+    """Where the page names a skill returned by the LLM (by its canonical name, an alias or as written)."""
+    return place_skill(_SOFT_MENTION.get(skill) or name_pattern([skill, raw, *CANONICAL.get(skill, [])]), lines)
 
 
 def dedupe(items: list[str]) -> list[str]:
@@ -193,30 +191,6 @@ def detect_language(text: str) -> str:
     return "en" if en and en / (en + sk) >= EN_RATIO_THRESHOLD else "sk"
 
 
-NICE_MARKERS = ["vyhodou", "(plus)", "plusove body", "nice to have", "a plus", "(bonus)", "bonus points"]
-
-
-def _word_in(phrase: str, text_folded: str) -> bool:
-    return re.search(rf"(?<![a-z0-9]){re.escape(fold(phrase))}(?![a-z0-9])", text_folded) is not None
-
-
-def move_marked_to_nice(required: list[str], nice: list[str], page_text: str) -> tuple[list[str], list[str]]:
-    """A list item marked "(výhodou)", "– a plus" etc. is nice-to-have even if the LLM put it into required.
-
-    Only for bullet lines ("- ..."): in free text a single sentence mixes both kinds.
-    """
-    bullets = [fold(line) for line in page_text.splitlines() if line.startswith("- ")]
-    marked = [b for b in bullets if any(m in b for m in NICE_MARKERS)]
-    unmarked = [b for b in bullets if b not in marked]
-    keep, moved = [], []
-    for skill in required:
-        variants = [skill] + CANONICAL.get(skill, [])
-        in_marked = any(_word_in(v, b) for v in variants for b in marked)
-        in_unmarked = any(_word_in(v, b) for v in variants for b in unmarked)
-        (moved if in_marked and not in_unmarked else keep).append(skill)
-    return keep, dedupe(nice + moved)
-
-
 _AMOUNT = r"(\d{1,2}[  .,]?\d{3})"
 _SALARY_RANGE = re.compile(_AMOUNT + r"\s*[-–]\s*(?:€\s*)?" + _AMOUNT + r"\s*(?:EUR|€)", re.IGNORECASE)
 _SALARY_ONE = re.compile(r"(?:€\s*" + _AMOUNT + r"|" + _AMOUNT + r"\s*(?:EUR|€))", re.IGNORECASE)
@@ -231,33 +205,51 @@ def salary_from_text(page_text: str) -> tuple[int | None, int | None]:
         if not re.search(r"EUR|€", line, re.IGNORECASE):
             continue
         m = _SALARY_RANGE.search(line)
-        if m and 300 <= num(m.group(1)) <= num(m.group(2)):
+        if m and MIN_MONTHLY_SALARY <= num(m.group(1)) <= num(m.group(2)):
             return num(m.group(1)), num(m.group(2))
         m = _SALARY_ONE.search(line)
-        if m and num(m.group(1) or m.group(2)) >= 300:  # smaller amounts are hourly rates or bonuses
+        if m and num(m.group(1) or m.group(2)) >= MIN_MONTHLY_SALARY:
             return num(m.group(1) or m.group(2)), None
     return None, None
 
 
-MAX_SKILL_WORDS = 5  # a longer "skill" is a duty sentence, not a skill
+MAX_RAW_WORDS = 5  # a longer "skill" is a duty sentence, not a skill
+MIN_MONTHLY_SALARY = 300  # smaller amounts are hourly rates or bonuses
+MAX_SKILL_WORDS = 2  # after normalisation, unless CANONICAL knows the name (gold: 2 of 71 longer ones were right)
 
 
-def normalize(ex: JobExtraction, source_url: str, page_text: str) -> JobPosting:
+def normalize(ex: JobExtraction, source_url: str, page_text: str, page_title: str | None = None) -> JobPosting:
     """Raw LLM extraction -> final JobPosting (canonical names, consistent lists, derived fields)."""
-    def clean(items: list[str]) -> list[str]:
-        skills = [normalize_skill(s) for s in items
-                  if not is_experience(s) and len(s.split()) <= MAX_SKILL_WORDS]
-        # A non-technical skill the page does not mention is a model hallucination.
-        return dedupe([s for s in skills if s not in SOFT_SKILLS or soft_skill_mentioned(s, page_text)])
-
-    required = clean(ex.required_skills)
-    nice = [s for s in clean(ex.nice_to_have_skills)
-            if s.lower() not in {r.lower() for r in required}]  # required takes precedence over nice-to-have
-    required, nice = move_marked_to_nice(required, nice, page_text)
-    years = ex.min_experience_years
-    if years is not None and not 0 <= years <= 40:
-        years = None
+    lines = split_sections(page_text)
+    evidence: dict[str, str] = {}
+    unsupported: list[str] = []
+    required: list[str] = []
+    nice: list[str] = []
+    for items, listed in ((ex.required_skills, required), (ex.nice_to_have_skills, nice)):
+        for raw in items:
+            if is_experience(raw) or len(raw.split()) > MAX_RAW_WORDS:
+                continue
+            skill = normalize_skill(raw)
+            if not skill or skill in LANGUAGES or is_trait(skill):
+                continue
+            if len(skill.split()) > MAX_SKILL_WORDS and skill not in CANONICAL:
+                continue
+            place = find_skill(skill, raw, lines)
+            if place.quote is None or place.kind == "outside":
+                unsupported.append(skill)
+                continue
+            evidence[skill] = place.quote
+            # The page decides between the lists; the LLM only when the page does not say.
+            {"required": required, "nice": nice}.get(place.kind, listed).append(skill)
+    required = dedupe(required)
+    nice = [s for s in dedupe(nice) if s.lower() not in {r.lower() for r in required}]
+    for language, (is_required, line) in languages_from_text(page_text).items():
+        (required if is_required else nice).append(language)
+        evidence[language] = line
+    title = page_title or ex.title.strip()
     salary_min, salary_max, currency = ex.salary_min, ex.salary_max, ex.salary_currency
+    if max(salary_min or 0, salary_max or 0) < MIN_MONTHLY_SALARY:  # no salary or an hourly rate
+        salary_min = salary_max = currency = None
     rule_min, rule_max = salary_from_text(page_text)
     if salary_min is None and salary_max is None and rule_min is not None:
         salary_min, salary_max, currency = rule_min, rule_max, "EUR"
@@ -265,7 +257,7 @@ def normalize(ex: JobExtraction, source_url: str, page_text: str) -> JobPosting:
         salary_max = rule_max
     location = normalize_location(ex.location)
     return JobPosting(
-        title=ex.title.strip(),
+        title=title,
         company=ex.company.strip(),
         # Keep the city even with workplace_type=remote: if the model named one, it is
         # usually on the page, and a wrong "remote" is caught separately by the quality check.
@@ -273,11 +265,13 @@ def normalize(ex: JobExtraction, source_url: str, page_text: str) -> JobPosting:
         location=location,
         remote=ex.workplace_type in ("hybrid", "remote"),
         employment_type=ex.employment_type,
-        seniority=ex.seniority,
+        seniority=seniority_from_title(title),
         specialization=ex.specialization,
         required_skills=required,
         nice_to_have_skills=nice,
-        min_experience_years=years,
+        skill_evidence={s: evidence[s] for s in required + nice},
+        unsupported_skills=dedupe(unsupported),
+        min_experience_years=check_experience(ex.min_experience_years, page_text),
         education=ex.education,
         salary_min=salary_min,
         salary_max=salary_max,

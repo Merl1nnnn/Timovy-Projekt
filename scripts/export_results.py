@@ -6,12 +6,15 @@ from pathlib import Path
 import re
 
 FIELDS = ('title', 'company', 'location', 'remote', 'employment_type', 'seniority',
-          'specialization', 'required_skills', 'nice_to_have_skills', 'min_experience_years',
+          'specialization', 'required_skills', 'nice_to_have_skills', 'skill_evidence', 'min_experience_years',
           'education', 'salary_min', 'salary_max', 'salary_currency', 'summary', 'language', 'source_url',
           'site', 'id', 'confidence', 'low_confidence', 'quality_issues', 'model', 'parsed_at')
 EMAIL = re.compile(r'[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}')
 # Not right after "<digit> ", so amounts like "2 000 - 2 500 EUR" are not taken for phone numbers.
 PHONE = re.compile(r'(?<!\w)(?<!\d )(?:\+|00)\d[\d ()-]{7,}\d')
+
+
+MAX_QUOTE = 400  # skill_evidence holds short quotes, never whole postings
 
 
 def redact(value):
@@ -20,6 +23,8 @@ def redact(value):
         return PHONE.sub('[phone removed]', EMAIL.sub('[email removed]', value))
     if isinstance(value, list):
         return [redact(v) for v in value]
+    if isinstance(value, dict):
+        return {k: redact(v) for k, v in value.items()}
     return value
 
 
@@ -36,6 +41,9 @@ def export(source: Path, output: Path, kind: str) -> dict:
             if key in record and (not isinstance(record[key], list) or
                                   not all(isinstance(v, str) for v in record[key])):
                 raise ValueError(f'Рядок {number}: {key} має бути списком рядків')
+        quotes = record.get('skill_evidence', {})
+        if not isinstance(quotes, dict) or not all(isinstance(v, str) and len(v) <= MAX_QUOTE for v in quotes.values()):
+            raise ValueError(f'Рядок {number}: skill_evidence має містити короткі цитати')
         key = record.get('source_url')
         if key and key in seen:
             continue

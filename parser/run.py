@@ -19,7 +19,7 @@ from typing import Any
 import httpx
 
 from parser.extract import ExtractionError, extract
-from parser.html_text import html_to_text
+from parser.html_text import html_to_text, page_title
 from parser.llm import LLMClient, LLMError, make_client
 from parser.quality import check
 from scripts.publish_results import publish
@@ -46,9 +46,9 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def parse_entry(client: LLMClient, entry: dict[str, Any], text: str) -> dict[str, Any]:
+def parse_entry(client: LLMClient, entry: dict[str, Any], text: str, title: str | None = None) -> dict[str, Any]:
     started = time.perf_counter()
-    posting, attempts = extract(client, text, source_url=entry["url"])
+    posting, attempts = extract(client, text, source_url=entry["url"], page_title=title)
     report = check(posting, text)
     return {
         "site": entry["site"],
@@ -89,7 +89,8 @@ def run(client: LLMClient, raw_dir: Path = RAW_DIR, out_dir: Path = PARSED_DIR, 
     for i, entry in enumerate(entries, start=1):
         if limit is not None and ok + failed >= limit:
             break
-        content = html_to_text((raw_dir / entry["file"]).read_text(encoding="utf-8"))
+        html = (raw_dir / entry["file"]).read_text(encoding="utf-8")
+        content = html_to_text(html)
         digest = sha256(content.encode("utf-8")).hexdigest()
         existing = records.get(entry["url"])
         if not force and existing and "text_hash" not in existing:
@@ -100,7 +101,7 @@ def run(client: LLMClient, raw_dir: Path = RAW_DIR, out_dir: Path = PARSED_DIR, 
         if not force and existing and existing.get("text_hash") == digest:
             continue
         try:
-            record = parse_entry(client, entry, content)
+            record = parse_entry(client, entry, content, page_title(html))
         except (ExtractionError, LLMError) as e:
             failed += 1
             with errors_path.open("a", encoding="utf-8") as f:

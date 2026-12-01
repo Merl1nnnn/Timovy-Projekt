@@ -66,6 +66,18 @@ uv run python -m parser.run --real
 - LinkedIn is intentionally not scraped: its terms prohibit automated access without permission.
 - Real pages are longer than mock pages. With Ollama, set `OLLAMA_NUM_CTX=8192`.
 
+#### Rules and evidence
+
+Some facts are not left to the model, because it invents them (`parser/rules.py`):
+
+- **title** comes from the page markup, and **seniority** only from a level named in the title (otherwise empty).
+- **min_experience_years** is kept only if the page states the number; Profesia's own fields are the fallback.
+- **English, German and Slovak** are found by rule, required or nice-to-have.
+- Every skill needs **evidence**: a short quote from the page that names it, saved in `skill_evidence` and shown in the dashboard (click a skill in the job details). Skills without evidence move to `unsupported_skills`, which is not published.
+- The page decides between required and nice-to-have (`parser/sections.py`): by section ("Nice to have", "Výhodou je") and by words in the sentence ("… is an advantage", "(optional)"). Skills named only among duties, benefits or the company description are dropped, and so are personality traits.
+
+After a parser change, use `--force` to parse unchanged pages again.
+
 #### Daily collection on a server
 
 `scraper/profesia_daily.py` only collects pages and never runs the parser. It is meant to run once a day, so data builds up over a longer period:
@@ -98,7 +110,7 @@ It writes to the same `data/real/raw/profesia/` as `profesia_live`, with the sam
 The image (`deploy/collector.Dockerfile`) contains only the collector and `httpx`. Data lives in the named volume `collector-data`, mounted at `/app/data/real`.
 
 1. Generate a token: `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
-2. In Coolify, create a new resource: **Public Repository** `https://github.com/Merl1nnnn/Timovy-Projekt`, branch `feature/daily-collector` (or `main` once merged), build pack **Docker Compose**, Docker Compose Location `/deploy/compose.collector.yaml`.
+2. In Coolify, create a new resource: **Public Repository** `https://github.com/Merl1nnnn/Timovy-Projekt`, branch `main`, build pack **Docker Compose**, Docker Compose Location `/deploy/compose.collector.yaml`.
 3. In the resource's environment variables, set `COLLECTOR_TOKEN` (and optionally `COLLECT_AT_UTC`). Without a token of at least 16 characters, the service does not start.
 4. Give the `collector` service a domain with port 8000, e.g. `https://skillminer-data.student.kpi.fei.tuke.sk:8000`, then deploy. The first collection starts immediately and is visible in the resource's logs.
 
@@ -131,6 +143,8 @@ The team hand-annotated 50 real postings (`data/real/gold/`, git-ignored). `scri
 uv run python -m parser.run --real
 uv run python -m scripts.evaluate --json data/real/eval/report.json
 ```
+
+The gold set is split by job ID into 30 **dev** and 20 **test** postings. The split is computed, so everyone gets the same one. Use `--split dev` to look at errors and tune rules or prompts. `--split test` reports totals only (no individual errors in report.md, errors.csv or report.json); run it rarely, to confirm a finished change. Without `--split`, all 50 are scored. `--split` and `--ids` cannot be combined.
 
 `specialization` is not scored yet, because the gold set uses `other` for postings outside the parser's six specialisations.
 
