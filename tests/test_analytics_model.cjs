@@ -144,6 +144,16 @@ test('roles use explicit role fields or title evidence without technology infere
   assert.ok(!roles.some(role => ['python', 'java'].includes(role.key)));
 });
 
+test('parser role families map to analytics roles', () => {
+  const jobs = [
+    {specialization: 'DevOps/Cloud', title: 'Platform engineer'}, {specialization: 'QA/Testing', title: 'Tester'},
+    {specialization: 'Data/BI/ML', title: 'Analyst'}, {specialization: 'ERP/CRM', title: 'SAP consultant'},
+    {specialization: 'Fullstack', title: 'Developer'}
+  ];
+  assert.deepEqual(evaluate('jobs.map(SkillAnalytics.rolesOf)', {jobs}),
+    [['DevOps'], ['QA'], ['Data'], [], ['Fullstack']]);
+});
+
 test('profile requires every skill and applies normalized exact role, level and location filters', () => {
   const jobs = [
     {id: 1, title: 'Backend developer', seniority: ' Senior ', location: 'Bratislava', required_skills: ['Python', 'SQL']},
