@@ -12,14 +12,14 @@ const colors = ['--accent', '--blue', '--green'];
 const statePrefix = 'skillminer-history-v1-';
 const routes = {overview: 'overview', postings: 'postings', analytics: 'analytics',
   settings: 'settings', about: 'about'};
-const filterRoutes = new Set(['overview', 'postings', 'analytics']);
+const filterRoutes = new Set(['overview', 'postings']);
 let pageSize = Number(restoreSelection('rows-per-page', 'skillminer-page-size'));
 $('period').value = restoreSelection('default-period', 'skillminer-default-period');
 let preferredMode = readPreference('skillminer-mode');
 if (!['light', 'dark'].includes(preferredMode)) preferredMode = null;
 let dataset, state, baseJobs = [], visible = pageSize, selectedJob, selectedPeriod;
 let loadError, pending, mockStatus, mockRequest, listedJobs = [];
-let activeScreen;
+let activeScreen, activeSub = '';
 // Each dataset kind has its own file; jobs_real.json exists only after the team publishes real data.
 const SOURCES = {synthetic: 'data/jobs.json', real: 'data/jobs_real.json'};
 let kind = initialKind(), missing = false, loadToken = 0, rankMode = 'required';
@@ -121,6 +121,7 @@ function populateFilters() {
     }
     select.value = values.has(selected) ? selected : '';
   }
+  populateAnalyticsFilters();
 }
 
 function formatChange(field, value) {
@@ -248,12 +249,12 @@ function bars(container, entries, total) {
   }
 }
 
-function rank(jobs, groups) {
+function rank(jobs, groups, limit = 8) {
   const counts = new Map();
   for (const job of jobs) {
     for (const label of new Set(groups(job))) counts.set(label, (counts.get(label) ?? 0) + 1);
   }
-  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8);
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit);
 }
 
 const charts = new WeakMap();
@@ -411,7 +412,7 @@ function renderActivity(jobs) {
     key.append(dot, item.label);
     $('activity-legend').append(key);
   }
-  const activityChoices = countHistory(state, start, end, step, matches);
+  const activityChoices = countHistory(state, start, end, step, analyticsMatches);
   if (selectedPeriod) selectedPeriod = activityChoices.find(point => point.at === selectedPeriod.at);
   const preview = element('p', '', 'activity-selection');
   const select = point => {
@@ -450,20 +451,12 @@ function renderPayComparison(jobs) {
   }
 }
 
-function renderAnalytics(jobs) {
-  bars($('bars'), rank(jobs, job => (rankMode === 'nice' ? job.nice_to_have_skills : job.required_skills) ?? []), jobs.length);
-  const field = $('group-by').value;
-  bars($('distribution'), rank(jobs, job => [job[field] || t('unknown')]), jobs.length);
-  renderPayComparison(jobs);
-  renderActivity(jobs);
-}
-
 function render() {
   if (!state) return;
   const filtered = baseJobs.filter(matches);
   renderMetrics(filtered);
   renderChanges(filtered);
-  if (activeScreen === 'analytics') renderAnalytics(filtered);
+  if (activeScreen === 'analytics') renderAnalytics(baseJobs.filter(analyticsMatches));
   renderPostings(filtered);
 }
 
@@ -588,24 +581,35 @@ function filtersExpanded(expanded) {
 }
 
 function showScreen(focusHeading = false) {
-  const route = location.hash.replace(/^#\/?/, '');
+  const [route, sub = ''] = location.hash.replace(/^#\/?/, '').split('/');
   const nextScreen = Object.hasOwn(routes, route) ? route : 'overview';
-  if (activeScreen === nextScreen) return;
+  const nextSub = nextScreen === 'analytics' ? analyticsTab(sub) : '';
+  if (activeScreen === nextScreen && activeSub === nextSub) return;
+  const previousScreen = activeScreen, previousSub = activeSub;
   activeScreen = nextScreen;
+  activeSub = nextSub;
   const allowFilters = filterRoutes.has(activeScreen);
   $('filter-panel').hidden = $('filter-toggle').hidden = !allowFilters;
   for (const key of Object.keys(routes)) $('screen-' + key).hidden = key !== activeScreen;
   for (const link of $('app-nav').querySelectorAll('a[data-route]')) {
-    if (link.dataset.route === activeScreen) link.setAttribute('aria-current', 'page');
+    const current = link.dataset.route === activeScreen && (activeScreen !== 'analytics' || activeSub === 'overview');
+    if (current) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   menuExpanded(false);
   filtersExpanded(false);
   document.title = t(routes[activeScreen]) + ' · SkillMiner';
   if ($('detail').open) $('detail').close();
-  window.scrollTo(0, 0);
-  if (focusHeading) $(activeScreen + '-title').focus({preventScroll: true});
-  if (activeScreen === 'analytics' && state) renderAnalytics(baseJobs.filter(matches));
+  const screenChanged = previousScreen !== activeScreen;
+  if (screenChanged) window.scrollTo(0, 0);
+  if (focusHeading && screenChanged) $(activeScreen + '-title').focus({preventScroll: true});
+  if (activeScreen === 'analytics') {
+    showAnalyticsTab(screenChanged ? '' : previousSub);
+    if (state) renderAnalytics(baseJobs.filter(analyticsMatches));
+  } else {
+    $('analytics-subnav').hidden = true;
+    $('nav-analytics').classList.remove('is-parent');
+  }
 }
 
 function applyLanguage() {
@@ -718,6 +722,7 @@ function switchDataset(next) {
   visible = pageSize;
   for (const id of ['search', ...filterFields]) $(id).value = '';
   $('doubtful').checked = $('duplicates').checked = false;
+  resetAnalyticsFilters();
   if ($('detail').open) $('detail').close();
   for (const id of ['count', 'skills', 'review', 'remote', 'change-count']) $(id).textContent = '—';
   for (const id of ['change-list', 'jobs', 'bars', 'distribution', 'pay-comparison']) $(id).replaceChildren();
@@ -870,6 +875,7 @@ document.addEventListener('keydown', event => {
 window.addEventListener('hashchange', () => showScreen(true));
 window.addEventListener('pageshow', event => { if (event.persisted) refreshSnapshot(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshSnapshot(); });
+initAnalytics();
 showScreen();
 applyLanguage();
 restoreSnapshot();
