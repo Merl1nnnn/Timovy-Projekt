@@ -421,6 +421,8 @@ Požadujeme:
     ("1 378,09 EUR/mesiac", "Ponúkaný nástupný plat čisté 1050 € + 80,00 € stravné.", (1050, None), (1378, None)),
     # the model's upper bound stays when the page writes it
     ("2 800 EUR/mesiac", "2800 - 4300 € btt mesačne + mesačné odmeny", (2800, 4300), (2800, 4300)),
+    # ... and the range written on the page is used when the model gave no upper bound (seen on real data)
+    ("2 800 EUR/mesiac", "2800 - 4300 € btt mesačne + mesačné odmeny", (2800, None), (2800, 4300)),
     # ... but not an invented one, nor one equal to the base
     ("2 240 EUR/mesiac", "Základná hrubá mesačná mzda v minimálnej výške 1.950 EUR", (1950, 2740), (2240, None)),
     ("2 545 EUR/mesiac (brutto)*", "Základná mesačná mzda vo výške 2 250 EUR.", (2250, 2545), (2545, None)),

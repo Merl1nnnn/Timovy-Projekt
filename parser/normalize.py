@@ -214,6 +214,17 @@ def salary_from_text(page_text: str) -> tuple[int | None, int | None]:
     return None, None
 
 
+def range_top(low: int, page_text: str) -> int | None:
+    """Upper bound of a range the page writes from this base: "2800 - 4300 € btt" for a 2 800 EUR salary field."""
+    for line in page_text.splitlines():
+        if re.search(r"EUR|€", line, re.IGNORECASE):
+            for m in _SALARY_RANGE.finditer(line):
+                start, top = (int(re.sub(r"\D", "", g)) for g in m.groups())
+                if start == low and top > low:
+                    return top
+    return None
+
+
 MAX_RAW_WORDS = 5  # a longer "skill" is a duty sentence, not a skill
 MIN_MONTHLY_SALARY = 300  # smaller amounts are hourly rates or bonuses
 MAX_SKILL_WORDS = 2  # after normalisation, unless CANONICAL knows the name (gold: 2 of 71 longer ones were right)
@@ -279,7 +290,8 @@ def normalize(ex: JobExtraction, source_url: str, page_text: str, page_title: st
         # Profesia's own field is the gross base: it beats a net sum or a one-off bonus the model may pick.
         # The model's upper bound stays if the page writes it ("2 800 EUR/mesiac" + "2800 - 4300 € btt").
         model_max = salary_max if salary_max and salary_max > label.low and amount_in_text(salary_max, page_text) else None
-        salary_min, salary_max, currency = label.low, label.high or model_max, "EUR"
+        # A range written on the page from the same base ("2800 - 4300 € btt") when the model gave no upper bound.
+        salary_min, salary_max, currency = label.low, label.high or model_max or range_top(label.low, page_text), "EUR"
         if salary_min < MIN_MONTHLY_SALARY:  # a stipend or an hourly rate written per month
             salary_min = salary_max = currency = None
     else:
