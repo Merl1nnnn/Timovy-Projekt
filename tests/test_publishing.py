@@ -53,6 +53,24 @@ class PublishingTests(unittest.TestCase):
                 return encoded(snapshot([record]))
             self.assertFalse(publish(source, token='fake', request=api)['changed'])
 
+    def test_file_over_one_megabyte_is_read_from_the_git_blob(self):
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d) / 'jobs.jsonl'
+            source.write_text(json.dumps({'source_url': 'local', 'title': 'Local'}))
+            calls = []
+            def api(token, method, endpoint, body=None):
+                calls.append((method, endpoint.split('?')[0]))
+                if method == 'GET' and '/contents/' in endpoint:
+                    return {'encoding': 'none', 'content': '', 'sha': 'big'}
+                if method == 'GET':
+                    return encoded(snapshot([{'source_url': 'other', 'title': 'Other'}]), sha='blob')
+                data = json.loads(base64.b64decode(body['content']))
+                self.assertEqual({j['source_url'] for j in data['jobs']}, {'local', 'other'})
+                self.assertEqual(body['sha'], 'big')
+                return {'commit': {'html_url': 'https://github.com/example/commit'}}
+            self.assertTrue(publish(source, token='fake', request=api)['changed'])
+            self.assertTrue(calls[1][1].endswith('/git/blobs/big'))
+
     def test_failure_keeps_local_file(self):
         with tempfile.TemporaryDirectory() as d:
             source = Path(d) / 'jobs.jsonl'
