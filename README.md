@@ -70,7 +70,9 @@ uv run python -m parser.run --real
 
 Some facts are not left to the model, because it invents them (`parser/rules.py`):
 
-- **title** comes from the page markup, and **seniority** only from a level named in the title (otherwise empty).
+- **title** comes from the page markup. **seniority** comes from a level named in the title; otherwise from the stated years of experience, as in the annotation guide (0–1 junior, 2–4 medior, 5–6 senior, 7+ lead). `seniority_source` says which (`title` or `experience`).
+- **specialization** is the role, by the main content of the duties: Backend, Frontend, Fullstack, Mobile, DevOps/Cloud, Data/BI/ML, QA/Testing, Security, Sysadmin/Network, Support, ERP/CRM, Management/Analysis or Other. An unambiguous title (SAP, Tester, SOC, Administrator…) sets it by rule; otherwise the model decides.
+- **ai_focus** is true when AI/ML is the product or the main subject of the work (developing, integrating or deploying AI systems, including infrastructure built for ML/AI workloads), and false when AI is only a tool, an advantage or one topic among many.
 - **min_experience_years** is kept only if the page states the number; Profesia's own fields are the fallback.
 - **English, German and Slovak** are found by rule, required or nice-to-have.
 - Every skill needs **evidence**: a short quote from the page that names it, saved in `skill_evidence` and shown in the dashboard (click a skill in the job details). Skills without evidence move to `unsupported_skills`, which is not published.
@@ -173,7 +175,7 @@ uv run python -m scripts.evaluate --json data/real/eval/report.json
 
 The gold set is split by job ID into 30 **dev** and 20 **test** postings. The split is computed, so everyone gets the same one. Use `--split dev` to look at errors and tune rules or prompts. `--split test` reports totals only (no individual errors in report.md, errors.csv or report.json); run it rarely, to confirm a finished change. Without `--split`, all 50 are scored. `--split` and `--ids` cannot be combined.
 
-`specialization` is not scored yet, because the gold set uses `other` for postings outside the parser's six specialisations.
+`specialization` and `ai_focus` are scored when every gold record has them (the real gold set since its schema version 2, with roles from the list above). Gold roles must come from that list; an old role in a prediction simply counts as wrong.
 
 ### Automatic publishing settings
 
