@@ -6,7 +6,7 @@ and it returns English for only 5 of the 40 postings that require it. Rules only
 
 import re
 import unicodedata
-from typing import Callable
+from typing import Callable, NamedTuple
 
 
 def fold(s: str) -> str:
@@ -171,3 +171,40 @@ _TRAIT = re.compile(
 def is_trait(skill: str) -> bool:
     """Personality traits are not skills. Communication is kept: normalisation turns it into a canonical skill."""
     return _TRAIT.search(fold(skill)) is not None
+
+
+# ------------------------------------------------------------------ salary
+
+class SalaryLabel(NamedTuple):
+    low: int
+    high: int | None
+    period: str  # month | hour | year
+
+
+_AMOUNT = r"(\d{1,3}(?:[  .]\d{3})+|\d+)(?:,\d{1,2})?"
+# Profesia's own salary field, gross: "Od 1 500 EUR/mesiac", "2 500 - 3 800 EUR/month", "1 378,09 EUR/mesiac",
+# also inline after its label: "Základná zložka mzdy (brutto): 2 545 EUR/mesiac".
+_SALARY_LABEL = re.compile(rf"(?:^|:\s*)(?:(?:od|from)\s+)?{_AMOUNT}(?:\s*[-–]\s*{_AMOUNT})?\s*(?:EUR|€)\s*/\s*"
+                           r"(mesiac|month|hodinu|hod|hour|rok|year)", re.IGNORECASE)
+_PERIODS = {"mesiac": "month", "hodinu": "hour", "hod": "hour", "rok": "year"}
+
+
+def salary_label(page_text: str) -> SalaryLabel | None:
+    """The first salary field on the page; None if the page has none (about 1 in 13 Profesia postings)."""
+    def num(s: str) -> int:
+        return int(re.sub(r"\D", "", s))
+
+    for line in page_text.splitlines():
+        m = _SALARY_LABEL.search(line.strip())
+        if m:
+            low, high = num(m.group(1)), num(m.group(2)) if m.group(2) else None
+            period = m.group(3).lower()
+            return SalaryLabel(low, high if high and high > low else None, _PERIODS.get(period, period))
+    return None
+
+
+def amount_in_text(amount: int, page_text: str) -> bool:
+    """Whether the page writes this amount: 4300, "4 300", "4,300", "4.300"."""
+    s = f"{amount:,}"
+    return any(v in page_text for v in {str(amount), s, s.replace(",", " "), s.replace(",", "."),
+                                        s.replace(",", "\u00a0")})
