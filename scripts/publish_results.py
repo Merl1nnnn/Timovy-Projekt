@@ -108,6 +108,10 @@ def publish(source, *, output=None, kind='synthetic', repository=None, branch=No
         if previous is None:
             remote, sha = {'schema_version': 1, 'dataset_kind': kind, 'jobs': []}, None
         else:
+            if previous.get('encoding') == 'none':
+                # Files over 1 MB come without content; the Git blob API serves them (up to 100 MB).
+                previous = {**request(token, 'GET', f"/repos/{repository}/git/blobs/{previous['sha']}"),
+                            'sha': previous['sha']}
             if previous.get('encoding') != 'base64':
                 raise RuntimeError('Непідтримуваний формат GitHub Contents; запис зупинено')
             remote, sha = json.loads(base64.b64decode(previous['content'])), previous['sha']
