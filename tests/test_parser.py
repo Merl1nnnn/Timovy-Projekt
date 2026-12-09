@@ -9,6 +9,7 @@ from parser.html_text import html_to_text, page_title
 from parser.normalize import detect_language, normalize, normalize_location, normalize_skill, salary_from_text
 from parser.quality import check
 from parser.rules import (MAX_QUOTE_CHARS, check_experience, excerpt, is_trait, languages_from_text, name_pattern,
+                          salary_label,
                           seniority_from_title)
 from parser.sections import marked_nice, place_skill, split_sections
 from parser.run import run
@@ -329,10 +330,15 @@ def test_quality_flags_hallucinations() -> None:
     report = check(posting, PAGE_TEXT)
     text = " | ".join(report.issues)
     assert report.low_confidence
-    for expected in ["Rust", "title", "9999", "remote=false"]:
+    for expected in ["Rust", "title", "remote=false"]:
         assert expected in text
     assert "Rust" not in posting.nice_to_have_skills and posting.unsupported_skills == ["Rust"]
     assert posting.min_experience_years is None  # the page says 5, the model invented 7
+    assert (posting.salary_min, posting.salary_max) == (3000, 4200)  # Profesia's salary field replaces 9999
+    # Without that field an invented salary is still flagged.
+    page = PAGE_TEXT.replace("Základná zložka mzdy (brutto)\n3 000 – 4 200 EUR/mesiac\n", "")
+    posting, _ = extract(FakeClient([json.dumps(bad)]), page, "u")
+    assert "salary 9999 not found in text" in check(posting, page).issues
 
 
 def test_quality_flags_remote_contradiction() -> None:
@@ -366,6 +372,57 @@ def test_missed_salary_is_filled_by_rule() -> None:
     only_min = GOOD | {"salary_max": None}
     posting, _ = extract(FakeClient([json.dumps(only_min)]), PAGE_TEXT, "u")
     assert posting.salary_max == 4200
+
+
+@pytest.mark.parametrize("line, expected", [
+    ("2 500 - 3 800 EUR/monthHigher salary expectations can be discussed", (2500, 3800, "month")),
+    ("Od 1 500 EUR/mesiacfinálna výška mzdy závisí", (1500, None, "month")),
+    ("1 378,09 EUR/mesiacHrubá základná mzda 1.378,09 €.", (1378, None, "month")),
+    ("Základná zložka mzdy (brutto): 2 545 EUR/mesiac", (2545, None, "month")),
+    ("40 - 45 EUR/hod", (40, 45, "hour")),
+    ("We are part of Erste Group with more than 2,500 branches. 3 000 EUR bonus", None),
+])
+def test_salary_label(line: str, expected: tuple | None) -> None:
+    assert salary_label("Pozícia\nZákladná zložka mzdy (brutto)\n" + line) == expected
+
+
+SALARY_PAGE = """Programátor
+Základná zložka mzdy (brutto)
+{label}
+{text}
+Požadujeme:
+- Java"""
+
+
+@pytest.mark.parametrize("label, text, model, expected", [
+    # gross field beats a net sum the model picked
+    ("1 378,09 EUR/mesiac", "Ponúkaný nástupný plat čisté 1050 € + 80,00 € stravné.", (1050, None), (1378, None)),
+    # the model's upper bound stays when the page writes it
+    ("2 800 EUR/mesiac", "2800 - 4300 € btt mesačne + mesačné odmeny", (2800, 4300), (2800, 4300)),
+    # ... but not an invented one, nor one equal to the base
+    ("2 240 EUR/mesiac", "Základná hrubá mesačná mzda v minimálnej výške 1.950 EUR", (1950, 2740), (2240, None)),
+    ("2 545 EUR/mesiac (brutto)*", "Základná mesačná mzda vo výške 2 250 EUR.", (2250, 2545), (2545, None)),
+    # a stipend is not a monthly salary, and a one-off prize is not either
+    ("250 EUR/mesiac", "Projekt môže získať jednorazovú odmenu vo výške 1 000 €", (1000, None), (None, None)),
+])
+def test_profesia_salary_field_wins(label: str, text: str, model: tuple, expected: tuple) -> None:
+    page = SALARY_PAGE.format(label=label, text=text)
+    reply = GOOD | {"title": "Programátor", "required_skills": ["Java"], "nice_to_have_skills": [],
+                    "salary_min": model[0], "salary_max": model[1]}
+    posting, _ = extract(FakeClient([json.dumps(reply)]), page, "u")
+    assert (posting.salary_min, posting.salary_max) == expected
+
+
+@pytest.mark.parametrize("label, flagged", [("Od 2 000 EUR/mesiac", False), ("2 000 - 3 000 EUR/mesiac", True)])
+def test_salary_range_flag_follows_the_profesia_field(label: str, flagged: bool) -> None:
+    page = SALARY_PAGE.format(label=label, text="We are part of Erste Group with more than 2,500 branches "
+                                                "and an annual bonus up to 8 400 EUR.")
+    reply = GOOD | {"title": "Programátor", "required_skills": ["Java"], "nice_to_have_skills": [],
+                    "salary_min": 2000, "salary_max": None}
+    posting, _ = extract(FakeClient([json.dumps(reply)]), page, "u")
+    posting = posting.model_copy(update={"salary_max": None})
+    issues = check(posting, page).issues
+    assert any("salary_max not extracted" in i for i in issues) is flagged
 
 
 # ------------------------------------------------------------------ html + run

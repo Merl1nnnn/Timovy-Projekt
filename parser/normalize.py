@@ -6,7 +6,8 @@ commonly used name variants, not the generator's specific templates.
 
 import re
 
-from parser.rules import check_experience, fold, is_trait, languages_from_text, name_pattern, seniority_from_title
+from parser.rules import (amount_in_text, check_experience, fold, is_trait, languages_from_text, name_pattern,
+                          salary_label, seniority_from_title)
 from parser.schema import JobExtraction, JobPosting
 from parser.sections import Line, Placement, place_skill, split_sections
 
@@ -248,13 +249,22 @@ def normalize(ex: JobExtraction, source_url: str, page_text: str, page_title: st
         evidence[language] = line
     title = page_title or ex.title.strip()
     salary_min, salary_max, currency = ex.salary_min, ex.salary_max, ex.salary_currency
-    if max(salary_min or 0, salary_max or 0) < MIN_MONTHLY_SALARY:  # no salary or an hourly rate
-        salary_min = salary_max = currency = None
-    rule_min, rule_max = salary_from_text(page_text)
-    if salary_min is None and salary_max is None and rule_min is not None:
-        salary_min, salary_max, currency = rule_min, rule_max, "EUR"
-    elif salary_max is None and rule_max is not None and salary_min == rule_min:
-        salary_max = rule_max
+    label = salary_label(page_text)
+    if label and label.period == "month":
+        # Profesia's own field is the gross base: it beats a net sum or a one-off bonus the model may pick.
+        # The model's upper bound stays if the page writes it ("2 800 EUR/mesiac" + "2800 - 4300 € btt").
+        model_max = salary_max if salary_max and salary_max > label.low and amount_in_text(salary_max, page_text) else None
+        salary_min, salary_max, currency = label.low, label.high or model_max, "EUR"
+        if salary_min < MIN_MONTHLY_SALARY:  # a stipend or an hourly rate written per month
+            salary_min = salary_max = currency = None
+    else:
+        if max(salary_min or 0, salary_max or 0) < MIN_MONTHLY_SALARY:  # no salary or an hourly rate
+            salary_min = salary_max = currency = None
+        rule_min, rule_max = salary_from_text(page_text)
+        if salary_min is None and salary_max is None and rule_min is not None:
+            salary_min, salary_max, currency = rule_min, rule_max, "EUR"
+        elif salary_max is None and rule_max is not None and salary_min == rule_min:
+            salary_max = rule_max
     location = normalize_location(ex.location)
     return JobPosting(
         title=title,

@@ -9,7 +9,7 @@ import re
 from pydantic import BaseModel
 
 from parser.normalize import CITY_ABBREV, REMOTE_WORDS, SOFT_SKILLS
-from parser.rules import fold
+from parser.rules import fold, salary_label
 from parser.schema import JobPosting
 
 LOW_CONFIDENCE_THRESHOLD = 0.7
@@ -33,7 +33,15 @@ def _salary_variants(n: int) -> list[str]:
 
 
 def _has_salary_range(page_text: str) -> bool:
-    """A line with a currency and two different amounts: "2 000 – 3 000 EUR", "€2,500/month - €3,500/month"."""
+    """Whether the page gives a salary range.
+
+    Profesia's own salary field decides when the page has one: otherwise company figures ("2,500 branches and
+    45,000 employees") and bonuses ("up to 8 400 EUR a year") were taken for a range. Without the field:
+    a line with a currency and two different amounts ("2 000 – 3 000 EUR", "€2,500/month - €3,500/month").
+    """
+    label = salary_label(page_text)
+    if label is not None:
+        return label.high is not None
     for line in page_text.splitlines():
         if "€" in line or "eur" in line.lower():
             amounts = {int(re.sub(r"\D", "", m)) for m in re.findall(r"\d{1,2}[  .,]?\d{3}", line)}
