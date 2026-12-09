@@ -62,6 +62,25 @@ class JobExtraction(_SalaryCheck):
     # on the gold set). The rule parser/rules.py:seniority_from_title sets it.
 
 
+SkillStatus = Literal["kept", "unsupported", "experience", "too_long", "language", "trait", "empty"]
+SkillList = Literal["required", "nice"]
+
+
+class RawSkill(BaseModel):
+    """One skill as the LLM (or a rule) returned it, before any dictionary.
+
+    Canonical names are built from these after parsing (skills/), so the dictionary can change
+    without a re-parse.
+    """
+    raw: str  # exactly as returned
+    source: Literal["llm", "rule"]  # rule: human languages found by parser/rules.py
+    llm_list: SkillList | None  # the list the LLM put it in (None for rule skills)
+    skill: str | None  # after parser/normalize.py:normalize_skill
+    status: SkillStatus  # kept, or why the parser left it out
+    list: SkillList | None  # final list for kept skills
+    quote: str | None  # the page line that names it, if found
+
+
 class JobPosting(_SalaryCheck):
     title: str
     company: str
@@ -76,6 +95,8 @@ class JobPosting(_SalaryCheck):
     skill_evidence: dict[str, str]
     # Returned by the LLM but not named on the page, or only among duties, benefits or the company description.
     unsupported_skills: list[str]
+    # Every skill the LLM returned, kept or not, with its raw spelling (input for skills/ canonicalisation).
+    skills_raw: list[RawSkill] = Field(default_factory=list)
     min_experience_years: int | None
     education: Education | None
     salary_min: int | None
