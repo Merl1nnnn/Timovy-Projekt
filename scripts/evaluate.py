@@ -15,7 +15,7 @@ import argparse
 import re
 import sys
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from hashlib import sha256
 from pathlib import Path
 from statistics import mean
@@ -74,8 +74,46 @@ def skill_key(name: str) -> str:
     return re.sub(r"[^a-z0-9+#.]", "", fold(normalize_skill(name)))
 
 
-def _keys(items: list[str]) -> set[str]:
-    return {k for k in (skill_key(s) for s in items) if k}
+def _keys(items: list[str], key: Callable[[str], str] = skill_key) -> set[str]:
+    return {k for k in (key(s) for s in items) if k}
+
+
+def with_skill_dictionary(gold: dict[str, dict[str, Any]], pred: dict[str, dict[str, Any]]
+                          ) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]], dict[str, Any], Callable]:
+    """Both sides through skills/dictionary.csv, as the export does; returns the key that compares the result.
+
+    Gold names are looked up as written; predictions are rebuilt from the parser's raw names (skills_raw).
+    """
+    from skills.canonicalize import apply
+    from skills.dictionary import Dictionary, fold
+
+    dictionary = Dictionary.load()
+
+    def canonical(names: list[str]) -> list[str]:
+        out: list[str] = []
+        for name in names:
+            entry = dictionary.lookup(name)
+            for target in (name,) if entry is None else entry.targets:
+                if target not in out:
+                    out.append(target)
+        return out
+
+    new_gold = {}
+    gold_names = gold_known = 0
+    for jid, g in gold.items():
+        names = g["required_skills"] + g["nice_to_have_skills"]
+        gold_names += len(names)
+        gold_known += sum(dictionary.lookup(n) is not None for n in names)
+        required = canonical(g["required_skills"])
+        new_gold[jid] = g | {"required_skills": required,
+                             "nice_to_have_skills": [n for n in canonical(g["nice_to_have_skills"]) if n not in required]}
+    new_pred = {jid: apply(p, dictionary) for jid, p in pred.items()}
+    statuses = Counter(s["status"] for jid, p in new_pred.items() if jid in gold for s in p["skills"])
+    mentions = sum(statuses.values())
+    coverage = {"pred_mentions": mentions, "pred_known": statuses["known"], "pred_unknown": statuses["unknown"],
+                "pred_known_share": round(statuses["known"] / mentions, 3) if mentions else None,
+                "gold_names": gold_names, "gold_known_share": round(gold_known / gold_names, 3) if gold_names else None}
+    return new_gold, new_pred, coverage, fold
 
 
 def prf(tp: int, fp: int, fn: int) -> dict[str, float]:
@@ -85,7 +123,8 @@ def prf(tp: int, fp: int, fn: int) -> dict[str, float]:
     return {"precision": round(p, 3), "recall": round(r, 3), "f1": round(f, 3), "tp": tp, "fp": fp, "fn": fn}
 
 
-def evaluate(gold: dict[str, dict[str, Any]], pred: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def evaluate(gold: dict[str, dict[str, Any]], pred: dict[str, dict[str, Any]],
+             key: Callable[[str], str] = skill_key) -> dict[str, Any]:
     if not gold:
         raise DatasetError(["Gold set is empty"])
     ids = sorted(set(gold) & set(pred))
@@ -116,8 +155,8 @@ def evaluate(gold: dict[str, dict[str, Any]], pred: dict[str, dict[str, Any]]) -
                 errors_table.append({"id": jid, "field": f, "kind": "wrong_value",
                                      "gold": g.get(f), "pred": p.get(f)})
 
-        g_req, g_nice = _keys(g["required_skills"]), _keys(g["nice_to_have_skills"])
-        p_req, p_nice = _keys(p["required_skills"]), _keys(p["nice_to_have_skills"])
+        g_req, g_nice = _keys(g["required_skills"], key), _keys(g["nice_to_have_skills"], key)
+        p_req, p_nice = _keys(p["required_skills"], key), _keys(p["nice_to_have_skills"], key)
         for name, gs, ps in (("required", g_req, p_req), ("nice", g_nice, p_nice),
                              ("all", g_req | g_nice, p_req | p_nice)):
             counts[name][0] += len(gs & ps)
@@ -143,7 +182,7 @@ def evaluate(gold: dict[str, dict[str, Any]], pred: dict[str, dict[str, Any]]) -
     end_counts = {k: list(v) for k, v in counts.items()}
     for jid in sorted(set(gold) - set(pred)):
         g = gold[jid]
-        required, nice = _keys(g["required_skills"]), _keys(g["nice_to_have_skills"])
+        required, nice = _keys(g["required_skills"], key), _keys(g["nice_to_have_skills"], key)
         for name, gs in (("required", required), ("nice", nice), ("all", required | nice)):
             end_counts[name][2] += len(gs)
         errors_table.append({"id": jid, "field": "record", "kind": "missing_prediction",
@@ -209,6 +248,9 @@ def main() -> None:
     ap.add_argument("--run-name", default="unnamed", help="Human-readable experiment name")
     ap.add_argument("--prompt-version", help="Prompt version used when predictions were generated")
     ap.add_argument("--schema-version", help="Extraction schema version used for this run")
+    ap.add_argument("--skill-dictionary", action="store_true",
+                    help="Compare canonical names from skills/dictionary.csv on both sides (as the export does) "
+                         "and report the dictionary's coverage; compare only with reports made the same way")
     args = ap.parse_args()
     from scripts.evaluation_report import add_metadata, compare_reports, render_markdown, save_report
 
@@ -221,11 +263,19 @@ def main() -> None:
             print(f"Gold validation passed: {len(gold)} unique jobs. No files changed.")
             return
         pred = load_predictions(args.pred)
-        report = evaluate(gold, pred)
+        coverage = None
+        if args.skill_dictionary:
+            scored_gold, scored_pred, coverage, key = with_skill_dictionary(gold, pred)
+            report = evaluate(scored_gold, scored_pred, key)
+        else:
+            report = evaluate(gold, pred)
         if args.split == "test" and not args.ids:
             report = totals_only(report)
         add_metadata(report, gold, pred, args.pred, args.run_name, args.prompt_version, args.schema_version)
         report["metadata"]["split"] = "ids" if args.ids else args.split
+        report["metadata"]["skill_names"] = "skills/dictionary.csv" if coverage else "parser normalize_skill"
+        if coverage:
+            report["skill_dictionary"] = coverage
         if args.baseline:
             report["comparison"] = compare_reports(read_json(args.baseline), report)
         save_report(report, args.out_dir, args.json, [args.pred, args.ids, args.baseline,

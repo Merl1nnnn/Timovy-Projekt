@@ -9,7 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from scripts.evaluate import evaluate, field_equal, load_gold, prf, skill_key, split_ids, totals_only
+from scripts.evaluate import (evaluate, field_equal, load_gold, prf, skill_key, split_ids, totals_only,
+                              with_skill_dictionary)
 from scripts.evaluation_data import DatasetError, load_predictions, select_gold
 from scripts.evaluation_report import add_metadata, compare_reports, save_report
 
@@ -255,3 +256,18 @@ def test_cli_validate_report_and_compare(tmp_path):
     report = json.loads((second / "report.json").read_text())
     assert report["comparison"]["metrics"]["coverage"]["delta"] == 0
     assert run("--out-dir", str(first)).returncode == 2
+
+
+def test_skill_dictionary_mode_compares_canonical_names() -> None:
+    gold = {"1": job(required_skills=["PowerShell", "IEC 62443", "HTML", "CSS"], nice_to_have_skills=[])}
+    raw = [{"raw": name, "source": "llm", "llm_list": "required", "skill": skill, "status": "kept",
+            "list": "required", "quote": "q"}
+           for name, skill in (("Powershell", "Powershell"), ("IEC 62443", "IEC"), ("HTML/CSS", "HTML/CSS"))]
+    pred = {"1": job(required_skills=["Powershell", "IEC", "HTML/CSS"], skills_raw=raw)}
+    # The parser's keys cut every standard to "IEC" (so IEC 62443 would also match IEC 61508) and miss HTML/CSS.
+    assert evaluate(gold, pred)["skills"]["all"]["tp"] == 2
+    scored_gold, scored_pred, coverage, key = with_skill_dictionary(gold, pred)
+    report = evaluate(scored_gold, scored_pred, key)
+    assert report["skills"]["all"] == prf(4, 0, 0)  # raw "IEC 62443" survives, "HTML/CSS" is split
+    assert coverage["pred_known_share"] == 1.0 and coverage["gold_known_share"] == 1.0
+    assert pred["1"]["required_skills"] == ["Powershell", "IEC", "HTML/CSS"]  # inputs are not changed

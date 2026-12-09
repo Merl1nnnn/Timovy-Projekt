@@ -100,6 +100,11 @@ def render_markdown(report: dict) -> str:
         lines.append(f"| {field} | {percent(values['accuracy'])} | "
                      f"{percent(values['accuracy_when_present'])} ({values['present_in_gold']}) | "
                      f"{percent(values['end_to_end_accuracy'])} |")
+    if report.get("skill_dictionary"):
+        c = report["skill_dictionary"]
+        lines += ["", f"Skill names compared through skills/dictionary.csv: it knows {percent(c['pred_known_share'])} "
+                      f"of predicted skill mentions ({c['pred_known']}/{c['pred_mentions']}) and "
+                      f"{percent(c['gold_known_share'])} of gold skill names."]
     lines += ["", f"Skills assigned to the wrong list: {report['skills']['matched_but_wrong_list']['count']}.",
               f"Extra prediction IDs outside the cohort (not scored): {len(report['extra_prediction_ids'])}.",
               f"Source-text hash verified: {report['source_verification']['hash_verified_jobs']}/{report['jobs_evaluated']} matched jobs.",
