@@ -96,7 +96,9 @@ const SkillAnalytics = (() => {
     const roleKey = keyOf(value).replace(/[ -]/g, '');
     if (roleKey === 'sre') return 'DevOps';
     if (roleKey === 'machinelearning') return 'ML';
-    return rolePatterns.find(([name]) => keyOf(name) === roleKey)?.[0] || null;
+    const byKey = key => rolePatterns.find(([name]) => keyOf(name) === key)?.[0] || null;
+    // The parser names role families: "DevOps/Cloud" -> DevOps, "QA/Testing" -> QA, "Data/BI/ML" -> Data.
+    return byKey(roleKey) || (roleKey.includes('/') ? byKey(roleKey.split('/')[0]) : null);
   }
 
   function rolesOf(job) {

@@ -7,6 +7,10 @@ from typing import Any
 FIELDS = ["title", "company", "location", "remote", "employment_type", "seniority",
           "min_experience_years", "education", "salary_min", "salary_max", "language"]
 SKILL_FIELDS = ("required_skills", "nice_to_have_skills")
+# Scored only when every gold record has them (the real gold set does since schema_version 2).
+OPTIONAL_FIELDS = ["specialization", "ai_focus"]
+ROLES = {"Backend", "Frontend", "Fullstack", "Mobile", "DevOps/Cloud", "Data/BI/ML", "QA/Testing", "Security",
+         "Sysadmin/Network", "Support", "ERP/CRM", "Management/Analysis", "Other"}
 ENUMS = {
     "employment_type": {"full_time", "part_time", "contract"},
     "seniority": {"junior", "medior", "senior", "lead"},
@@ -30,7 +34,7 @@ def read_json(path: Path) -> Any:
         raise DatasetError([f"{path}: cannot read JSON ({type(exc).__name__})"]) from exc
 
 
-def validate_record(row: Any, where: str) -> list[str]:
+def validate_record(row: Any, where: str, gold: bool = False) -> list[str]:
     if not isinstance(row, dict):
         return [f"{where}: record must be an object"]
     issues = []
@@ -57,6 +61,10 @@ def validate_record(row: Any, where: str) -> list[str]:
             valid = value is None or (type(value) is int and value >= 0)
         if not valid:
             issues.append(f"{where}: invalid value/type for {field}")
+    if gold and "specialization" in row and row["specialization"] is not None and row["specialization"] not in ROLES:
+        issues.append(f"{where}: invalid value/type for specialization")  # a prediction's old role just scores wrong
+    if "ai_focus" in row and type(row["ai_focus"]) is not bool:
+        issues.append(f"{where}: invalid value/type for ai_focus")
     lo, hi = row.get("salary_min"), row.get("salary_max")
     if type(lo) is int and type(hi) is int and lo > hi:
         issues.append(f"{where}: salary_min exceeds salary_max")
@@ -101,7 +109,7 @@ def load_gold(gold_dir: Path) -> dict[str, dict[str, Any]]:
                 dataset_ids.add(payload["dataset_id"])
         for pos, row in enumerate(payload["jobs"], 1):
             where = f"{path.name} record {pos}"
-            errors = validate_record(row, where)
+            errors = validate_record(row, where, gold=True)
             if errors:
                 issues.extend(errors)
                 continue

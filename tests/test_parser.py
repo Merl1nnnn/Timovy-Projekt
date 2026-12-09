@@ -10,7 +10,7 @@ from parser.normalize import detect_language, normalize, normalize_location, nor
 from parser.quality import check
 from parser.rules import (MAX_QUOTE_CHARS, check_experience, excerpt, is_trait, languages_from_text, name_pattern,
                           salary_label,
-                          seniority_from_title)
+                          role_from_title, seniority_from_experience, seniority_from_title)
 from parser.sections import marked_nice, place_skill, split_sections
 from parser.run import run
 from parser.schema import JobExtraction, llm_json_schema
@@ -30,7 +30,7 @@ Možnosť home office 2 dni v týždni."""
 
 GOOD: dict[str, Any] = {
     "title": "Senior Java vývojár (m/ž)", "company": "TatraSoft s.r.o.", "location": "Bratislava - Staré Mesto",
-    "workplace_type": "hybrid", "employment_type": "full_time", "specialization": "Java",
+    "workplace_type": "hybrid", "employment_type": "full_time", "specialization": "Backend", "ai_focus": False,
     "required_skills": ["Java", "spring boot", "Kubernetes (k8s)", "English (B2+)"],
     "nice_to_have_skills": ["Kafka"], "min_experience_years": 5, "education": None,
     "salary_min": 3000, "salary_max": 4200, "salary_currency": "eur",
@@ -234,8 +234,50 @@ def test_drops_invented_soft_skills_experience_and_markers() -> None:
     ("Global IT Director", "lead"), ("AI Solutions Architect", None), ("Middleware Engineer", None),
     ("Leadership Trainer", None),
 ])
-def test_seniority_comes_only_from_the_title(title: str, level: str | None) -> None:
+def test_seniority_from_the_title(title: str, level: str | None) -> None:
     assert seniority_from_title(title) == level
+
+
+@pytest.mark.parametrize("years, level", [(None, None), (0, "junior"), (1, "junior"), (2, "medior"), (4, "medior"),
+                                          (5, "senior"), (6, "senior"), (7, "lead"), (15, "lead")])
+def test_seniority_from_experience_follows_the_annotation_rule(years: int | None, level: str | None) -> None:
+    assert seniority_from_experience(years) == level
+
+
+@pytest.mark.parametrize("title, years, page, level, source", [
+    ("Senior Java vývojár (m/ž)", 2, "- min. 2 roky praxe", "senior", "title"),  # the title wins
+    ("Java vývojár (m/ž)", 3, "- min. 3 roky praxe", "medior", "experience"),
+    ("Java vývojár (m/ž)", None, "Pozícia je vhodná pre\nabsolventa", "junior", "experience"),
+    ("Java vývojár (m/ž)", None, "", None, None),
+])
+def test_seniority_is_derived_from_experience_and_marked(title: str, years: int | None, page: str,
+                                                        level: str | None, source: str | None) -> None:
+    reply = GOOD | {"title": title, "min_experience_years": years, "required_skills": [], "nice_to_have_skills": []}
+    posting, _ = extract(FakeClient([json.dumps(reply)]), f"{title}\nPožadujeme:\n{page}", "u")
+    assert (posting.seniority, posting.seniority_source) == (level, source)
+
+
+@pytest.mark.parametrize("title, model_role, role", [
+    ("SAP Consultant (m/f) - Controlling", "Data/BI/ML", "ERP/CRM"),
+    ("Senior Backend Test Automation Engineer", "Backend", "QA/Testing"),
+    ("SOC analytik / analytička L1 - Kybernetická Bezpečnosť", "Support", "Security"),
+    ("IT Administrátor/ka L2", "Support", "Sysadmin/Network"),
+    ("Referent/ka podpory IT služieb", "Management/Analysis", "Management/Analysis"),  # no rule: the model decides
+    ("Java Developer", "Backend", "Backend"),
+])
+def test_unambiguous_titles_set_the_role(title: str, model_role: str, role: str) -> None:
+    assert role_from_title(title) in (role, None)
+    reply = GOOD | {"title": title, "specialization": model_role, "required_skills": [], "nice_to_have_skills": []}
+    posting, _ = extract(FakeClient([json.dumps(reply)]), title, "u")
+    assert posting.specialization == role
+
+
+def test_ai_focus_comes_from_the_model_and_old_roles_are_refused() -> None:
+    reply = GOOD | {"ai_focus": True, "required_skills": [], "nice_to_have_skills": []}
+    posting, _ = extract(FakeClient([json.dumps(reply)]), PAGE_TEXT, "u")
+    assert posting.ai_focus is True
+    with pytest.raises(ExtractionError):  # "Java" is no longer a role
+        extract(FakeClient([json.dumps(GOOD | {"specialization": "Java"})] * 3), PAGE_TEXT, "u")
 
 
 @pytest.mark.parametrize("model, text, years", [
@@ -427,6 +469,8 @@ Požadujeme:
     ("2 240 EUR/mesiac", "Základná hrubá mesačná mzda v minimálnej výške 1.950 EUR", (1950, 2740), (2240, None)),
     ("2 545 EUR/mesiac (brutto)*", "Základná mesačná mzda vo výške 2 250 EUR.", (2250, 2545), (2545, None)),
     # a stipend is not a monthly salary, and a one-off prize is not either
+    # an hourly field means no monthly salary, even when the model reads "9,5" as 9500 (seen on real data)
+    ("From 9,5 EUR/hour", "Trainee program", (9500, None), (None, None)),
     ("250 EUR/mesiac", "Projekt môže získať jednorazovú odmenu vo výške 1 000 €", (1000, None), (None, None)),
 ])
 def test_profesia_salary_field_wins(label: str, text: str, model: tuple, expected: tuple) -> None:

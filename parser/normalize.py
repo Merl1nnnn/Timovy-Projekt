@@ -7,7 +7,7 @@ commonly used name variants, not the generator's specific templates.
 import re
 
 from parser.rules import (amount_in_text, check_experience, fold, is_trait, languages_from_text, name_pattern,
-                          salary_label, seniority_from_title)
+                          role_from_title, salary_label, seniority_from_experience, seniority_from_title)
 from parser.schema import JobExtraction, JobPosting, RawSkill
 from parser.sections import Line, Placement, place_skill, split_sections
 
@@ -294,6 +294,9 @@ def normalize(ex: JobExtraction, source_url: str, page_text: str, page_title: st
         salary_min, salary_max, currency = label.low, label.high or model_max or range_top(label.low, page_text), "EUR"
         if salary_min < MIN_MONTHLY_SALARY:  # a stipend or an hourly rate written per month
             salary_min = salary_max = currency = None
+    elif label:
+        # An hourly or yearly field: no monthly salary, whatever the model read ("9,5 EUR/hour" became 9500).
+        salary_min = salary_max = currency = None
     else:
         if max(salary_min or 0, salary_max or 0) < MIN_MONTHLY_SALARY:  # no salary or an hourly rate
             salary_min = salary_max = currency = None
@@ -303,6 +306,11 @@ def normalize(ex: JobExtraction, source_url: str, page_text: str, page_title: st
         elif salary_max is None and rule_max is not None and salary_min == rule_min:
             salary_max = rule_max
     location = normalize_location(ex.location)
+    years = check_experience(ex.min_experience_years, page_text)
+    # Level: the one the title names; otherwise derived from the stated years, and marked so.
+    seniority, seniority_source = seniority_from_title(title), "title"
+    if seniority is None:
+        seniority, seniority_source = seniority_from_experience(years), "experience"
     return JobPosting(
         title=title,
         company=ex.company.strip(),
@@ -312,14 +320,17 @@ def normalize(ex: JobExtraction, source_url: str, page_text: str, page_title: st
         location=location,
         remote=ex.workplace_type in ("hybrid", "remote"),
         employment_type=ex.employment_type,
-        seniority=seniority_from_title(title),
-        specialization=ex.specialization,
+        seniority=seniority,
+        seniority_source=seniority_source if seniority else None,  # type: ignore[arg-type]
+        # An unambiguous title ("SAP Consultant", "QA Tester") beats the model.
+        specialization=role_from_title(title) or ex.specialization,  # type: ignore[arg-type]
+        ai_focus=ex.ai_focus,
         required_skills=required,
         nice_to_have_skills=nice,
         skill_evidence={s: evidence[s] for s in required + nice},
         unsupported_skills=dedupe(unsupported),
         skills_raw=raw_skills,
-        min_experience_years=check_experience(ex.min_experience_years, page_text),
+        min_experience_years=years,
         education=ex.education,
         salary_min=salary_min,
         salary_max=salary_max,
