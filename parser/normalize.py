@@ -294,6 +294,9 @@ def normalize(ex: JobExtraction, source_url: str, page_text: str, page_title: st
         salary_min, salary_max, currency = label.low, label.high or model_max or range_top(label.low, page_text), "EUR"
         if salary_min < MIN_MONTHLY_SALARY:  # a stipend or an hourly rate written per month
             salary_min = salary_max = currency = None
+    elif label:
+        # An hourly or yearly field: no monthly salary, whatever the model read ("9,5 EUR/hour" became 9500).
+        salary_min = salary_max = currency = None
     else:
         if max(salary_min or 0, salary_max or 0) < MIN_MONTHLY_SALARY:  # no salary or an hourly rate
             salary_min = salary_max = currency = None

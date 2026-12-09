@@ -469,6 +469,8 @@ Požadujeme:
     ("2 240 EUR/mesiac", "Základná hrubá mesačná mzda v minimálnej výške 1.950 EUR", (1950, 2740), (2240, None)),
     ("2 545 EUR/mesiac (brutto)*", "Základná mesačná mzda vo výške 2 250 EUR.", (2250, 2545), (2545, None)),
     # a stipend is not a monthly salary, and a one-off prize is not either
+    # an hourly field means no monthly salary, even when the model reads "9,5" as 9500 (seen on real data)
+    ("From 9,5 EUR/hour", "Trainee program", (9500, None), (None, None)),
     ("250 EUR/mesiac", "Projekt môže získať jednorazovú odmenu vo výške 1 000 €", (1000, None), (None, None)),
 ])
 def test_profesia_salary_field_wins(label: str, text: str, model: tuple, expected: tuple) -> None:
