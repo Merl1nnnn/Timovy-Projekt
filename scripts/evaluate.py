@@ -28,7 +28,7 @@ if str(ROOT) not in sys.path:
 from parser.normalize import fold, normalize_skill  # noqa: E402
 
 from scripts.evaluation_data import (  # noqa: E402
-    DatasetError, FIELDS, identity_conflicts, load_gold, load_predictions, read_json, select_gold,
+    DatasetError, FIELDS, OPTIONAL_FIELDS, identity_conflicts, load_gold, load_predictions, read_json, select_gold,
 )
 
 # The gold files are git-ignored, so the split is computed from job IDs: every teammate gets the same one.
@@ -134,9 +134,10 @@ def evaluate(gold: dict[str, dict[str, Any]], pred: dict[str, dict[str, Any]],
                  for jid in ids if identity_conflicts(gold[jid], pred[jid])]
     if conflicts:
         raise DatasetError(conflicts)
+    fields = FIELDS + [f for f in OPTIONAL_FIELDS if all(f in g for g in gold.values())]
     errors_table = []
-    field_hits = {f: 0 for f in FIELDS}
-    field_errors: dict[str, list[dict[str, Any]]] = {f: [] for f in FIELDS}
+    field_hits = {f: 0 for f in fields}
+    field_errors: dict[str, list[dict[str, Any]]] = {f: [] for f in fields}
     counts = {k: [0, 0, 0] for k in ("required", "nice", "all")}  # tp, fp, fn
     false_pos: Counter[str] = Counter()
     false_neg: Counter[str] = Counter()
@@ -146,7 +147,7 @@ def evaluate(gold: dict[str, dict[str, Any]], pred: dict[str, dict[str, Any]],
     for jid in ids:
         g, p = gold[jid], pred[jid]
         errors = 0
-        for f in FIELDS:
+        for f in fields:
             if field_equal(f, g.get(f), p.get(f)):
                 field_hits[f] += 1
             else:
@@ -207,12 +208,12 @@ def evaluate(gold: dict[str, dict[str, Any]], pred: dict[str, dict[str, Any]],
             "accuracy": round(field_hits[f] / n, 6) if n else None,
             "correct": field_hits[f], "evaluated": n,
             "end_to_end_accuracy": round(field_hits[f] / len(gold), 6),
-            "present_in_gold": sum(gold[jid][f] is not None for jid in ids),
+            "present_in_gold": sum(gold[jid].get(f) is not None for jid in ids),
             "accuracy_when_present": (
-                round(sum(field_equal(f, gold[jid][f], pred[jid][f]) for jid in ids if gold[jid][f] is not None)
-                      / sum(gold[jid][f] is not None for jid in ids), 6)
-                if any(gold[jid][f] is not None for jid in ids) else None),
-        } for f in FIELDS},
+                round(sum(field_equal(f, gold[jid].get(f), pred[jid].get(f)) for jid in ids if gold[jid].get(f) is not None)
+                      / sum(gold[jid].get(f) is not None for jid in ids), 6)
+                if any(gold[jid].get(f) is not None for jid in ids) else None),
+        } for f in fields},
         "field_errors": field_errors,
         "skills": skills,
         "skills_end_to_end": {k: prf(*v) for k, v in end_counts.items()},
@@ -221,7 +222,7 @@ def evaluate(gold: dict[str, dict[str, Any]], pred: dict[str, dict[str, Any]],
             "hash_verified_jobs": sum(bool(gold[jid].get("text_hash") and pred[jid].get("text_hash")) for jid in ids),
             "warning": "Matching IDs alone do not verify the source text. Freeze input snapshots; supply matching text_hash values.",
         },
-        "unscored_fields": ["specialization", "summary", "salary_currency"],
+        "unscored_fields": [f for f in OPTIONAL_FIELDS if f not in fields] + ["summary", "salary_currency"],
         "top_false_positive_skills": false_pos.most_common(15),
         "top_missed_skills": false_neg.most_common(15),
         "confidence_check": {"low_confidence": group(True), "confident": group(False),

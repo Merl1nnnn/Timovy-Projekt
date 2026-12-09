@@ -271,3 +271,21 @@ def test_skill_dictionary_mode_compares_canonical_names() -> None:
     assert report["skills"]["all"] == prf(4, 0, 0)  # raw "IEC 62443" survives, "HTML/CSS" is split
     assert coverage["pred_known_share"] == 1.0 and coverage["gold_known_share"] == 1.0
     assert pred["1"]["required_skills"] == ["Powershell", "IEC", "HTML/CSS"]  # inputs are not changed
+
+
+def test_role_and_ai_focus_are_scored_when_the_gold_has_them() -> None:
+    gold = {"1": job(specialization="ERP/CRM", ai_focus=False), "2": job(specialization="Backend", ai_focus=True)}
+    pred = {"1": job(specialization="ERP/CRM", ai_focus=False), "2": job(specialization="Java", ai_focus=False)}
+    report = evaluate(gold, pred)
+    assert report["fields"]["specialization"]["correct"] == 1  # an old role in a prediction scores wrong
+    assert report["fields"]["ai_focus"]["correct"] == 1
+    assert "specialization" not in report["unscored_fields"]
+    plain = evaluate({"1": job()}, {"1": job()})  # gold without them: unscored, as before
+    assert "specialization" not in plain["fields"] and "specialization" in plain["unscored_fields"]
+
+
+def test_gold_roles_must_come_from_the_list(tmp_path: Path) -> None:
+    (tmp_path / "gold_a.json").write_text(json.dumps({"jobs": [job(id="1", specialization="DevOps")]}),
+                                          encoding="utf-8")
+    with pytest.raises(DatasetError):
+        load_gold(tmp_path)
