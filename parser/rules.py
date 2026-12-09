@@ -26,9 +26,39 @@ _SENIORITY: list[tuple[str, re.Pattern[str]]] = [
 
 
 def seniority_from_title(title: str) -> str | None:
-    """Level named in the title; None if the title has no level (annotation rule: never infer it)."""
+    """Level named in the title; None if the title has no level."""
     t = fold(title)
     return next((level for level, pattern in _SENIORITY if pattern.search(t)), None)
+
+
+def seniority_from_experience(years: int | None) -> str | None:
+    """Annotation rule when the title names no level: 0-1 years junior, 2-4 medior, 5-6 senior, 7+ lead."""
+    if years is None:
+        return None
+    return "junior" if years <= 1 else "medior" if years <= 4 else "senior" if years <= 6 else "lead"
+
+
+# ------------------------------------------------------------------ role
+
+# Only titles that leave no doubt; checked in this order ("Senior Backend Test Automation Engineer" is QA).
+# On the 50 gold postings they fire on 29 titles, all right; the model decides the rest.
+_ROLE_TITLE: list[tuple[str, re.Pattern[str]]] = [
+    ("ERP/CRM", re.compile(r"\b(?:sap|abap|dynamics 365|anaplan|salesforce|s/4hana)\b")),
+    ("Security", re.compile(r"security|kybernet|\bsoc\b")),
+    ("QA/Testing", re.compile(r"\btester\b|\btestovac|\bqa\b|\btest (?:design|automation|engineer|analyst)")),
+    ("DevOps/Cloud", re.compile(r"\bdevops\b|\bsre\b|site reliability")),
+    ("Fullstack", re.compile(r"\bfull[ -]?stack\b")),
+    ("Frontend", re.compile(r"\bfront[ -]?end\b")),
+    ("Data/BI/ML", re.compile(r"\bdata (?:engineer|scientist|analyst)|\bbi\b|analytics engineer|"
+                              r"machine learning engineer|\bml engineer")),
+    ("Support", re.compile(r"application support|aplikacnej podpory|helpdesk|help desk|service desk")),
+    ("Sysadmin/Network", re.compile(r"administrator|system admin|sietov|network engineer|spravca|spravkyna")),
+]
+
+
+def role_from_title(title: str) -> str | None:
+    t = fold(title)
+    return next((role for role, pattern in _ROLE_TITLE if pattern.search(t)), None)
 
 
 # ------------------------------------------------------------------ experience

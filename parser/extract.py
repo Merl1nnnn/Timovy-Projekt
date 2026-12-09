@@ -21,7 +21,15 @@ WHERE / HOW
 - employment_type: copy the label from the page: "Full-time" / "plný úväzok" / "TPP" -> full_time; "Part-time" / "skrátený" / "čiastočný úväzok" -> part_time; "Contract" / "Contractor" / "B2B" / "živnosť" / "kontrakt" -> contract.
 
 ROLE
-- specialization: one of Python, Java, DevOps, Data, QA, Frontend.
+- specialization: the role, by the main content of the duties, not by the programming language. Exactly one of:
+  Backend (server-side development, APIs, integrations); Frontend (web client side); Fullstack (both back end and front end);
+  Mobile (iOS/Android apps); DevOps/Cloud (CI/CD, builds and deployments, Kubernetes, cloud, infrastructure as code);
+  Data/BI/ML (data engineering, BI and reporting, data analytics, ML/data science); QA/Testing (testing, test design, test automation);
+  Security (cybersecurity, SOC, network and application security); Sysadmin/Network (administering servers, systems and networks, installing and configuring infrastructure);
+  Support (user and application support, L1-L3; not administration of IT contracts); ERP/CRM (enterprise business platforms such as SAP, Dynamics, Anaplan, including consultants and key users);
+  Management/Analysis (IT management: directors, product/service/process owners; business and system analysts; IT purchasing and contracts);
+  Other (non-IT roles: sales, logistics, legal, design).
+- ai_focus: true if AI/ML is the product or the main subject of the work: developing, integrating or deploying AI systems, including infrastructure built for ML/AI workloads. false if AI is a tool used in the work, only an advantage / nice-to-have, or one of many topics of the role.
 
 SKILLS - take them ONLY from the requirements part (Požiadavky, Požadujeme, Must have, Requirements, Who we're looking for, What you bring, Čo by si mal/a ovládať, "Ďalšie znalosti" / "Other knowledge", or a sentence like "Hľadáme..." / "We are looking for..."). NEVER from duties (Náplň práce, What you'll do, Čo budeš robiť) or benefits.
 - A skill is a SHORT name (1-4 words) of a programming language, technology, tool, framework, platform, protocol or method: "Python", "Spring Boot", "Active Directory", "SIEM", "ITIL". Never a task or a whole sentence ("analýza zraniteľnosti", "writing documentation"), never a personality trait ("team player", "analytical thinking").
