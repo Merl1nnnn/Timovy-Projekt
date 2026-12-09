@@ -4,11 +4,13 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
+import sys
 
 FIELDS = ('title', 'company', 'location', 'remote', 'employment_type', 'seniority',
           'specialization', 'required_skills', 'nice_to_have_skills', 'skill_evidence', 'min_experience_years',
           'education', 'salary_min', 'salary_max', 'salary_currency', 'summary', 'language', 'source_url',
-          'site', 'id', 'confidence', 'low_confidence', 'quality_issues', 'model', 'parsed_at')
+          'site', 'id', 'confidence', 'low_confidence', 'quality_issues', 'model', 'parsed_at', 'skills')
+SKILL_DETAIL = ('raw', 'canonical', 'type', 'parent', 'esco_uri', 'list', 'status', 'quote')
 EMAIL = re.compile(r'[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}')
 # Not right after "<digit> ", so amounts like "2 000 - 2 500 EUR" are not taken for phone numbers.
 PHONE = re.compile(r'(?<!\w)(?<!\d )(?:\+|00)\d[\d ()-]{7,}\d')
@@ -28,9 +30,21 @@ def redact(value):
     return value
 
 
+def _skill_dictionary():
+    """Real postings get canonical skill names from skills/dictionary.csv (synthetic data is left as parsed)."""
+    root = str(Path(__file__).resolve().parents[1])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from skills.canonicalize import apply
+    from skills.dictionary import Dictionary
+    dictionary = Dictionary.load()
+    return lambda record: apply(record, dictionary)
+
+
 def export(source: Path, output: Path, kind: str) -> dict:
     jobs = []
     seen = set()
+    canonicalize = _skill_dictionary() if kind == 'real' else None
     for number, line in enumerate(source.read_text(encoding='utf-8-sig').splitlines(), 1):
         if not line.strip():
             continue
@@ -49,6 +63,14 @@ def export(source: Path, output: Path, kind: str) -> dict:
             continue
         if key:
             seen.add(key)
+        if canonicalize:
+            record = canonicalize(record)
+            # Only the listed keys of each skill leave the machine, and quotes stay short.
+            record['skills'] = [{k: s.get(k) for k in SKILL_DETAIL} for s in record['skills']]
+            if any(isinstance(s['quote'], str) and len(s['quote']) > MAX_QUOTE for s in record['skills']):
+                raise ValueError(f'Рядок {number}: цитата навички довша за {MAX_QUOTE} символів')
+        else:
+            record.pop('skills', None)
         job = {k: redact(record[k]) for k in FIELDS if k in record}
         for stamp in ('scraped_at', 'published_at'):
             if isinstance(record.get(stamp), str):

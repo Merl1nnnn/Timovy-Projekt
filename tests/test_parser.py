@@ -292,6 +292,28 @@ def test_every_skill_has_evidence_and_unsupported_ones_are_dropped() -> None:
     assert p.unsupported_skills == ["Rust", "Go"]
 
 
+def test_raw_skills_keep_every_llm_name_and_why_it_was_left_out() -> None:
+    reply = GOOD | {"required_skills": ["java", "k8s", "Rust", "3+ years", "English", "team player",
+                                        "writing long documentation for the whole team"],
+                    "nice_to_have_skills": ["Apache Kafka"]}
+    p, _ = extract(FakeClient([json.dumps(reply)]), PAGE_TEXT, "u")
+    got = {(r.raw, r.source, r.llm_list, r.skill, r.status, r.list) for r in p.skills_raw}
+    assert got == {
+        ("java", "llm", "required", "Java", "kept", "required"),
+        ("k8s", "llm", "required", "Kubernetes", "kept", "required"),
+        ("Rust", "llm", "required", "Rust", "unsupported", None),
+        ("3+ years", "llm", "required", None, "experience", None),
+        ("English", "llm", "required", "English", "language", None),
+        ("team player", "llm", "required", "team player", "trait", None),
+        ("writing long documentation for the whole team", "llm", "required", None, "too_long", None),
+        ("Apache Kafka", "llm", "nice", "Kafka", "kept", "nice"),
+        ("English", "rule", None, "English", "kept", "required"),
+    }
+    kept = {r.skill: r.quote for r in p.skills_raw if r.status == "kept"}
+    assert kept == p.skill_evidence  # the raw list agrees with the published lists and quotes
+    assert {r.skill for r in p.skills_raw if r.list == "required"} == set(p.required_skills)
+
+
 def test_long_skill_names_are_kept_only_if_known() -> None:
     page = PAGE_TEXT + "\n- tool-use patterns design\n- dobré komunikačné schopnosti"
     reply = GOOD | {"required_skills": ["tool-use patterns design", "dobré komunikačné schopnosti"]}

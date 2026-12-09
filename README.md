@@ -78,6 +78,33 @@ Some facts are not left to the model, because it invents them (`parser/rules.py`
 
 After a parser change, use `--force` to parse unchanged pages again.
 
+#### Skill dictionary
+
+The parser keeps every skill name the model returned in `skills_raw`: the raw spelling, why it was kept or dropped, and the quote. Canonical names are built from it at export time with `skills/dictionary.csv`, so changing the dictionary never needs a re-parse.
+
+The dictionary has one row per spelling, so it can be edited in a spreadsheet:
+
+| Column | Meaning |
+| --- | --- |
+| `raw` | a spelling; case, diacritics, spaces and punctuation are ignored (`Power automate` = `Power-Automate`) |
+| `canonical` | the canonical name; for `split`, several names joined with `;` |
+| `action` | `map`, `split` (`JavaScript/TypeScript` → JavaScript, TypeScript) or `drop` (not a skill) |
+| `type` | only on the canonical row (`raw` = `canonical`): `technology`, `method`, `domain`, `certification`, `human_language`, `soft_skill` or `generic` |
+| `parent` | optional family on the canonical row: `SAP S/4HANA` → `SAP` |
+| `esco_uri` | optional ESCO skill URI on the canonical row |
+| `source`, `note` | where the row came from, and why |
+
+`tests/test_skill_dictionary.py` refuses a broken file: repeated spellings, an alias with its own type, a missing target or parent, a parent loop, a malformed ESCO URI.
+
+```sh
+uv run python -m skills.canonicalize data/real/parsed/jobs.jsonl --unknown data/real/skills_unknown.csv
+uv run python -m scripts.evaluate --split dev --skill-dictionary
+```
+
+The first command reports how many skills the dictionary knows and writes the unknown ones, most frequent first, for review. The second compares gold and predictions through the dictionary, as the export does, and reports its coverage. Compare such reports only with reports made the same way. Part of the dictionary comes from the gold set's own names, so its coverage there is higher than on new postings.
+
+The public JSON for real postings carries the canonical `required_skills` / `nice_to_have_skills`, quotes keyed by canonical name, and a `skills` list with the raw name, type, parent, ESCO URI, list and status (`known`, `unknown`, `dropped`) of each skill.
+
 #### Daily collection on a server
 
 `scraper/profesia_daily.py` only collects pages and never runs the parser. It is meant to run once a day, so data builds up over a longer period:

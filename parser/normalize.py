@@ -7,7 +7,7 @@ commonly used name variants, not the generator's specific templates.
 import re
 
 from parser.rules import check_experience, fold, is_trait, languages_from_text, name_pattern, seniority_from_title
-from parser.schema import JobExtraction, JobPosting
+from parser.schema import JobExtraction, JobPosting, RawSkill
 from parser.sections import Line, Placement, place_skill, split_sections
 
 # Canonical name -> spelling variants (case-insensitive comparison).
@@ -225,27 +225,52 @@ def normalize(ex: JobExtraction, source_url: str, page_text: str, page_title: st
     unsupported: list[str] = []
     required: list[str] = []
     nice: list[str] = []
-    for items, listed in ((ex.required_skills, required), (ex.nice_to_have_skills, nice)):
+    raw_skills: list[RawSkill] = []  # every LLM skill with the reason it was kept or left out
+    for items, listed, llm_list in ((ex.required_skills, required, "required"), (ex.nice_to_have_skills, nice, "nice")):
         for raw in items:
-            if is_experience(raw) or len(raw.split()) > MAX_RAW_WORDS:
+            def note(status: str, skill: str | None = None, quote: str | None = None) -> None:
+                raw_skills.append(RawSkill(raw=raw, source="llm", llm_list=llm_list, skill=skill,  # type: ignore[arg-type]
+                                           status=status, list=None, quote=quote))  # type: ignore[arg-type]
+
+            if is_experience(raw):
+                note("experience")
+                continue
+            if len(raw.split()) > MAX_RAW_WORDS:
+                note("too_long")
                 continue
             skill = normalize_skill(raw)
-            if not skill or skill in LANGUAGES or is_trait(skill):
+            if not skill:
+                note("empty")
+                continue
+            if skill in LANGUAGES:
+                note("language", skill)
+                continue
+            if is_trait(skill):
+                note("trait", skill)
                 continue
             if len(skill.split()) > MAX_SKILL_WORDS and skill not in CANONICAL:
+                note("too_long", skill)
                 continue
             place = find_skill(skill, raw, lines)
             if place.quote is None or place.kind == "outside":
                 unsupported.append(skill)
+                note("unsupported", skill, place.quote)
                 continue
             evidence[skill] = place.quote
+            note("kept", skill, place.quote)
             # The page decides between the lists; the LLM only when the page does not say.
             {"required": required, "nice": nice}.get(place.kind, listed).append(skill)
     required = dedupe(required)
     nice = [s for s in dedupe(nice) if s.lower() not in {r.lower() for r in required}]
+    final = {s.lower(): "required" for s in required} | {s.lower(): "nice" for s in nice}
+    for item in raw_skills:
+        if item.status == "kept" and item.skill:
+            item.list = final.get(item.skill.lower())  # type: ignore[assignment]
     for language, (is_required, line) in languages_from_text(page_text).items():
         (required if is_required else nice).append(language)
         evidence[language] = line
+        raw_skills.append(RawSkill(raw=language, source="rule", llm_list=None, skill=language, status="kept",
+                                   list="required" if is_required else "nice", quote=line))
     title = page_title or ex.title.strip()
     salary_min, salary_max, currency = ex.salary_min, ex.salary_max, ex.salary_currency
     if max(salary_min or 0, salary_max or 0) < MIN_MONTHLY_SALARY:  # no salary or an hourly rate
@@ -271,6 +296,7 @@ def normalize(ex: JobExtraction, source_url: str, page_text: str, page_title: st
         nice_to_have_skills=nice,
         skill_evidence={s: evidence[s] for s in required + nice},
         unsupported_skills=dedupe(unsupported),
+        skills_raw=raw_skills,
         min_experience_years=check_experience(ex.min_experience_years, page_text),
         education=ex.education,
         salary_min=salary_min,
