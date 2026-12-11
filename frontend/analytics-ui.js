@@ -239,8 +239,7 @@ function initSkillAnalytics() {
   question.value = question.placeholder = analyticsChatQuestion;
   $('analytics-chat-form').addEventListener('submit', event => {
     event.preventDefault();
-    const normalize = value => value.trim().replace(/\?$/, '').trim().replace(/\s+/g, ' ').toLowerCase();
-    analyticsChatSupported = normalize(question.value) === normalize(analyticsChatQuestion);
+    analyticsChatSupported = SkillAnalytics.matchesBackendSkillQuestion(question.value);
     renderAnalyticsChat();
   });
   $('skill-clear').addEventListener('click', () => {

@@ -37,6 +37,35 @@ test('skill catalog counts each posting once and AND filtering crosses both list
   assert.deepEqual(evaluate("SkillAnalytics.matchingJobs(jobs, ['missing'])", {jobs}), []);
 });
 
+test('analytics chat recognizes Slovak paraphrases of the Backend Python and Docker query', () => {
+  const questions = [
+    'Koľko backendových ponúk spomína Python aj Docker?',
+    'Ukáž mi ponuky pre backend vývojárov s Pythonom a Dockerom.',
+    'Zobraz počet back-endových pracovných ponúk, v ktorých sa uvádza Docker aj Python.',
+    'kolko   je backendovych pozicii s Dockerom aj s Pythonom',
+    'Môžete mi ukázať pracovné ponuky pre backend developera so znalosťou Pythonu a Dockeru?'
+  ];
+  for (const question of questions) {
+    assert.equal(evaluate('SkillAnalytics.matchesBackendSkillQuestion(question)', {question}), true, question);
+  }
+});
+
+test('analytics chat rejects questions that change the skills, role, filters or metric', () => {
+  const questions = [
+    'Koľko backendových ponúk spomína Python alebo Docker?',
+    'Ukáž mi backendové pozície s Pythonom bez Dockeru.',
+    'Koľko ponúk spomína Python a Docker?',
+    'Koľko frontendových ponúk spomína Python a Docker?',
+    'Ukáž backendové ponuky s Python a Docker v Bratislave.',
+    'Koľko backendových ponúk spomína Python a Docker a SQL?',
+    'Koľko zarábajú backendoví vývojári s Pythonom a Dockerom?',
+    'Koľko backendových ponúk spomína Python a Docker od 2026?'
+  ];
+  for (const question of questions) {
+    assert.equal(evaluate('SkillAnalytics.matchesBackendSkillQuestion(question)', {question}), false, question);
+  }
+});
+
 test('salary medians use positive lower bounds without mixing currencies or units', () => {
   const jobs = [1000, 2000, 3000, 4000].map(salary_min => ({salary_min, salary_currency: 'eur'}));
   jobs.push(

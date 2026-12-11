@@ -133,6 +133,32 @@ const SkillAnalytics = (() => {
       (!location || keyOf(job.location) === location));
   }
 
+  function matchesBackendSkillQuestion(question) {
+    const text = question.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+      .replace(/\bback[\s\p{Pd}]+end/gu, 'backend')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const required = [
+      /\b(?:kolko|pocet|ukaz|ukazat|ukazte|zobraz|zobrazit|zobrazte|najdi|najst|vypis|vypisat|spocitaj|spocitat)\b/,
+      /\b(?:ponuk(?:a|y|ach|am|ami|u)?|pozici(?:a|e|i|u|iami|ach)?|miest(?:a|ach)?|inzerat(?:y|ov|och)?|job(?:y|ov|och)?)\b/,
+      /\bbackend(?:u|e|om|ovy|ova|ove|ovych|ovym|ovymi|ovu|ovej)?\b/
+    ];
+    const python = 'python(?:u|om|e)?';
+    const docker = 'docker(?:u|om|e)?';
+    const both = '(?:a(?: zaroven)?|aj|i|plus|spolu s|ako aj) (?:s |so )?';
+    const skillPair = new RegExp(`\\b(?:${python} ${both}${docker}|${docker} ${both}${python})\\b`);
+    const skills = new RegExp(`^(?:${python}|${docker})$`);
+    const wording = [
+      /^(?:prosim|mi|ma|mame|najdem|najdeme|mozes|mozete|zisti|zistit|povedz|povedat|je|su|tam|aky|akych|vsetky|vsetkych)$/,
+      /^(?:s|so|pre|na|v|o|sa|kde|ktorych|ktore|ktora|ktorom|sucasne|obe|oboma|a|aj|i|plus|spolu|ako|zaroven)$/,
+      /^(?:praca|pracovn(?:a|e|u|ych|ej)|voln(?:e|ych)|developer(?:a|i|ov)?|vyvojar(?:a|i|ov)?|databaze)$/,
+      /^(?:spomina(?:ju|ne|ny)?|uvadz(?:a|aju|ane)|obsahuj(?:e|u)|hladaju|pracuju|pouziv(?:a|aju))$/,
+      /^(?:znalost(?:ou|ami)?|skusenost(?:ou|ami)?|technologi(?:a|e|i|ou|ami))$/
+    ];
+    const allowed = [...required, ...wording, skills];
+    return skillPair.test(text) && required.every(pattern => pattern.test(text)) &&
+      text.split(' ').every(word => allowed.some(pattern => pattern.test(word)));
+  }
+
   function funnel(jobs, selectedKeys) {
     const total = jobs.length;
     const names = new Map(catalog(jobs).map(skill => [skill.key, skill.name]));
@@ -349,6 +375,7 @@ const SkillAnalytics = (() => {
     }));
   }
 
-  return {eligibleJobs, skillsOf, catalog, skillPairs, companyRanking, matchingJobs, rolesOf, roleOptions, filterProfile, funnel,
+  return {eligibleJobs, skillsOf, catalog, skillPairs, companyRanking, matchingJobs, rolesOf, roleOptions, filterProfile,
+    matchesBackendSkillQuestion, funnel,
     compareOffer, compareProfiles, convertedSalary, conversionCoverage, salaryGroups, groupedSalary, summarize, dateOf, dateKind, trend};
 })();
