@@ -75,10 +75,10 @@ test('model filters match all skills, the role, and the recorded city', () => {
     {id: 5, title: 'Network specialist', specialization: 'Sysadmin/Network', location: 'Bratislava'}
   ];
   assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {role: 'Backend', skills: ['C++', 'Docker'], city: 'Kosice'}
+    jobs, filters: {role: 'Backend', skill_groups: [['C++', 'Docker']], city: 'Kosice'}
   }), [1]);
   assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {role: 'Sysadmin/Network', skills: [], city: null}
+    jobs, filters: {role: 'Sysadmin/Network', skill_groups: [], city: null}
   }), [5]);
 });
 
@@ -92,10 +92,27 @@ test('alternative skills count each posting once and still apply role and city f
     {id: 6, title: 'Backend developer', location: 'Bratislava', required_skills: ['Docker']}
   ];
   assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {role: 'Backend', city: 'Košice', skills: ['Python', 'Docker'], skill_match: 'any'}
+    jobs, filters: {role: 'Backend', city: 'Košice', skill_groups: [['Python'], ['Docker']]}
   }), [1, 2, 3]);
   assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {role: 'Backend', city: 'Košice', skills: ['Python', 'Docker'], skill_match: 'all'}
+    jobs, filters: {role: 'Backend', city: 'Košice', skill_groups: [['Python', 'Docker']]}
+  }), [3]);
+});
+
+test('a mixed query requires every skill in at least one group and counts overlaps once', () => {
+  const jobs = [
+    {id: 1, title: 'Backend developer', location: 'Košice', required_skills: ['Python', 'SQL']},
+    {id: 2, title: 'Backend developer', location: 'Košice', nice_to_have_skills: ['Docker']},
+    {id: 3, title: 'Backend developer', location: 'Košice', required_skills: ['Python', 'SQL', 'Docker']},
+    {id: 4, title: 'Backend developer', location: 'Košice', required_skills: ['Python']},
+    {id: 5, title: 'Frontend developer', location: 'Košice', required_skills: ['Docker']},
+    {id: 6, title: 'Backend developer', location: 'Bratislava', required_skills: ['Docker']},
+  ];
+  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
+    jobs, filters: {role: 'Backend', city: 'Košice', skill_groups: [['Python', 'SQL'], ['Docker']]}
+  }), [1, 2, 3]);
+  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
+    jobs, filters: {role: 'Backend', city: 'Košice', skill_groups: [['Python', 'Docker'], ['SQL', 'Docker']]}
   }), [3]);
 });
 

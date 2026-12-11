@@ -181,10 +181,16 @@ function renderAnalyticsChat() {
   const {filters} = analyticsChat;
   const jobs = SkillAnalytics.filterChatJobs(analyticsJobs, filters);
   status.textContent = t('matchingJobs') + ': ' + number(jobs.length);
-  const skillsLabel = t(filters.skill_match === 'any' ? 'analyticsChatAnySkill' : 'analyticsChatAllSkills');
+  const and = ' ' + t('analyticsChatAnd') + ' ';
+  const or = ' ' + t('analyticsChatOr') + ' ';
+  const groups = filters.skill_groups;
+  const expression = groups.map(group => {
+    const terms = group.join(and);
+    return group.length > 1 && groups.length > 1 ? '(' + terms + ')' : terms;
+  }).join(or);
   const filterLabels = [
     filters.role && t('specialization') + ': ' + filters.role,
-    filters.skills.length && skillsLabel + ': ' + filters.skills.join(', '),
+    expression && t('analyticsChatSkills') + ': ' + expression,
     filters.city && t('location') + ': ' + filters.city
   ].filter(Boolean);
   if (filterLabels.length) results.append(element('p', filterLabels.join(' · '), 'analytics-hint'));
@@ -211,13 +217,14 @@ async function submitAnalyticsChat(event) {
     });
     if ([404, 405, 501].includes(response.status)) {
       analyticsChat = SkillAnalytics.matchesBackendSkillQuestion(question)
-        ? {status: 'ready', filters: {role: 'Backend', skills: ['Python', 'Docker'], city: null, skill_match: 'all'}}
+        ? {status: 'ready', filters: {role: 'Backend', skill_groups: [['Python', 'Docker']], city: null}}
         : {status: 'analyticsChatStatic'};
     } else {
       if (!response.ok) throw new Error('Analytics chat backend unavailable');
       const {filters} = await response.json();
-      if (filters !== null && (!filters || !Array.isArray(filters.skills) ||
-          !['all', 'any'].includes(filters.skill_match))) {
+      if (filters !== null && (!Array.isArray(filters?.skill_groups) ||
+          !filters.skill_groups.every(group => Array.isArray(group) && group.length &&
+            group.every(skill => typeof skill === 'string' && skill.trim())))) {
         throw new Error('Missing analytics chat filters');
       }
       analyticsChat = filters ? {status: 'ready', filters} : {status: 'analyticsChatUnsupported'};

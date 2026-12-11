@@ -286,14 +286,15 @@ uv run python -m app.dashboard --port 8773 --no-open
 Open `http://127.0.0.1:8773/?data=real#/analytics`. In **Demand & skills**, try
 `Ukáž mi frontendové ponuky s Reactom v Košiciach.` Set `OLLAMA_CHAT_MODEL` to use
 a different installed Ollama model. The server sends only the question to the model
-and validates the returned role, skills and city. The browser applies those filters
-to the current analytics selection and shows the count and source postings.
-The chat supports one city and matches requested skills as mentions. For a question
-with `a` or `aj`, every skill must appear. For a question such as
-`Koľko ponúk spomína Python alebo Docker?`, at least one skill must appear.
-Role and city filters apply in both cases. Mixed skill conjunctions and alternatives
-are outside this version's query format. City matching uses the recorded locations,
-so it does not infer a city from its districts.
+and validates the returned role, city and skill mentions. The server reads parentheses
+and connectors from the original question and sends groups to the browser. Try
+`Koľko ponúk spomína (Python a SQL) alebo Docker?` for two alternative groups:
+`[["Python", "SQL"], ["Docker"]]`. Within a group every skill must appear, and a
+posting that satisfies any group is counted once. Parentheses take priority, and
+without parentheses `a` and `aj` bind more tightly than `alebo`.
+Role and city filters apply to every group. The browser shows the interpreted
+expression, count and source postings in the current analytics selection.
+City matching uses the recorded locations, so it does not infer a city from its districts.
 GitHub Pages serves the static preview without the local model endpoint.
 
 Analytics uses deduplicated postings without a review flag, not human verification.
