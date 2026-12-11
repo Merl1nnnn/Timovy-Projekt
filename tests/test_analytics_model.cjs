@@ -137,6 +137,25 @@ test('excluded skills in either skill list invalidate only that group', () => {
   }), [1, 5]);
 });
 
+test('chat combines the stored level with the role, city and skill filters', () => {
+  const posting = {title: 'Backend developer', location: 'Bratislava', required_skills: ['Python']};
+  const jobs = [
+    {id: 1, ...posting, seniority: ' Junior '},
+    {id: 2, ...posting, seniority: 'medior'},
+    {id: 3, ...posting, title: 'Junior Backend developer', seniority: null},
+    {id: 4, ...posting, seniority: 'junior', location: 'Košice'},
+    {id: 5, ...posting, seniority: 'junior', required_skills: ['Docker']},
+    {id: 6, ...posting, seniority: 'junior', title: 'Frontend developer'}
+  ];
+  const filters = {role: 'Backend', city: 'Bratislava', skill_groups: includeSkills(['Python'])};
+  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
+    jobs, filters: {...filters, seniority: 'junior'}
+  }), [1]);
+  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
+    jobs, filters: {...filters, seniority: null}
+  }), [1, 2, 3]);
+});
+
 test('salary medians use positive lower bounds without mixing currencies or units', () => {
   const jobs = [1000, 2000, 3000, 4000].map(salary_min => ({salary_min, salary_currency: 'eur'}));
   jobs.push(

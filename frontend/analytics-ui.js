@@ -191,6 +191,7 @@ function renderAnalyticsChat() {
   }).join(or);
   const filterLabels = [
     filters.role && t('specialization') + ': ' + filters.role,
+    filters.seniority && t('seniority') + ': ' + filters.seniority,
     expression && t('analyticsChatSkills') + ': ' + expression,
     filters.city && t('location') + ': ' + filters.city
   ].filter(Boolean);
@@ -219,7 +220,7 @@ async function submitAnalyticsChat(event) {
     if ([404, 405, 501].includes(response.status)) {
       analyticsChat = SkillAnalytics.matchesBackendSkillQuestion(question)
         ? {status: 'ready', filters: {
-          role: 'Backend', skill_groups: [{include: ['Python', 'Docker'], exclude: []}], city: null
+          role: 'Backend', seniority: null, skill_groups: [{include: ['Python', 'Docker'], exclude: []}], city: null
         }}
         : {status: 'analyticsChatStatic'};
     } else {
@@ -227,6 +228,7 @@ async function submitAnalyticsChat(event) {
       const {filters} = await response.json();
       const skillsList = list => Array.isArray(list) && list.every(skill => typeof skill === 'string' && skill.trim());
       if (filters !== null && (!Array.isArray(filters?.skill_groups) ||
+          (filters.seniority !== null && !['junior', 'medior', 'senior', 'lead'].includes(filters.seniority)) ||
           !filters.skill_groups.every(group => skillsList(group?.include) && skillsList(group?.exclude) &&
             group.include.length + group.exclude.length > 0))) {
         throw new Error('Missing analytics chat filters');

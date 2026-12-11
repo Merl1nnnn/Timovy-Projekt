@@ -286,7 +286,7 @@ uv run python -m app.dashboard --port 8773 --no-open
 Open `http://127.0.0.1:8773/?data=real#/analytics`. In **Demand & skills**, try
 `Ukáž mi frontendové ponuky s Reactom v Košiciach.` Set `OLLAMA_CHAT_MODEL` to use
 a different installed Ollama model. The server sends only the question to the model
-and validates the returned role, city and skill mentions. The server reads parentheses
+and validates the returned role, seniority, city and skill mentions. The server reads parentheses
 and connectors from the original question and sends groups to the browser. Try
 `Koľko ponúk spomína (Python a SQL) alebo Docker?` for two alternative groups.
 Within a group all included skills must appear and all excluded skills must be
@@ -295,7 +295,10 @@ counted once. For example, `Ukáž ponuky s Pythonom, ale bez Dockeru.` produces
 group with Python included and Docker excluded. Use `bez` directly before each
 skill to exclude. Parentheses take priority, and
 without parentheses `a` and `aj` bind more tightly than `alebo`.
-Role and city filters apply to every group. The browser shows the interpreted
+Role, seniority and city filters apply to every group. Try `Ukáž mi juniorské
+backendové ponuky s Pythonom v Bratislave.` The chat supports one level (junior,
+medior, senior or lead) and compares it with the posting's stored level. A missing
+posting level is excluded when a level is requested. The browser shows the interpreted
 expression, count and source postings in the current analytics selection.
 City matching uses the recorded locations, so it does not infer a city from its districts.
 GitHub Pages serves the static preview without the local model endpoint.

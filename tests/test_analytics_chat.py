@@ -9,6 +9,7 @@ from app.skill_expression import build_skill_groups
 REPLY = {
     "supported": True,
     "role": "Backend",
+    "seniority": None,
     "skills": [{"name": " C++ ", "mention": "C++"}, {"name": "Docker", "mention": "Dockerom"}],
     "city": " Košice ",
 }
@@ -17,7 +18,7 @@ QUESTION = "Ukáž mi backendové pozície s C++ alebo Dockerom v Košiciach."
 
 def test_chat_reply_contains_only_validated_filters():
     expected = {
-        "role": "Backend", "city": "Košice",
+        "role": "Backend", "seniority": None, "city": "Košice",
         "skill_groups": [{"include": ["C++"], "exclude": []}, {"include": ["Docker"], "exclude": []}],
     }
     assert parse_filters(json.dumps(REPLY), QUESTION) == expected
@@ -27,10 +28,20 @@ def test_chat_reply_contains_only_validated_filters():
 @pytest.mark.parametrize("change", [
     {"count": 42}, {"role": "Unknown"}, {"skills": "Docker"}, {"skills": [""]},
     {"city": ["Košice"]}, {"supported": "true"}, {"skills": [{"name": "Docker"}]},
+    {"seniority": "expert"}, {"seniority": ["junior", "senior"]},
 ])
 def test_chat_rejects_malformed_model_filters(change):
     with pytest.raises(ValueError):
         parse_filters(json.dumps(REPLY | change), QUESTION)
+
+
+def test_chat_preserves_the_explicit_posting_level():
+    question = QUESTION.replace("backendové", "juniorské backendové")
+    response = REPLY | {"seniority": "junior"}
+    assert parse_filters(json.dumps(response), question)["seniority"] == "junior"
+    assert parse_filters(json.dumps(REPLY), question) is None
+    assert parse_filters(json.dumps(REPLY | {"seniority": "senior"}), question) is None
+    assert parse_filters(json.dumps(response), question.replace("juniorské", "juniorské a seniorské")) is None
 
 
 @pytest.mark.parametrize("question", [

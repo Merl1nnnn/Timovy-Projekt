@@ -135,6 +135,7 @@ const SkillAnalytics = (() => {
 
   function filterChatJobs(jobs, filters) {
     const role = keyOf(canonicalRole(filters.role) || filters.role);
+    const seniority = keyOf(filters.seniority);
     const cityKey = value => keyOf(value).normalize('NFD').replace(/\p{M}/gu, '');
     const city = cityKey(filters.city);
     const groups = filters.skill_groups.map(({include, exclude}) => ({
@@ -142,6 +143,7 @@ const SkillAnalytics = (() => {
     }));
     return jobs.filter(job => {
       if (role && !rolesOf(job).some(value => keyOf(value) === role) && keyOf(job.specialization) !== role) return false;
+      if (seniority && keyOf(job.seniority) !== seniority) return false;
       if (city && !clean(job.location).split(',').some(value => cityKey(value) === city)) return false;
       if (!groups.length) return true;
       const skills = new Set(skillsOf(job).map(keyOf));
