@@ -3,6 +3,7 @@
 const analyticsTabMessages = {
   en: {
     analyticsChatTitle: 'Ask about the data', analyticsChatAsk: 'Ask',
+    analyticsChatAllSkills: 'All skills', analyticsChatAnySkill: 'At least one skill',
     analyticsChatLoading: 'Interpreting the question…',
     analyticsChatUnavailable: 'The language model is unavailable. Check that Ollama is running and try again.',
     analyticsChatUnsupported: 'Ask for postings by role, skills or one city. Example: {question}',
@@ -31,6 +32,7 @@ const analyticsTabMessages = {
   },
   sk: {
     analyticsChatTitle: 'Opýtať sa na údaje', analyticsChatAsk: 'Opýtať sa',
+    analyticsChatAllSkills: 'Všetky zručnosti', analyticsChatAnySkill: 'Aspoň jedna zručnosť',
     analyticsChatLoading: 'Spracúvam otázku…',
     analyticsChatUnavailable: 'Jazykový model nie je dostupný. Skontrolujte, či je spustená Ollama, a skúste znova.',
     analyticsChatUnsupported: 'Spýtajte sa na ponuky podľa roly, zručností alebo jedného mesta. Príklad: {question}',
@@ -59,6 +61,7 @@ const analyticsTabMessages = {
   },
   uk: {
     analyticsChatTitle: 'Запитання про дані', analyticsChatAsk: 'Запитати',
+    analyticsChatAllSkills: 'Усі навички', analyticsChatAnySkill: 'Хоча б одна навичка',
     analyticsChatLoading: 'Обробляю запитання…',
     analyticsChatUnavailable: 'Мовна модель недоступна. Перевірте, чи запущено Ollama, і спробуйте ще раз.',
     analyticsChatUnsupported: 'Запитайте про вакансії за роллю, навичками або одним містом. Приклад: {question}',
@@ -87,6 +90,7 @@ const analyticsTabMessages = {
   },
   cs: {
     analyticsChatTitle: 'Zeptat se na data', analyticsChatAsk: 'Zeptat se',
+    analyticsChatAllSkills: 'Všechny dovednosti', analyticsChatAnySkill: 'Alespoň jedna dovednost',
     analyticsChatLoading: 'Zpracovávám otázku…',
     analyticsChatUnavailable: 'Jazykový model není dostupný. Zkontrolujte, zda běží Ollama, a zkuste to znovu.',
     analyticsChatUnsupported: 'Zeptejte se na nabídky podle role, dovedností nebo jednoho města. Příklad: {question}',
@@ -115,6 +119,7 @@ const analyticsTabMessages = {
   },
   de: {
     analyticsChatTitle: 'Frage zu den Daten', analyticsChatAsk: 'Fragen',
+    analyticsChatAllSkills: 'Alle Kompetenzen', analyticsChatAnySkill: 'Mindestens eine Kompetenz',
     analyticsChatLoading: 'Frage wird ausgewertet…',
     analyticsChatUnavailable: 'Das Sprachmodell ist nicht verfügbar. Prüfen Sie, ob Ollama läuft, und versuchen Sie es erneut.',
     analyticsChatUnsupported: 'Fragen Sie nach Stellen für eine Rolle, Kompetenzen oder eine Stadt. Beispiel: {question}',

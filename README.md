@@ -288,8 +288,12 @@ Open `http://127.0.0.1:8773/?data=real#/analytics`. In **Demand & skills**, try
 a different installed Ollama model. The server sends only the question to the model
 and validates the returned role, skills and city. The browser applies those filters
 to the current analytics selection and shows the count and source postings.
-The chat supports one city and matches all requested skills as mentions. City
-matching uses the recorded locations, so it does not infer a city from its districts.
+The chat supports one city and matches requested skills as mentions. For a question
+with `a` or `aj`, every skill must appear. For a question such as
+`Koľko ponúk spomína Python alebo Docker?`, at least one skill must appear.
+Role and city filters apply in both cases. Mixed skill conjunctions and alternatives
+are outside this version's query format. City matching uses the recorded locations,
+so it does not infer a city from its districts.
 GitHub Pages serves the static preview without the local model endpoint.
 
 Analytics uses deduplicated postings without a review flag, not human verification.

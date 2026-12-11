@@ -72,11 +72,13 @@ const SkillAnalytics = (() => {
       .map(company => ({...company, share: company.count / jobs.length}));
   }
 
-  function matchingJobs(jobs, selectedKeys) {
+  function matchingJobs(jobs, selectedKeys, skillMatch = 'all') {
     const selected = [...new Set(Array.from(selectedKeys || [], keyOf).filter(Boolean))];
     return jobs.filter(job => {
       const keys = new Set(skillsOf(job).map(keyOf));
-      return selected.every(key => keys.has(key));
+      return skillMatch === 'any' && selected.length
+        ? selected.some(key => keys.has(key))
+        : selected.every(key => keys.has(key));
     });
   }
 
@@ -137,7 +139,7 @@ const SkillAnalytics = (() => {
     const role = keyOf(canonicalRole(filters.role) || filters.role);
     const cityKey = value => keyOf(value).normalize('NFD').replace(/\p{M}/gu, '');
     const city = cityKey(filters.city);
-    return matchingJobs(jobs, filters.skills).filter(job =>
+    return matchingJobs(jobs, filters.skills, filters.skill_match).filter(job =>
       (!role || rolesOf(job).some(value => keyOf(value) === role) || keyOf(job.specialization) === role) &&
       (!city || clean(job.location).split(',').some(value => cityKey(value) === city)));
   }

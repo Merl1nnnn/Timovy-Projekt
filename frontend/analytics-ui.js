@@ -181,9 +181,10 @@ function renderAnalyticsChat() {
   const {filters} = analyticsChat;
   const jobs = SkillAnalytics.filterChatJobs(analyticsJobs, filters);
   status.textContent = t('matchingJobs') + ': ' + number(jobs.length);
+  const skillsLabel = t(filters.skill_match === 'any' ? 'analyticsChatAnySkill' : 'analyticsChatAllSkills');
   const filterLabels = [
     filters.role && t('specialization') + ': ' + filters.role,
-    filters.skills.length && t('demandSkillsColumn') + ': ' + filters.skills.join(', '),
+    filters.skills.length && skillsLabel + ': ' + filters.skills.join(', '),
     filters.city && t('location') + ': ' + filters.city
   ].filter(Boolean);
   if (filterLabels.length) results.append(element('p', filterLabels.join(' · '), 'analytics-hint'));
@@ -210,12 +211,13 @@ async function submitAnalyticsChat(event) {
     });
     if ([404, 405, 501].includes(response.status)) {
       analyticsChat = SkillAnalytics.matchesBackendSkillQuestion(question)
-        ? {status: 'ready', filters: {role: 'Backend', skills: ['Python', 'Docker'], city: null}}
+        ? {status: 'ready', filters: {role: 'Backend', skills: ['Python', 'Docker'], city: null, skill_match: 'all'}}
         : {status: 'analyticsChatStatic'};
     } else {
       if (!response.ok) throw new Error('Analytics chat backend unavailable');
       const {filters} = await response.json();
-      if (filters !== null && (!filters || !Array.isArray(filters.skills))) {
+      if (filters !== null && (!filters || !Array.isArray(filters.skills) ||
+          !['all', 'any'].includes(filters.skill_match))) {
         throw new Error('Missing analytics chat filters');
       }
       analyticsChat = filters ? {status: 'ready', filters} : {status: 'analyticsChatUnsupported'};

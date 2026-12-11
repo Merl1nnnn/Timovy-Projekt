@@ -82,6 +82,23 @@ test('model filters match all skills, the role, and the recorded city', () => {
   }), [5]);
 });
 
+test('alternative skills count each posting once and still apply role and city filters', () => {
+  const jobs = [
+    {id: 1, title: 'Backend developer', location: 'Košice', required_skills: ['Python']},
+    {id: 2, title: 'Backend developer', location: 'Košice', nice_to_have_skills: ['Docker']},
+    {id: 3, title: 'Backend developer', location: 'Košice', required_skills: ['Python', 'Docker']},
+    {id: 4, title: 'Backend developer', location: 'Košice', required_skills: ['SQL']},
+    {id: 5, title: 'Frontend developer', location: 'Košice', required_skills: ['Python']},
+    {id: 6, title: 'Backend developer', location: 'Bratislava', required_skills: ['Docker']}
+  ];
+  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
+    jobs, filters: {role: 'Backend', city: 'Košice', skills: ['Python', 'Docker'], skill_match: 'any'}
+  }), [1, 2, 3]);
+  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
+    jobs, filters: {role: 'Backend', city: 'Košice', skills: ['Python', 'Docker'], skill_match: 'all'}
+  }), [3]);
+});
+
 test('salary medians use positive lower bounds without mixing currencies or units', () => {
   const jobs = [1000, 2000, 3000, 4000].map(salary_min => ({salary_min, salary_currency: 'eur'}));
   jobs.push(
