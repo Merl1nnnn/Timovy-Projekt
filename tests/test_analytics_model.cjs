@@ -6,6 +6,7 @@ const {runInNewContext} = require('node:vm');
 
 const model = readFileSync(join(__dirname, '..', 'frontend', 'analytics-model.js'), 'utf8');
 const evaluate = (code, input = {}) => JSON.parse(JSON.stringify(runInNewContext(model + '\n' + code, input)));
+const includeSkills = (...groups) => groups.map(include => ({include, exclude: []}));
 
 test('only explicitly verified postings enter analytics', () => {
   const jobs = [
@@ -75,7 +76,7 @@ test('model filters match all skills, the role, and the recorded city', () => {
     {id: 5, title: 'Network specialist', specialization: 'Sysadmin/Network', location: 'Bratislava'}
   ];
   assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {role: 'Backend', skill_groups: [['C++', 'Docker']], city: 'Kosice'}
+    jobs, filters: {role: 'Backend', skill_groups: includeSkills(['C++', 'Docker']), city: 'Kosice'}
   }), [1]);
   assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
     jobs, filters: {role: 'Sysadmin/Network', skill_groups: [], city: null}
@@ -92,10 +93,10 @@ test('alternative skills count each posting once and still apply role and city f
     {id: 6, title: 'Backend developer', location: 'Bratislava', required_skills: ['Docker']}
   ];
   assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {role: 'Backend', city: 'Košice', skill_groups: [['Python'], ['Docker']]}
+    jobs, filters: {role: 'Backend', city: 'Košice', skill_groups: includeSkills(['Python'], ['Docker'])}
   }), [1, 2, 3]);
   assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {role: 'Backend', city: 'Košice', skill_groups: [['Python', 'Docker']]}
+    jobs, filters: {role: 'Backend', city: 'Košice', skill_groups: includeSkills(['Python', 'Docker'])}
   }), [3]);
 });
 
@@ -109,11 +110,31 @@ test('a mixed query requires every skill in at least one group and counts overla
     {id: 6, title: 'Backend developer', location: 'Bratislava', required_skills: ['Docker']},
   ];
   assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {role: 'Backend', city: 'Košice', skill_groups: [['Python', 'SQL'], ['Docker']]}
+    jobs, filters: {role: 'Backend', city: 'Košice', skill_groups: includeSkills(['Python', 'SQL'], ['Docker'])}
   }), [1, 2, 3]);
   assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {role: 'Backend', city: 'Košice', skill_groups: [['Python', 'Docker'], ['SQL', 'Docker']]}
+    jobs, filters: {role: 'Backend', city: 'Košice', skill_groups: includeSkills(['Python', 'Docker'], ['SQL', 'Docker'])}
   }), [3]);
+});
+
+test('excluded skills in either skill list invalidate only that group', () => {
+  const jobs = [
+    {id: 1, required_skills: ['Python']},
+    {id: 2, required_skills: ['Python', 'Docker']},
+    {id: 3, required_skills: ['Python'], nice_to_have_skills: [' docker ']},
+    {id: 4, required_skills: ['SQL', 'Docker']},
+    {id: 5, required_skills: ['Java']},
+  ];
+  const withoutDocker = {include: ['Python'], exclude: ['Docker']};
+  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
+    jobs, filters: {skill_groups: [withoutDocker]}
+  }), [1]);
+  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
+    jobs, filters: {skill_groups: [withoutDocker, ...includeSkills(['SQL'])]}
+  }), [1, 4]);
+  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
+    jobs, filters: {skill_groups: [{include: [], exclude: ['Docker']}]}
+  }), [1, 5]);
 });
 
 test('salary medians use positive lower bounds without mixing currencies or units', () => {

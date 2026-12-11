@@ -137,13 +137,16 @@ const SkillAnalytics = (() => {
     const role = keyOf(canonicalRole(filters.role) || filters.role);
     const cityKey = value => keyOf(value).normalize('NFD').replace(/\p{M}/gu, '');
     const city = cityKey(filters.city);
-    const groups = filters.skill_groups.map(group => group.map(keyOf));
+    const groups = filters.skill_groups.map(({include, exclude}) => ({
+      include: include.map(keyOf), exclude: exclude.map(keyOf)
+    }));
     return jobs.filter(job => {
       if (role && !rolesOf(job).some(value => keyOf(value) === role) && keyOf(job.specialization) !== role) return false;
       if (city && !clean(job.location).split(',').some(value => cityKey(value) === city)) return false;
       if (!groups.length) return true;
       const skills = new Set(skillsOf(job).map(keyOf));
-      return groups.some(group => group.every(skill => skills.has(skill)));
+      return groups.some(({include, exclude}) =>
+        include.every(skill => skills.has(skill)) && !exclude.some(skill => skills.has(skill)));
     });
   }
 

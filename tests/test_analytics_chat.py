@@ -16,7 +16,10 @@ QUESTION = "Ukáž mi backendové pozície s C++ alebo Dockerom v Košiciach."
 
 
 def test_chat_reply_contains_only_validated_filters():
-    expected = {"role": "Backend", "skill_groups": [["C++"], ["Docker"]], "city": "Košice"}
+    expected = {
+        "role": "Backend", "city": "Košice",
+        "skill_groups": [{"include": ["C++"], "exclude": []}, {"include": ["Docker"], "exclude": []}],
+    }
     assert parse_filters(json.dumps(REPLY), QUESTION) == expected
     assert parse_filters(json.dumps(REPLY | {"supported": False}), QUESTION) is None
 
@@ -31,8 +34,8 @@ def test_chat_rejects_malformed_model_filters(change):
 
 
 @pytest.mark.parametrize("question", [
-    "Koľko ponúk je bez Dockeru?",
     "Ukáž ponuky s Pythonom, prípadne s Javou.",
+    "Ukáž ponuky s Pythonom okrem Dockeru.",
 ])
 def test_chat_rejects_unsupported_exclusions(question):
     assert extract_filters(question) is None
@@ -48,7 +51,9 @@ def test_chat_rejects_unsupported_exclusions(question):
 ])
 def test_build_skill_groups_respects_parentheses_and_and_precedence(expression, expected):
     skills = [{"name": name, "mention": name} for name in ["Python", "SQL", "Docker"]]
-    assert build_skill_groups(f"Koľko ponúk spomína {expression}?", skills) == expected
+    assert build_skill_groups(f"Koľko ponúk spomína {expression}?", skills) == [
+        {"include": group, "exclude": []} for group in expected
+    ]
 
 
 @pytest.mark.parametrize("question", [
@@ -67,3 +72,35 @@ def test_skill_mentions_cannot_consume_connectors():
         "Ukáž ponuky s Python alebo Docker.",
         [{"name": "Python", "mention": "Python alebo Docker"}],
     ) is None
+
+
+@pytest.mark.parametrize(("expression", "names", "expected"), [
+    ("Pythonom, ale bez Dockeru", ["Pythonom", "Dockeru"], [(["Python"], ["Docker"])]),
+    ("Python bez Dockeru", ["Python", "Dockeru"], [(["Python"], ["Docker"])]),
+    ("bez Dockeru", ["Dockeru"], [([], ["Docker"])]),
+    ("(Python alebo SQL) ale bez Dockeru", ["Python", "SQL", "Dockeru"], [
+        (["Python"], ["Docker"]), (["SQL"], ["Docker"]),
+    ]),
+    ("(Python bez Dockeru) alebo SQL", ["Python", "Dockeru", "SQL"], [
+        (["Python"], ["Docker"]), (["SQL"], []),
+    ]),
+    ("bez Dockeru a bez Kubernetes", ["Dockeru", "Kubernetes"], [([], ["Docker", "Kubernetes"])]),
+])
+def test_bez_excludes_the_following_skill(expression, names, expected):
+    canonical = {"Pythonom": "Python", "Dockeru": "Docker"}
+    skills = [{"name": canonical.get(name, name), "mention": name} for name in names]
+    assert build_skill_groups(f"Ukáž ponuky {expression}.", skills) == [
+        {"include": include, "exclude": exclude} for include, exclude in expected
+    ]
+
+
+@pytest.mark.parametrize(("question", "mentions"), [
+    ("Ukáž ponuky s Python, ale bez Dockeru.", ["Python"]),
+    ("Ukáž ponuky s Python, ale bez Dockeru.", ["Dockeru"]),
+    ("Koľko ponúk je bez Dockeru?", []),
+    ("Ukáž ponuky bez Dockeru alebo Kubernetes.", ["Dockeru", "Kubernetes"]),
+    ("Ukáž ponuky bez (Dockeru alebo Kubernetes).", ["Dockeru", "Kubernetes"]),
+])
+def test_bez_queries_with_missing_or_ambiguous_scope_do_not_return_partial_filters(question, mentions):
+    skills = [{"name": mention, "mention": mention} for mention in mentions]
+    assert build_skill_groups(question, skills) is None

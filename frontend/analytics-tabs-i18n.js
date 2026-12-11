@@ -3,7 +3,7 @@
 const analyticsTabMessages = {
   en: {
     analyticsChatTitle: 'Ask about the data', analyticsChatAsk: 'Ask',
-    analyticsChatSkills: 'Skills', analyticsChatAnd: 'and', analyticsChatOr: 'or',
+    analyticsChatSkills: 'Skills', analyticsChatAnd: 'and', analyticsChatOr: 'or', analyticsChatWithout: 'without',
     analyticsChatLoading: 'Interpreting the question…',
     analyticsChatUnavailable: 'The language model is unavailable. Check that Ollama is running and try again.',
     analyticsChatUnsupported: 'Ask for postings by role, skills or one city. Example: {question}',
@@ -32,7 +32,7 @@ const analyticsTabMessages = {
   },
   sk: {
     analyticsChatTitle: 'Opýtať sa na údaje', analyticsChatAsk: 'Opýtať sa',
-    analyticsChatSkills: 'Zručnosti', analyticsChatAnd: 'a', analyticsChatOr: 'alebo',
+    analyticsChatSkills: 'Zručnosti', analyticsChatAnd: 'a', analyticsChatOr: 'alebo', analyticsChatWithout: 'bez',
     analyticsChatLoading: 'Spracúvam otázku…',
     analyticsChatUnavailable: 'Jazykový model nie je dostupný. Skontrolujte, či je spustená Ollama, a skúste znova.',
     analyticsChatUnsupported: 'Spýtajte sa na ponuky podľa roly, zručností alebo jedného mesta. Príklad: {question}',
@@ -61,7 +61,7 @@ const analyticsTabMessages = {
   },
   uk: {
     analyticsChatTitle: 'Запитання про дані', analyticsChatAsk: 'Запитати',
-    analyticsChatSkills: 'Навички', analyticsChatAnd: 'і', analyticsChatOr: 'або',
+    analyticsChatSkills: 'Навички', analyticsChatAnd: 'і', analyticsChatOr: 'або', analyticsChatWithout: 'без',
     analyticsChatLoading: 'Обробляю запитання…',
     analyticsChatUnavailable: 'Мовна модель недоступна. Перевірте, чи запущено Ollama, і спробуйте ще раз.',
     analyticsChatUnsupported: 'Запитайте про вакансії за роллю, навичками або одним містом. Приклад: {question}',
@@ -90,7 +90,7 @@ const analyticsTabMessages = {
   },
   cs: {
     analyticsChatTitle: 'Zeptat se na data', analyticsChatAsk: 'Zeptat se',
-    analyticsChatSkills: 'Dovednosti', analyticsChatAnd: 'a', analyticsChatOr: 'nebo',
+    analyticsChatSkills: 'Dovednosti', analyticsChatAnd: 'a', analyticsChatOr: 'nebo', analyticsChatWithout: 'bez',
     analyticsChatLoading: 'Zpracovávám otázku…',
     analyticsChatUnavailable: 'Jazykový model není dostupný. Zkontrolujte, zda běží Ollama, a zkuste to znovu.',
     analyticsChatUnsupported: 'Zeptejte se na nabídky podle role, dovedností nebo jednoho města. Příklad: {question}',
@@ -119,7 +119,7 @@ const analyticsTabMessages = {
   },
   de: {
     analyticsChatTitle: 'Frage zu den Daten', analyticsChatAsk: 'Fragen',
-    analyticsChatSkills: 'Kompetenzen', analyticsChatAnd: 'und', analyticsChatOr: 'oder',
+    analyticsChatSkills: 'Kompetenzen', analyticsChatAnd: 'und', analyticsChatOr: 'oder', analyticsChatWithout: 'ohne',
     analyticsChatLoading: 'Frage wird ausgewertet…',
     analyticsChatUnavailable: 'Das Sprachmodell ist nicht verfügbar. Prüfen Sie, ob Ollama läuft, und versuchen Sie es erneut.',
     analyticsChatUnsupported: 'Fragen Sie nach Stellen für eine Rolle, Kompetenzen oder eine Stadt. Beispiel: {question}',

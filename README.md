@@ -288,9 +288,12 @@ Open `http://127.0.0.1:8773/?data=real#/analytics`. In **Demand & skills**, try
 a different installed Ollama model. The server sends only the question to the model
 and validates the returned role, city and skill mentions. The server reads parentheses
 and connectors from the original question and sends groups to the browser. Try
-`Koľko ponúk spomína (Python a SQL) alebo Docker?` for two alternative groups:
-`[["Python", "SQL"], ["Docker"]]`. Within a group every skill must appear, and a
-posting that satisfies any group is counted once. Parentheses take priority, and
+`Koľko ponúk spomína (Python a SQL) alebo Docker?` for two alternative groups.
+Within a group all included skills must appear and all excluded skills must be
+absent from both extracted skill lists. A posting that satisfies any group is
+counted once. For example, `Ukáž ponuky s Pythonom, ale bez Dockeru.` produces one
+group with Python included and Docker excluded. Use `bez` directly before each
+skill to exclude. Parentheses take priority, and
 without parentheses `a` and `aj` bind more tightly than `alebo`.
 Role and city filters apply to every group. The browser shows the interpreted
 expression, count and source postings in the current analytics selection.

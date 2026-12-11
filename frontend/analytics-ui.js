@@ -183,10 +183,11 @@ function renderAnalyticsChat() {
   status.textContent = t('matchingJobs') + ': ' + number(jobs.length);
   const and = ' ' + t('analyticsChatAnd') + ' ';
   const or = ' ' + t('analyticsChatOr') + ' ';
+  const without = t('analyticsChatWithout') + ' ';
   const groups = filters.skill_groups;
-  const expression = groups.map(group => {
-    const terms = group.join(and);
-    return group.length > 1 && groups.length > 1 ? '(' + terms + ')' : terms;
+  const expression = groups.map(({include, exclude}) => {
+    const terms = [...include, ...exclude.map(skill => without + skill)];
+    return terms.length > 1 && groups.length > 1 ? '(' + terms.join(and) + ')' : terms.join(and);
   }).join(or);
   const filterLabels = [
     filters.role && t('specialization') + ': ' + filters.role,
@@ -217,14 +218,17 @@ async function submitAnalyticsChat(event) {
     });
     if ([404, 405, 501].includes(response.status)) {
       analyticsChat = SkillAnalytics.matchesBackendSkillQuestion(question)
-        ? {status: 'ready', filters: {role: 'Backend', skill_groups: [['Python', 'Docker']], city: null}}
+        ? {status: 'ready', filters: {
+          role: 'Backend', skill_groups: [{include: ['Python', 'Docker'], exclude: []}], city: null
+        }}
         : {status: 'analyticsChatStatic'};
     } else {
       if (!response.ok) throw new Error('Analytics chat backend unavailable');
       const {filters} = await response.json();
+      const skillsList = list => Array.isArray(list) && list.every(skill => typeof skill === 'string' && skill.trim());
       if (filters !== null && (!Array.isArray(filters?.skill_groups) ||
-          !filters.skill_groups.every(group => Array.isArray(group) && group.length &&
-            group.every(skill => typeof skill === 'string' && skill.trim())))) {
+          !filters.skill_groups.every(group => skillsList(group?.include) && skillsList(group?.exclude) &&
+            group.include.length + group.exclude.length > 0))) {
         throw new Error('Missing analytics chat filters');
       }
       analyticsChat = filters ? {status: 'ready', filters} : {status: 'analyticsChatUnsupported'};
