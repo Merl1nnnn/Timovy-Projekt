@@ -412,6 +412,8 @@ body[data-dataset="real"] .dot { background: var(--real); }
 .analytics-pane { display: grid; gap: 13px; min-width: 0; }
 .analytics-pane table { font-size: .8125rem; }
 .analytics-pane-intro { margin: 0 2px 3px; font-size: .8125rem; line-height: 1.65; color: var(--muted); }
+.analytics-chat-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.analytics-chat-form input { flex: 1 1 18rem; min-width: 0; }
 .analytics-pane .period { min-width: 0; max-width: 100%; }
 .analytics-pane .period select { min-width: 0; max-width: 100%; }
 #analytics-skill-pairs th, #analytics-skill-pairs td, #analytics-skill-presence th, #analytics-skill-presence td, #analytics-salary-breakdown th, #analytics-salary-breakdown td, #profiles-sensitivity th, #profiles-sensitivity td { white-space: normal; font-variant-numeric: tabular-nums; }

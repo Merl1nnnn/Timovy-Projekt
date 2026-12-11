@@ -2,6 +2,8 @@
 
 let analyticsSelected = [], analyticsExpanded = false, analyticsVisible = 10;
 let analyticsJobs = [], analyticsPayKey = '';
+let analyticsChatSupported = null;
+const analyticsChatQuestion = 'Koľko backendových ponúk spomína Python aj Docker?';
 const analyticsPayId = group => group.currency + ':' + group.period;
 
 function analyticsSalaryOptions() {
@@ -162,11 +164,36 @@ function renderAnalyticsResults() {
   $('analytics-more').hidden = analyticsVisible >= analyticsJobs.length;
 }
 
+function renderAnalyticsChat() {
+  const status = $('analytics-chat-status');
+  const results = $('analytics-chat-jobs');
+  $('analytics-chat-submit').disabled = !state;
+  results.replaceChildren();
+  status.hidden = !state || analyticsChatSupported === null;
+  if (status.hidden) {
+    status.textContent = '';
+    return;
+  }
+  if (!analyticsChatSupported) {
+    status.textContent = t('analyticsChatUnsupported', {question: analyticsChatQuestion});
+    return;
+  }
+  const jobs = SkillAnalytics.filterProfile(analyticsJobs, {role: 'Backend', skills: ['Python', 'Docker']});
+  status.textContent = t('matchingJobs') + ': ' + number(jobs.length);
+  if (jobs.length) {
+    const rows = jobs.map(job => [
+      button(job.title, () => detail(job)), job.company || '—', sourceLink(job, t('sourceLink'))
+    ]);
+    results.append(table([t('position'), t('company'), t('site')], rows));
+  }
+}
+
 function renderSkillAnalytics() {
   initAnalyticsTabs();
   const eligible = SkillAnalytics.eligibleJobs(baseJobs);
   const scoped = analyticsDateScope(eligible);
   analyticsJobs = SkillAnalytics.matchingJobs(scoped, analyticsSelected);
+  renderAnalyticsChat();
   renderAnalyticsSalaryControls();
   const summary = SkillAnalytics.summarize(analyticsJobs, analyticsSalaryOptions());
   $('analytics-kind').textContent = t(kind === 'real' ? 'dataReal' : 'dataMock');
@@ -208,6 +235,14 @@ function initSkillAnalytics() {
   initAnalyticsTabs();
   $('period').value = '0';
   $('skill-search').addEventListener('input', renderSkillCatalog);
+  const question = $('analytics-chat-question');
+  question.value = question.placeholder = analyticsChatQuestion;
+  $('analytics-chat-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const normalize = value => value.trim().replace(/\?$/, '').trim().replace(/\s+/g, ' ').toLowerCase();
+    analyticsChatSupported = normalize(question.value) === normalize(analyticsChatQuestion);
+    renderAnalyticsChat();
+  });
   $('skill-clear').addEventListener('click', () => {
     analyticsSelected = []; analyticsVisible = 10;
     savePreference('skillminer-analytics-skills-' + kind, '[]'); renderSkillAnalytics();

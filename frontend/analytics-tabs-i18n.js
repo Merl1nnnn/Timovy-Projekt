@@ -2,6 +2,8 @@
 
 const analyticsTabMessages = {
   en: {
+    analyticsChatTitle: 'Ask about the data', analyticsChatAsk: 'Ask',
+    analyticsChatUnsupported: 'Try the example question: {question}',
     editSkills: 'Choose or edit skills', salaryMethodology: 'How salaries are calculated', profileSkillDifferences: 'Differences in required skills', sharedProfileSkills: 'Shared skills', profileOnlySkills: 'Only in this profile', noSelectedSkills: 'None',
     sharedFilters: 'Dataset and date filters', globalSalaryUnit: 'Currency and pay period for demand and salary charts', demandSkillsColumn: 'Skill', demandRequiredColumn: 'Required', demandNiceColumn: 'Nice to have', companyPostingsColumn: 'Postings',
     analyticsSections: 'Analytics sections', demandTab: 'Demand & skills', salariesTab: 'Salaries', comparisonTab: 'Compare profiles',
@@ -25,6 +27,8 @@ const analyticsTabMessages = {
     requirementColumn: 'Removed requirement', availableWithout: 'Postings without this requirement', additionalMatches: 'Additional postings', noSensitivity: 'Add skills to see their impact.'
   },
   sk: {
+    analyticsChatTitle: 'Opýtať sa na údaje', analyticsChatAsk: 'Opýtať sa',
+    analyticsChatUnsupported: 'Skúste ukážkovú otázku: {question}',
     editSkills: 'Vybrať alebo upraviť zručnosti', salaryMethodology: 'Ako sa počítajú mzdy', profileSkillDifferences: 'Rozdiely v požadovaných zručnostiach', sharedProfileSkills: 'Spoločné zručnosti', profileOnlySkills: 'Iba v tomto profile', noSelectedSkills: 'Žiadne',
     sharedFilters: 'Filtre súboru a dátumov', globalSalaryUnit: 'Mena a obdobie mzdy pre grafy dopytu a miezd', demandSkillsColumn: 'Zručnosť', demandRequiredColumn: 'Požadovaná', demandNiceColumn: 'Výhodou', companyPostingsColumn: 'Ponuky',
     analyticsSections: 'Sekcie analytiky', demandTab: 'Dopyt a zručnosti', salariesTab: 'Mzdy', comparisonTab: 'Porovnať profily',
@@ -48,6 +52,8 @@ const analyticsTabMessages = {
     requirementColumn: 'Odobratá požiadavka', availableWithout: 'Ponuky bez tejto požiadavky', additionalMatches: 'Ďalšie ponuky', noSensitivity: 'Pridajte zručnosti na zobrazenie ich vplyvu.'
   },
   uk: {
+    analyticsChatTitle: 'Запитання про дані', analyticsChatAsk: 'Запитати',
+    analyticsChatUnsupported: 'Спробуйте запитання з прикладу: {question}',
     editSkills: 'Вибрати або змінити навички', salaryMethodology: 'Як розраховуються зарплати', profileSkillDifferences: 'Відмінності в обов’язкових навичках', sharedProfileSkills: 'Спільні навички', profileOnlySkills: 'Лише в цьому профілі', noSelectedSkills: 'Немає',
     sharedFilters: 'Фільтри набору даних і дат', globalSalaryUnit: 'Валюта й період виплати для графіків попиту та зарплат', demandSkillsColumn: 'Навичка', demandRequiredColumn: 'Обов’язкова', demandNiceColumn: 'Бажана', companyPostingsColumn: 'Вакансії',
     analyticsSections: 'Розділи аналітики', demandTab: 'Попит і навички', salariesTab: 'Зарплати', comparisonTab: 'Порівняння профілів',
@@ -71,6 +77,8 @@ const analyticsTabMessages = {
     requirementColumn: 'Вилучена вимога', availableWithout: 'Вакансії без цієї вимоги', additionalMatches: 'Додаткові вакансії', noSensitivity: 'Додайте навички, щоб побачити їхній вплив.'
   },
   cs: {
+    analyticsChatTitle: 'Zeptat se na data', analyticsChatAsk: 'Zeptat se',
+    analyticsChatUnsupported: 'Zkuste ukázkovou otázku: {question}',
     editSkills: 'Vybrat nebo upravit dovednosti', salaryMethodology: 'Jak se počítají mzdy', profileSkillDifferences: 'Rozdíly v požadovaných dovednostech', sharedProfileSkills: 'Společné dovednosti', profileOnlySkills: 'Pouze v tomto profilu', noSelectedSkills: 'Žádné',
     sharedFilters: 'Filtry sady dat a dat', globalSalaryUnit: 'Měna a období mzdy pro grafy poptávky a mezd', demandSkillsColumn: 'Dovednost', demandRequiredColumn: 'Požadovaná', demandNiceColumn: 'Výhodou', companyPostingsColumn: 'Nabídky',
     analyticsSections: 'Sekce analytiky', demandTab: 'Poptávka a dovednosti', salariesTab: 'Mzdy', comparisonTab: 'Porovnat profily',
@@ -94,6 +102,8 @@ const analyticsTabMessages = {
     requirementColumn: 'Odebraný požadavek', availableWithout: 'Nabídky bez tohoto požadavku', additionalMatches: 'Další nabídky', noSensitivity: 'Přidejte dovednosti pro zobrazení jejich vlivu.'
   },
   de: {
+    analyticsChatTitle: 'Frage zu den Daten', analyticsChatAsk: 'Fragen',
+    analyticsChatUnsupported: 'Versuchen Sie die Beispielfrage: {question}',
     editSkills: 'Kompetenzen auswählen oder bearbeiten', salaryMethodology: 'So werden Gehälter berechnet', profileSkillDifferences: 'Unterschiede bei erforderlichen Kompetenzen', sharedProfileSkills: 'Gemeinsame Kompetenzen', profileOnlySkills: 'Nur in diesem Profil', noSelectedSkills: 'Keine',
     sharedFilters: 'Datensatz- und Datumsfilter', globalSalaryUnit: 'Währung und Gehaltsperiode für Nachfrage- und Gehaltsdiagramme', demandSkillsColumn: 'Kompetenz', demandRequiredColumn: 'Erforderlich', demandNiceColumn: 'Wünschenswert', companyPostingsColumn: 'Stellen',
     analyticsSections: 'Analysebereiche', demandTab: 'Nachfrage und Kompetenzen', salariesTab: 'Gehälter', comparisonTab: 'Profile vergleichen',
