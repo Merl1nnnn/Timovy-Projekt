@@ -133,11 +133,12 @@ const SkillAnalytics = (() => {
       (!location || keyOf(job.location) === location));
   }
 
-  function filterChatJobs(jobs, filters) {
+  function filterChatJobs(jobs, filters, rates) {
     const role = keyOf(canonicalRole(filters.role) || filters.role);
     const seniority = keyOf(filters.seniority);
     const cityKey = value => keyOf(value).normalize('NFD').replace(/\p{M}/gu, '');
     const city = cityKey(filters.city);
+    const minimum = filters.min_salary_eur_monthly;
     const groups = filters.skill_groups.map(({include, exclude}) => ({
       include: include.map(keyOf), exclude: exclude.map(keyOf)
     }));
@@ -145,6 +146,10 @@ const SkillAnalytics = (() => {
       if (role && !rolesOf(job).some(value => keyOf(value) === role) && keyOf(job.specialization) !== role) return false;
       if (seniority && keyOf(job.seniority) !== seniority) return false;
       if (city && !clean(job.location).split(',').some(value => cityKey(value) === city)) return false;
+      if (minimum != null) {
+        const amount = monthlySalaryInEuro(job, rates);
+        if (amount === null || amount < minimum) return false;
+      }
       if (!groups.length) return true;
       const skills = new Set(skillsOf(job).map(keyOf));
       return groups.some(({include, exclude}) =>
@@ -253,6 +258,10 @@ const SkillAnalytics = (() => {
   }
 
   function convertedSalary(job, options) { return options ? salaryObservation(job, options)?.value ?? null : null; }
+
+  function monthlySalaryInEuro(job, rates) {
+    return convertedSalary(job, {currency: 'EUR', period: 'month', rates});
+  }
 
   function conversionCoverage(jobs, options) {
     const converted = jobs.map(job => salaryObservation(job, options)).filter(Boolean);
@@ -395,6 +404,6 @@ const SkillAnalytics = (() => {
   }
 
   return {eligibleJobs, skillsOf, catalog, skillPairs, companyRanking, matchingJobs, rolesOf, roleOptions, filterProfile,
-    filterChatJobs, matchesBackendSkillQuestion, funnel,
+    filterChatJobs, monthlySalaryInEuro, matchesBackendSkillQuestion, funnel,
     compareOffer, compareProfiles, convertedSalary, conversionCoverage, salaryGroups, groupedSalary, summarize, dateOf, dateKind, trend};
 })();

@@ -179,7 +179,8 @@ function renderAnalyticsChat() {
     return;
   }
   const {filters} = analyticsChat;
-  const jobs = SkillAnalytics.filterChatJobs(analyticsJobs, filters);
+  const rates = AnalyticsFX.rates();
+  const jobs = SkillAnalytics.filterChatJobs(analyticsJobs, filters, rates);
   status.textContent = t('matchingJobs') + ': ' + number(jobs.length);
   const and = ' ' + t('analyticsChatAnd') + ' ';
   const or = ' ' + t('analyticsChatOr') + ' ';
@@ -189,18 +190,25 @@ function renderAnalyticsChat() {
     const terms = [...include, ...exclude.map(skill => without + skill)];
     return terms.length > 1 && groups.length > 1 ? '(' + terms.join(and) + ')' : terms.join(and);
   }).join(or);
+  const minimum = filters.min_salary_eur_monthly;
+  const minimumLabel = t('analyticsChatMinimumPay');
+  const monthlyPay = amount => number(amount, {maximumFractionDigits: 2}) + ' ' + unit('EUR', 'month');
   const filterLabels = [
     filters.role && t('specialization') + ': ' + filters.role,
     filters.seniority && t('seniority') + ': ' + filters.seniority,
     expression && t('analyticsChatSkills') + ': ' + expression,
-    filters.city && t('location') + ': ' + filters.city
+    filters.city && t('location') + ': ' + filters.city,
+    minimum != null && minimumLabel + ' ≥ ' + monthlyPay(minimum)
   ].filter(Boolean);
   if (filterLabels.length) results.append(element('p', filterLabels.join(' · '), 'analytics-hint'));
   if (jobs.length) {
+    const payHeader = minimum == null ? [] : [minimumLabel];
     const rows = jobs.map(job => [
-      button(job.title, () => detail(job)), job.company || '—', sourceLink(job, t('sourceLink'))
+      button(job.title, () => detail(job)), job.company || '—',
+      ...(minimum == null ? [] : [monthlyPay(SkillAnalytics.monthlySalaryInEuro(job, rates))]),
+      sourceLink(job, t('sourceLink'))
     ]);
-    results.append(table([t('position'), t('company'), t('site')], rows));
+    results.append(table([t('position'), t('company'), ...payHeader, t('site')], rows));
   }
 }
 
@@ -220,14 +228,17 @@ async function submitAnalyticsChat(event) {
     if ([404, 405, 501].includes(response.status)) {
       analyticsChat = SkillAnalytics.matchesBackendSkillQuestion(question)
         ? {status: 'ready', filters: {
-          role: 'Backend', seniority: null, skill_groups: [{include: ['Python', 'Docker'], exclude: []}], city: null
+          role: 'Backend', seniority: null, skill_groups: [{include: ['Python', 'Docker'], exclude: []}],
+          city: null, min_salary_eur_monthly: null
         }}
         : {status: 'analyticsChatStatic'};
     } else {
       if (!response.ok) throw new Error('Analytics chat backend unavailable');
       const {filters} = await response.json();
       const skillsList = list => Array.isArray(list) && list.every(skill => typeof skill === 'string' && skill.trim());
+      const minimum = filters?.min_salary_eur_monthly;
       if (filters !== null && (!Array.isArray(filters?.skill_groups) ||
+          (minimum !== null && (!Number.isFinite(minimum) || minimum <= 0)) ||
           (filters.seniority !== null && !['junior', 'medior', 'senior', 'lead'].includes(filters.seniority)) ||
           !filters.skill_groups.every(group => skillsList(group?.include) && skillsList(group?.exclude) &&
             group.include.length + group.exclude.length > 0))) {

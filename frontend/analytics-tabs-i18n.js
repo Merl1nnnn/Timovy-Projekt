@@ -3,6 +3,7 @@
 const analyticsTabMessages = {
   en: {
     analyticsChatTitle: 'Ask about the data', analyticsChatAsk: 'Ask',
+    analyticsChatMinimumPay: 'Advertised minimum pay',
     analyticsChatSkills: 'Skills', analyticsChatAnd: 'and', analyticsChatOr: 'or', analyticsChatWithout: 'without',
     analyticsChatLoading: 'Interpreting the question…',
     analyticsChatUnavailable: 'The language model is unavailable. Check that Ollama is running and try again.',
@@ -32,6 +33,7 @@ const analyticsTabMessages = {
   },
   sk: {
     analyticsChatTitle: 'Opýtať sa na údaje', analyticsChatAsk: 'Opýtať sa',
+    analyticsChatMinimumPay: 'Ponúkané minimum',
     analyticsChatSkills: 'Zručnosti', analyticsChatAnd: 'a', analyticsChatOr: 'alebo', analyticsChatWithout: 'bez',
     analyticsChatLoading: 'Spracúvam otázku…',
     analyticsChatUnavailable: 'Jazykový model nie je dostupný. Skontrolujte, či je spustená Ollama, a skúste znova.',
@@ -61,6 +63,7 @@ const analyticsTabMessages = {
   },
   uk: {
     analyticsChatTitle: 'Запитання про дані', analyticsChatAsk: 'Запитати',
+    analyticsChatMinimumPay: 'Оголошена нижня межа зарплати',
     analyticsChatSkills: 'Навички', analyticsChatAnd: 'і', analyticsChatOr: 'або', analyticsChatWithout: 'без',
     analyticsChatLoading: 'Обробляю запитання…',
     analyticsChatUnavailable: 'Мовна модель недоступна. Перевірте, чи запущено Ollama, і спробуйте ще раз.',
@@ -90,6 +93,7 @@ const analyticsTabMessages = {
   },
   cs: {
     analyticsChatTitle: 'Zeptat se na data', analyticsChatAsk: 'Zeptat se',
+    analyticsChatMinimumPay: 'Nabízené minimum',
     analyticsChatSkills: 'Dovednosti', analyticsChatAnd: 'a', analyticsChatOr: 'nebo', analyticsChatWithout: 'bez',
     analyticsChatLoading: 'Zpracovávám otázku…',
     analyticsChatUnavailable: 'Jazykový model není dostupný. Zkontrolujte, zda běží Ollama, a zkuste to znovu.',
@@ -119,6 +123,7 @@ const analyticsTabMessages = {
   },
   de: {
     analyticsChatTitle: 'Frage zu den Daten', analyticsChatAsk: 'Fragen',
+    analyticsChatMinimumPay: 'Angegebene Gehaltsuntergrenze',
     analyticsChatSkills: 'Kompetenzen', analyticsChatAnd: 'und', analyticsChatOr: 'oder', analyticsChatWithout: 'ohne',
     analyticsChatLoading: 'Frage wird ausgewertet…',
     analyticsChatUnavailable: 'Das Sprachmodell ist nicht verfügbar. Prüfen Sie, ob Ollama läuft, und versuchen Sie es erneut.',

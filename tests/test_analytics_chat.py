@@ -12,13 +12,14 @@ REPLY = {
     "seniority": None,
     "skills": [{"name": " C++ ", "mention": "C++"}, {"name": "Docker", "mention": "Dockerom"}],
     "city": " Košice ",
+    "min_salary_eur_monthly": None,
 }
 QUESTION = "Ukáž mi backendové pozície s C++ alebo Dockerom v Košiciach."
 
 
 def test_chat_reply_contains_only_validated_filters():
     expected = {
-        "role": "Backend", "seniority": None, "city": "Košice",
+        "role": "Backend", "seniority": None, "city": "Košice", "min_salary_eur_monthly": None,
         "skill_groups": [{"include": ["C++"], "exclude": []}, {"include": ["Docker"], "exclude": []}],
     }
     assert parse_filters(json.dumps(REPLY), QUESTION) == expected
@@ -29,6 +30,7 @@ def test_chat_reply_contains_only_validated_filters():
     {"count": 42}, {"role": "Unknown"}, {"skills": "Docker"}, {"skills": [""]},
     {"city": ["Košice"]}, {"supported": "true"}, {"skills": [{"name": "Docker"}]},
     {"seniority": "expert"}, {"seniority": ["junior", "senior"]},
+    {"min_salary_eur_monthly": True}, {"min_salary_eur_monthly": "1500"}, {"min_salary_eur_monthly": -1500},
 ])
 def test_chat_rejects_malformed_model_filters(change):
     with pytest.raises(ValueError):
@@ -42,6 +44,39 @@ def test_chat_preserves_the_explicit_posting_level():
     assert parse_filters(json.dumps(REPLY), question) is None
     assert parse_filters(json.dumps(REPLY | {"seniority": "senior"}), question) is None
     assert parse_filters(json.dumps(response), question.replace("juniorské", "juniorské a seniorské")) is None
+
+
+@pytest.mark.parametrize(("pay_clause", "minimum"), [
+    ("od 1 500 EUR na mesiac", 1500),
+    ("aspoň 1.500,50 € mesačne", 1500.50),
+    ("minimálne 1500 eur/mesiac", 1500),
+    ("від 1500 євро на місяць", 1500),
+])
+def test_chat_verifies_the_salary_floor_without_changing_skill_groups(pay_clause, minimum):
+    question = QUESTION.removesuffix(".") + f" a s platom {pay_clause}."
+    filters = parse_filters(json.dumps(REPLY | {"min_salary_eur_monthly": minimum}), question)
+    assert filters["min_salary_eur_monthly"] == minimum
+    assert filters["skill_groups"] == [{"include": ["C++"], "exclude": []}, {"include": ["Docker"], "exclude": []}]
+    assert parse_filters(json.dumps(REPLY), question) is None
+    assert parse_filters(json.dumps(REPLY | {"min_salary_eur_monthly": minimum + 1}), question) is None
+
+
+@pytest.mark.parametrize("pay_clause", [
+    "do 1500 EUR mesačne",
+    "od 1500 EUR ročne",
+    "od 1500 USD mesačne",
+    "od 1500 EUR mesačne v čistom",
+    "od 1500 EUR mesačne do 1800",
+    "od 1500 EUR mesačne alebo od 1600 EUR mesačne",
+])
+def test_unsupported_pay_conditions_cannot_be_dropped_or_reinterpreted(pay_clause):
+    question = QUESTION.removesuffix(".") + f" {pay_clause}."
+    assert parse_filters(json.dumps(REPLY), question) is None
+    assert parse_filters(json.dumps(REPLY | {"min_salary_eur_monthly": 1500}), question) is None
+
+
+def test_chat_does_not_invent_a_salary_floor():
+    assert parse_filters(json.dumps(REPLY | {"min_salary_eur_monthly": 1500}), QUESTION) is None
 
 
 @pytest.mark.parametrize("question", [

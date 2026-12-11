@@ -156,6 +156,30 @@ test('chat combines the stored level with the role, city and skill filters', () 
   }), [1, 2, 3]);
 });
 
+test('chat salary floor uses comparable advertised minimums and keeps the other filters', () => {
+  const posting = {
+    title: 'Backend developer', seniority: 'junior', location: 'Bratislava',
+    required_skills: ['Python'], salary_min: 1500, salary_currency: 'EUR'
+  };
+  const jobs = [
+    {id: 1, ...posting},
+    {id: 2, ...posting, salary_min: 1400, salary_max: 1800},
+    {id: 3, ...posting, salary_min: null, salary_max: 2000},
+    {id: 4, ...posting, salary_min: 18000, salary_period: 'year'},
+    {id: 5, ...posting, salary_min: 2000, salary_basis: 'net'},
+    {id: 6, ...posting, salary_min: 1800, salary_currency: 'USD'},
+    {id: 7, ...posting, salary_min: 2000, salary_currency: 'GBP'},
+    {id: 8, ...posting, salary_min: 3000, location: 'Košice'}
+  ];
+  const filters = {
+    role: 'Backend', seniority: 'junior', city: 'Bratislava',
+    skill_groups: includeSkills(['Python']), min_salary_eur_monthly: 1500
+  };
+  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters, rates).map(job => job.id)', {
+    jobs, filters, rates: {USD: 1.2}
+  }), [1, 4, 6]);
+});
+
 test('salary medians use positive lower bounds without mixing currencies or units', () => {
   const jobs = [1000, 2000, 3000, 4000].map(salary_min => ({salary_min, salary_currency: 'eur'}));
   jobs.push(
