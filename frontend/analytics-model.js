@@ -133,6 +133,15 @@ const SkillAnalytics = (() => {
       (!location || keyOf(job.location) === location));
   }
 
+  function filterChatJobs(jobs, filters) {
+    const role = keyOf(canonicalRole(filters.role) || filters.role);
+    const cityKey = value => keyOf(value).normalize('NFD').replace(/\p{M}/gu, '');
+    const city = cityKey(filters.city);
+    return matchingJobs(jobs, filters.skills).filter(job =>
+      (!role || rolesOf(job).some(value => keyOf(value) === role) || keyOf(job.specialization) === role) &&
+      (!city || clean(job.location).split(',').some(value => cityKey(value) === city)));
+  }
+
   function matchesBackendSkillQuestion(question) {
     const text = question.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
       .replace(/\bback[\s\p{Pd}]+end/gu, 'backend')
@@ -376,6 +385,6 @@ const SkillAnalytics = (() => {
   }
 
   return {eligibleJobs, skillsOf, catalog, skillPairs, companyRanking, matchingJobs, rolesOf, roleOptions, filterProfile,
-    matchesBackendSkillQuestion, funnel,
+    filterChatJobs, matchesBackendSkillQuestion, funnel,
     compareOffer, compareProfiles, convertedSalary, conversionCoverage, salaryGroups, groupedSalary, summarize, dateOf, dateKind, trend};
 })();

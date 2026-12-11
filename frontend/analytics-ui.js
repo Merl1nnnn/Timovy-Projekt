@@ -2,7 +2,7 @@
 
 let analyticsSelected = [], analyticsExpanded = false, analyticsVisible = 10;
 let analyticsJobs = [], analyticsPayKey = '';
-let analyticsChatSupported = null;
+let analyticsChat = null;
 const analyticsChatQuestion = 'Koľko backendových ponúk spomína Python aj Docker?';
 const analyticsPayId = group => group.currency + ':' + group.period;
 
@@ -167,25 +167,63 @@ function renderAnalyticsResults() {
 function renderAnalyticsChat() {
   const status = $('analytics-chat-status');
   const results = $('analytics-chat-jobs');
-  $('analytics-chat-submit').disabled = !state;
+  $('analytics-chat-submit').disabled = !state || analyticsChat?.status === 'analyticsChatLoading';
   results.replaceChildren();
-  status.hidden = !state || analyticsChatSupported === null;
+  status.hidden = !state || analyticsChat === null;
   if (status.hidden) {
     status.textContent = '';
     return;
   }
-  if (!analyticsChatSupported) {
-    status.textContent = t('analyticsChatUnsupported', {question: analyticsChatQuestion});
+  if (analyticsChat.status !== 'ready') {
+    status.textContent = t(analyticsChat.status, {question: analyticsChatQuestion});
     return;
   }
-  const jobs = SkillAnalytics.filterProfile(analyticsJobs, {role: 'Backend', skills: ['Python', 'Docker']});
+  const {filters} = analyticsChat;
+  const jobs = SkillAnalytics.filterChatJobs(analyticsJobs, filters);
   status.textContent = t('matchingJobs') + ': ' + number(jobs.length);
+  const filterLabels = [
+    filters.role && t('specialization') + ': ' + filters.role,
+    filters.skills.length && t('demandSkillsColumn') + ': ' + filters.skills.join(', '),
+    filters.city && t('location') + ': ' + filters.city
+  ].filter(Boolean);
+  if (filterLabels.length) results.append(element('p', filterLabels.join(' · '), 'analytics-hint'));
   if (jobs.length) {
     const rows = jobs.map(job => [
       button(job.title, () => detail(job)), job.company || '—', sourceLink(job, t('sourceLink'))
     ]);
     results.append(table([t('position'), t('company'), t('site')], rows));
   }
+}
+
+async function submitAnalyticsChat(event) {
+  event.preventDefault();
+  const question = $('analytics-chat-question').value.trim();
+  if (!state || !question || analyticsChat?.status === 'analyticsChatLoading') return;
+  analyticsChat = {status: 'analyticsChatLoading'};
+  renderAnalyticsChat();
+  try {
+    const response = await fetch('api/analytics-chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({question}),
+      signal: AbortSignal.timeout(60000)
+    });
+    if ([404, 405, 501].includes(response.status)) {
+      analyticsChat = SkillAnalytics.matchesBackendSkillQuestion(question)
+        ? {status: 'ready', filters: {role: 'Backend', skills: ['Python', 'Docker'], city: null}}
+        : {status: 'analyticsChatStatic'};
+    } else {
+      if (!response.ok) throw new Error('Analytics chat backend unavailable');
+      const {filters} = await response.json();
+      if (filters !== null && (!filters || !Array.isArray(filters.skills))) {
+        throw new Error('Missing analytics chat filters');
+      }
+      analyticsChat = filters ? {status: 'ready', filters} : {status: 'analyticsChatUnsupported'};
+    }
+  } catch {
+    analyticsChat = {status: 'analyticsChatUnavailable'};
+  }
+  renderAnalyticsChat();
 }
 
 function renderSkillAnalytics() {
@@ -237,11 +275,7 @@ function initSkillAnalytics() {
   $('skill-search').addEventListener('input', renderSkillCatalog);
   const question = $('analytics-chat-question');
   question.value = question.placeholder = analyticsChatQuestion;
-  $('analytics-chat-form').addEventListener('submit', event => {
-    event.preventDefault();
-    analyticsChatSupported = SkillAnalytics.matchesBackendSkillQuestion(question.value);
-    renderAnalyticsChat();
-  });
+  $('analytics-chat-form').addEventListener('submit', submitAnalyticsChat);
   $('skill-clear').addEventListener('click', () => {
     analyticsSelected = []; analyticsVisible = 10;
     savePreference('skillminer-analytics-skills-' + kind, '[]'); renderSkillAnalytics();

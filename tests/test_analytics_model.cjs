@@ -66,6 +66,22 @@ test('analytics chat rejects questions that change the skills, role, filters or 
   }
 });
 
+test('model filters match all skills, the role, and the recorded city', () => {
+  const jobs = [
+    {id: 1, title: 'Backend developer', location: 'Košice, Slovensko', required_skills: ['C++'], nice_to_have_skills: ['Docker']},
+    {id: 2, title: 'Backend developer', location: 'Košice', required_skills: ['C', 'Docker']},
+    {id: 3, title: 'Frontend developer', location: 'Košice', required_skills: ['C++', 'Docker']},
+    {id: 4, title: 'Backend developer', location: 'okres Košice', required_skills: ['C++', 'Docker']},
+    {id: 5, title: 'Network specialist', specialization: 'Sysadmin/Network', location: 'Bratislava'}
+  ];
+  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
+    jobs, filters: {role: 'Backend', skills: ['C++', 'Docker'], city: 'Kosice'}
+  }), [1]);
+  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
+    jobs, filters: {role: 'Sysadmin/Network', skills: [], city: null}
+  }), [5]);
+});
+
 test('salary medians use positive lower bounds without mixing currencies or units', () => {
   const jobs = [1000, 2000, 3000, 4000].map(salary_min => ({salary_min, salary_currency: 'eur'}));
   jobs.push(

@@ -19,14 +19,14 @@
   <script src="i18n.js?v=6" defer></script>
   <script src="interface-i18n.js?v=5" defer></script>
   <script src="jobs-model.js?v=2" defer></script>
-  <script src="analytics-model.js?v=4" defer></script>
+  <script src="analytics-model.js?v=5" defer></script>
   <script src="analytics-i18n.js?v=1" defer></script>
   <script src="analytics-comparison-i18n.js?v=2" defer></script>
   <script src="analytics-salary-i18n.js?v=1" defer></script>
-  <script src="analytics-tabs-i18n.js?v=3" defer></script>
+  <script src="analytics-tabs-i18n.js?v=4" defer></script>
   <script src="analytics-fx.js?v=1" defer></script>
   <script src="analytics-comparison-ui.js?v=3" defer></script>
-  <script src="analytics-ui.js?v=8" defer></script>
+  <script src="analytics-ui.js?v=9" defer></script>
   <script src="analytics-tabs-ui.js?v=2" defer></script>
   <script src="app.js?v=analytics-2" defer></script>
 </head>
@@ -181,7 +181,7 @@
             <section class="panel chart-panel" aria-labelledby="analytics-chat-title">
               <h2 id="analytics-chat-title" data-i18n="analyticsChatTitle"></h2>
               <form id="analytics-chat-form" class="analytics-chat-form">
-                <input id="analytics-chat-question" type="text" lang="sk" autocomplete="off" required
+                <input id="analytics-chat-question" type="text" lang="sk" autocomplete="off" required maxlength="500"
                        aria-labelledby="analytics-chat-title">
                 <button id="analytics-chat-submit" type="submit" data-i18n="analyticsChatAsk" disabled></button>
               </form>

@@ -15,6 +15,8 @@ from time import monotonic
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
+from app.analytics_chat import QUESTION_LIMIT, extract_filters
+
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
 CACHE = ROOT / "data" / "db" / "dashboard"
@@ -169,8 +171,8 @@ def serve(port: int, refresh_after: int, *, demo: bool = False, open_browser: bo
                 self.send_header("Cache-Control", "no-store")
             super().end_headers()
 
-        def send_json(self, payload: bytes) -> None:
-            self.send_response(200)
+        def send_json(self, payload: bytes, status: int = 200) -> None:
+            self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(payload)))
@@ -208,14 +210,38 @@ def serve(port: int, refresh_after: int, *, demo: bool = False, open_browser: bo
             super().do_GET()
 
         def do_POST(self) -> None:
-            if demo_source or urlsplit(self.path).path != "/api/refresh":
+            path = urlsplit(self.path).path
+            if path != "/api/analytics-chat" and (demo_source or path != "/api/refresh"):
                 self.send_error(404)
                 return
             host = f"127.0.0.1:{self.server.server_port}"
             if self.headers.get("Host") != host or self.headers.get("Origin") != f"http://{host}":
                 self.send_error(403)
                 return
-            self.send_status(refresh.request())
+            if path == "/api/analytics-chat":
+                self.analytics_chat()
+            else:
+                self.send_status(refresh.request())
+
+        def analytics_chat(self) -> None:
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= 4096 or self.headers.get_content_type() != "application/json":
+                    raise ValueError("Invalid request body")
+                body = json.loads(self.rfile.read(size))
+                question = body.get("question") if isinstance(body, dict) else None
+                if not isinstance(question, str) or not 0 < len(question.strip()) <= QUESTION_LIMIT:
+                    raise ValueError("Invalid question")
+            except ValueError:
+                self.send_json(b'{"error":"invalid_question"}', 400)
+                return
+            try:
+                filters = extract_filters(question.strip())
+            except Exception:
+                logging.exception("Analytics chat extraction failed")
+                self.send_json(b'{"error":"model_unavailable"}', 503)
+                return
+            self.send_json(json.dumps({"filters": filters}, ensure_ascii=False).encode("utf-8"))
 
     candidates = (port, port + 1, 0) if open_browser and 0 < port < 65535 else (port,)
     for candidate in candidates:

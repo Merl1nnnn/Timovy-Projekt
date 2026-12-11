@@ -273,7 +273,24 @@ The 92 automated tests cover extraction, normalisation, rule-based salary fallba
 
 Run `python3 -m http.server 8773 --bind 127.0.0.1 --directory frontend`, then open
 `http://127.0.0.1:8773/?data=real#/analytics`. This local prototype reads the same
-published snapshots as Job postings; it does not scrape, run an LLM or publish results.
+published snapshots as Job postings. The static preview supports the original Slovak
+Backend, Python and Docker example in the analytics chat.
+
+To try more Slovak questions, start Ollama and run the local dashboard server:
+
+```sh
+ollama pull qwen3:4b
+uv run python -m app.dashboard --port 8773 --no-open
+```
+
+Open `http://127.0.0.1:8773/?data=real#/analytics`. In **Demand & skills**, try
+`Ukáž mi frontendové ponuky s Reactom v Košiciach.` Set `OLLAMA_CHAT_MODEL` to use
+a different installed Ollama model. The server sends only the question to the model
+and validates the returned role, skills and city. The browser applies those filters
+to the current analytics selection and shows the count and source postings.
+The chat supports one city and matches all requested skills as mentions. City
+matching uses the recorded locations, so it does not infer a city from its districts.
+GitHub Pages serves the static preview without the local model endpoint.
 
 Analytics uses deduplicated postings without a review flag, not human verification.
 The three sections are Demand & skills, Salaries, and Compare profiles. Demand and
