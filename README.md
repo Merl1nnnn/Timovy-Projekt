@@ -307,6 +307,20 @@ match a salary floor. The query accepts one explicit minimum in monthly euros.
 City matching uses the recorded locations, so it does not infer a city from its districts.
 GitHub Pages serves the static preview without the local model endpoint.
 
+Run the chat evaluation with Node.js available and Ollama running:
+
+```sh
+uv run python -m scripts.evaluate_chat --out /tmp/skillminer-chat-report.json
+```
+
+The fixture has Slovak questions with hand-written expected filters and fictional
+postings with expected IDs. The runner first checks the dashboard filter against
+those IDs using the reference filters. It then scores the filters extracted by
+Ollama, the final posting IDs, and correct refusals for unsupported questions.
+Use `--fixture-only` for the dashboard check without Ollama. A valid query with no
+matches is scored separately from a refused query. These results describe the
+fixture and model used in the run.
+
 Analytics uses deduplicated postings without a review flag, not human verification.
 The three sections are Demand & skills, Salaries, and Compare profiles. Demand and
 Salaries share selected tags, dates and display units; Compare profiles uses the same
