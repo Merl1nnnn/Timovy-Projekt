@@ -3,6 +3,7 @@
 A rerun skips pages whose text has not changed (an Ollama run is slow); --force parses the selection again.
 Usage: uv run python -m parser.run [--site profesia|linkedin] [--limit N] [--force]
        uv run python -m parser.run --real   # real postings: data/real/raw -> data/real/parsed, no publishing
+       uv run python -m parser.run --collected --limit 50   # the next 50 postings of the collection server
 """
 
 import argparse
@@ -29,6 +30,9 @@ RAW_DIR = ROOT / "data" / "raw"
 PARSED_DIR = ROOT / "data" / "parsed"
 REAL_RAW_DIR = ROOT / "data" / "real" / "raw"
 REAL_PARSED_DIR = ROOT / "data" / "real" / "parsed"
+# The collection server's archive is unpacked next to data/real/raw, whose postings belong to the gold set.
+COLLECTED_RAW_DIR = ROOT / "data" / "real" / "server_raw" / "raw"
+COLLECTED_PARSED_DIR = ROOT / "data" / "real" / "server_parsed"
 
 
 def load_index(raw_dir: Path, site: str | None = None) -> list[dict[str, Any]]:
@@ -38,6 +42,12 @@ def load_index(raw_dir: Path, site: str | None = None) -> list[dict[str, Any]]:
             continue
         entries += json.loads(index_file.read_text(encoding="utf-8"))
     return entries
+
+
+def batch_order(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Postings still online first, newest first, so every batch adds the most useful ones."""
+    newest = sorted(entries, key=lambda e: e.get("first_seen") or e.get("scraped_at") or "", reverse=True)
+    return sorted(newest, key=lambda e: bool(e.get("removed_at")))
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -78,12 +88,15 @@ def save_jobs(path: Path, records: dict[str, dict[str, Any]]) -> None:
 
 
 def run(client: LLMClient, raw_dir: Path = RAW_DIR, out_dir: Path = PARSED_DIR, site: str | None = None,
-        limit: int | None = None, force: bool = False) -> tuple[int, int]:
-    """Returns (succeeded, failed) for this run."""
+        limit: int | None = None, force: bool = False, newest_first: bool = False,
+        known: dict[str, str] | None = None) -> tuple[int, int]:
+    """Returns (succeeded, failed) for this run. known: url -> text hash of postings parsed elsewhere, to skip."""
     out_dir.mkdir(parents=True, exist_ok=True)
     jobs_path, errors_path = out_dir / "jobs.jsonl", out_dir / "errors.jsonl"
     records = {r["source_url"]: r for r in read_jsonl(jobs_path)}
     entries = load_index(raw_dir, site)
+    if newest_first:
+        entries = batch_order(entries)
     print(f"{client.name}: перевіряємо {len(entries)} сторінок (уже є {len(records)})")
     ok = failed = 0
     for i, entry in enumerate(entries, start=1):
@@ -99,6 +112,8 @@ def run(client: LLMClient, raw_dir: Path = RAW_DIR, out_dir: Path = PARSED_DIR, 
             save_jobs(jobs_path, records)
             continue
         if not force and existing and existing.get("text_hash") == digest:
+            continue
+        if not force and known and known.get(entry["url"]) == digest:
             continue
         try:
             record = parse_entry(client, entry, content, page_title(html))
@@ -128,15 +143,24 @@ def main() -> None:
     ap.add_argument("--no-publish", action="store_true", help="лише локальна обробка без публікації")
     ap.add_argument("--real", action="store_true",
                     help="реальні вакансії (data/real/); результати НЕ публікуються автоматично")
+    ap.add_argument("--collected", action="store_true",
+                    help="вакансії з сервера збору (data/real/server_raw/raw), найновіші спершу; НЕ публікуються автоматично")
     args = ap.parse_args()
     raw_dir, parsed_dir = (REAL_RAW_DIR, REAL_PARSED_DIR) if args.real else (RAW_DIR, PARSED_DIR)
+    batch: dict[str, Any] = {}
+    if args.collected:
+        raw_dir, parsed_dir = COLLECTED_RAW_DIR, COLLECTED_PARSED_DIR
+        if not any(raw_dir.glob("*/index.json")):
+            raise SystemExit(f"Немає даних у {raw_dir}. Спершу завантажте й розпакуйте архів із сервера (README).")
+        batch = {"newest_first": True, "known": {r["source_url"]: r["text_hash"]
+                 for r in read_jsonl(REAL_PARSED_DIR / "jobs.jsonl") if r.get("text_hash")}}
     try:
         ok, failed = run(make_client(), raw_dir=raw_dir, out_dir=parsed_dir, site=args.site,
-                         limit=args.limit, force=args.force)
+                         limit=args.limit, force=args.force, **batch)
     except httpx.ConnectError as e:
         raise SystemExit(f"LLM недоступна ({e}). Чи запущено Ollama (ollama serve)?")
     print(f"Готово: {ok} успішно, {failed} з помилками -> {parsed_dir}")
-    if args.real:
+    if args.real or args.collected:
         # Real data is never mixed with synthetic data or published without a manual review
         # (site permission, personal data). Publish manually: scripts/publish_results.py --kind real.
         print("Реальні дані не публікуються автоматично.")

@@ -1,4 +1,5 @@
 import json
+from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
@@ -561,6 +562,27 @@ def test_run_writes_jsonl_and_resumes(tmp_path: Path) -> None:
     assert run(FakeClient(["broken"] * 3), raw_dir=raw, out_dir=out, force=True) == (0, 1)
     assert (out / "errors.jsonl").exists()
     assert (out / "jobs.jsonl").read_text(encoding="utf-8") == current
+
+
+def test_run_takes_collected_postings_in_batches_newest_active_first(tmp_path: Path) -> None:
+    raw, out = tmp_path / "raw", tmp_path / "parsed"
+    (raw / "profesia").mkdir(parents=True)
+    entries = []
+    for jid, first_seen, removed in (("old", "2026-12-01", None), ("gone", "2026-12-14", "2026-12-15"),
+                                     ("new", "2026-12-14", None), ("known", "2026-12-15", None)):
+        (raw / "profesia" / f"{jid}.html").write_text(f"<p>{PAGE_TEXT}</p>", encoding="utf-8")
+        entries.append({"site": "profesia", "id": jid, "url": f"http://x/{jid}", "file": f"profesia/{jid}.html",
+                        "first_seen": first_seen, "removed_at": removed})
+    (raw / "profesia" / "index.json").write_text(json.dumps(entries), encoding="utf-8")
+    digest = sha256(html_to_text(f"<p>{PAGE_TEXT}</p>").encode("utf-8")).hexdigest()
+
+    def batch(limit: int) -> list[str]:
+        run(FakeClient([json.dumps(GOOD)] * limit), raw_dir=raw, out_dir=out, limit=limit, newest_first=True,
+            known={"http://x/known": digest, "http://x/old": "an older text"})
+        return [json.loads(line)["id"] for line in (out / "jobs.jsonl").read_text(encoding="utf-8").splitlines()]
+
+    assert batch(1) == ["new"]
+    assert batch(2) == ["new", "old", "gone"]  # continues; "known" has the same text elsewhere, "old" does not
 
 
 def test_run_adopts_hash_for_records_parsed_before_hashes(tmp_path: Path) -> None:

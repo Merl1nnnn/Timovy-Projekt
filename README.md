@@ -198,6 +198,16 @@ tar xzf new.tar.gz -C data/real/server_raw
 
 The archive keeps the server layout: one file per posting (its latest version) and `history/<id>/` for older versions, not a folder per day. A posting stays listed for weeks, so per-day folders would hold copies of the same page. The dates are in `index.json` (`first_seen`, `last_seen`, `updated_at`, `removed_at`). `index.json`, `runs.jsonl` and `skipped.json` are always complete, so a partial archive can be unpacked over a full one.
 
+Parse the unpacked postings in batches and put each batch on the site:
+
+```powershell
+$env:OLLAMA_NUM_CTX = "8192"
+uv run python -m parser.run --collected --limit 50
+uv run python -m scripts.publish_results --input data/real/server_parsed/jobs.jsonl --kind real
+```
+
+`--collected` reads `data/real/server_raw/raw/` and writes `data/real/server_parsed/`. Postings still online come first, newest first. Every run continues where the last one stopped and skips postings already parsed in `data/real/parsed/` with the same text. It never publishes by itself. Publishing adds the batch to the postings already on the site; for the same URL the newer result wins.
+
 Extract it next to the local data, not over `data/real/raw/`. The gold set's postings may have newer versions on the server. The volume is the only copy, so download a backup from time to time. Deleting the resource together with its volume deletes the data.
 
 Without Coolify, `deploy/skillminer-collect.service` and `.timer` run `scraper.profesia_daily` once a day under systemd. Copy them to `/etc/systemd/system/` and run `systemctl enable --now skillminer-collect.timer`.
