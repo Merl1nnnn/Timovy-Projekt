@@ -1,51 +1,41 @@
 'use strict';
 
-const analyticsTabNames = ['demand', 'salaries', 'compare'];
-let analyticsCurrentTab = 'demand', analyticsTabsInitialized = false;
+const analyticsSections = {
+  analytics: 'demandTab', salaries: 'salariesTab', compare: 'comparisonTab',
+  technologies: 'technologies', languages: 'languageNav', esco: 'escoNav', analyst: 'aiNav'
+};
+let analyticsRoute = 'analytics';
 
 function syncAnalyticsTabContext() {
-  const comparing = analyticsCurrentTab === 'compare';
+  const comparing = analyticsRoute === 'compare';
+  const standalone = analyticsRoute === 'analyst';
+  const category = ['languages', 'technologies'].includes(analyticsRoute);
+  const target = category ? 'category' : analyticsRoute === 'analytics' ? 'demand' : analyticsRoute;
+  for (const pane of document.querySelectorAll('.analytics-pane')) pane.hidden = pane.id !== 'analytics-pane-' + target;
+  $('skill-picker').hidden = standalone;
+  $('analytics-intro').hidden = analyticsRoute !== 'analytics';
+  $('analytics').classList.toggle('compact-explorer', category || target === 'esco');
+  $('shared-results').hidden = !(category || target === 'demand');
   $('analytics-shared-skills').hidden = comparing;
   $('skill-clear').hidden = comparing;
   $('analytics-filter-title').textContent = t(comparing ? 'sharedFilters' : 'chooseSkills');
-  $('analytics-metrics').hidden = comparing;
-  $('analytics-pay-coverage').hidden = comparing;
-  $('analytics-empty').hidden = comparing || analyticsJobs.length > 0;
+  $('analytics-metrics').hidden = comparing || standalone;
+  $('analytics-pay-coverage').hidden = comparing || standalone;
+  $('analytics-empty').hidden = comparing || standalone || analyticsJobs.length > 0;
   for (const id of ['analytics-pay-currency', 'analytics-pay-period']) $(id).closest('label').hidden = comparing;
 }
 
-function setAnalyticsTab(name, focus = false) {
-  analyticsCurrentTab = analyticsTabNames.includes(name) ? name : 'demand';
-  for (const key of analyticsTabNames) {
-    const active = key === analyticsCurrentTab;
-    const tab = $('analytics-tab-' + key);
-    tab.setAttribute('aria-selected', String(active));
-    tab.tabIndex = active ? 0 : -1;
-    $('analytics-pane-' + key).hidden = !active;
-    if (active && focus) tab.focus({preventScroll: true});
-  }
-  syncAnalyticsTabContext();
-  savePreference('skillminer-analytics-tab', analyticsCurrentTab);
-  renderTheme();
-}
-
 function initAnalyticsTabs() {
-  if (analyticsTabsInitialized) return;
-  analyticsTabsInitialized = true;
-  for (const [index, name] of analyticsTabNames.entries()) {
-    const tab = $('analytics-tab-' + name);
-    tab.addEventListener('click', () => setAnalyticsTab(name));
-    tab.addEventListener('keydown', event => {
-      let next;
-      if (event.key === 'ArrowRight') next = (index + 1) % analyticsTabNames.length;
-      if (event.key === 'ArrowLeft') next = (index + analyticsTabNames.length - 1) % analyticsTabNames.length;
-      if (event.key === 'Home') next = 0;
-      if (event.key === 'End') next = analyticsTabNames.length - 1;
-      if (next != null) { event.preventDefault(); setAnalyticsTab(analyticsTabNames[next], true); }
+  $('analytics-salary-group').addEventListener('change', renderSalaryBreakdown);
+  for (const id of ['esco-show', 'esco-role']) {
+    $(id).addEventListener('change', () => {
+      if (id === 'esco-show') $('esco-role').value = '';
+      escoLimit = 20;
+      renderEsco();
     });
   }
-  $('analytics-salary-group').addEventListener('change', renderSalaryBreakdown);
-  setAnalyticsTab(readPreference('skillminer-analytics-tab'));
+  $('esco-more').addEventListener('click', () => { escoLimit += 20; renderEsco(); });
+  syncAnalyticsTabContext();
 }
 
 function renderAnalyticsSkillPairs() {

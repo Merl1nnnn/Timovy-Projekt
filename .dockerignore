@@ -5,3 +5,6 @@ data/
 mock_sites/*/site/
 **/__pycache__
 .pytest_cache
+
+.runtime/
+.DS_Store

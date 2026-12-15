@@ -5,6 +5,7 @@ import errno
 import json
 import logging
 import os
+import sqlite3
 import sys
 import webbrowser
 from datetime import datetime, timezone
@@ -12,10 +13,18 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock, Thread
 from time import monotonic
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
+if __package__ in (None, ""):
+    sys.path.insert(0, str(ROOT))
+
+from app.analyst_context import followup_request, valid_context
+from app.analyst_query import extract_query
+from app.analytics_chat import QUESTION_LIMIT
+from storage.snapshots import DEFAULT_DB, history, load as load_snapshot
+
 FRONTEND = ROOT / "frontend"
 CACHE = ROOT / "data" / "db" / "dashboard"
 DEMO_CACHE = ROOT / "data" / "db" / "dashboard-demo"
@@ -150,7 +159,10 @@ class Refresh:
                 self.running = False
 
 
-def serve(port: int, refresh_after: int, *, demo: bool = False, open_browser: bool = False) -> None:
+def serve(port: int, refresh_after: int, *, demo: bool = False, open_browser: bool = False, real: bool = False,
+          database: Path = DEFAULT_DB) -> None:
+    start_page = ("?data=real&source=sqlite#/analytics" if database.is_file()
+                  else "?data=real#/analytics") if real else ""
     refresh = Refresh(CACHE, refresh_after)
     demo_source = Demo(FRONTEND / "data" / "jobs.json", DEMO_CACHE / "jobs.json") if demo else None
 
@@ -169,8 +181,8 @@ def serve(port: int, refresh_after: int, *, demo: bool = False, open_browser: bo
                 self.send_header("Cache-Control", "no-store")
             super().end_headers()
 
-        def send_json(self, payload: bytes) -> None:
-            self.send_response(200)
+        def send_json(self, payload: bytes, status: int = 200) -> None:
+            self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(payload)))
@@ -187,6 +199,25 @@ def serve(port: int, refresh_after: int, *, demo: bool = False, open_browser: bo
                 return
             if path == "/api/refresh":
                 self.send_status(refresh.status())
+                return
+            if path in ("/api/v1/snapshots", "/api/v1/postings"):
+                if not database.is_file():
+                    self.send_json(b'{"error":"no_database"}', 404)
+                    return
+                try:
+                    query = parse_qs(urlsplit(self.path).query)
+                    if path == "/api/v1/snapshots":
+                        data = {"snapshots": history(database)}
+                    else:
+                        data = load_snapshot(database, sid=query.get("snapshot", [None])[0],
+                                             history=query.get("history") == ["1"])
+                except LookupError:
+                    self.send_json(b'{"error":"no_snapshot"}', 404)
+                    return
+                except sqlite3.Error:
+                    self.send_json(b'{"error":"database_unavailable"}', 503)
+                    return
+                self.send_json(json.dumps(data, ensure_ascii=False).encode())
                 return
             snapshot = CACHE / "jobs.json"
             if path == "/data/jobs.json":
@@ -208,18 +239,48 @@ def serve(port: int, refresh_after: int, *, demo: bool = False, open_browser: bo
             super().do_GET()
 
         def do_POST(self) -> None:
-            if demo_source or urlsplit(self.path).path != "/api/refresh":
+            path = urlsplit(self.path).path
+            if path != "/api/analytics-chat" and (demo_source or path != "/api/refresh"):
                 self.send_error(404)
                 return
             host = f"127.0.0.1:{self.server.server_port}"
             if self.headers.get("Host") != host or self.headers.get("Origin") != f"http://{host}":
                 self.send_error(403)
                 return
-            self.send_status(refresh.request())
+            if path == "/api/analytics-chat":
+                self.analytics_chat()
+            else:
+                self.send_status(refresh.request())
+
+        def analytics_chat(self) -> None:
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= 32768 or self.headers.get_content_type() != "application/json":
+                    raise ValueError("Invalid request body")
+                body = json.loads(self.rfile.read(size))
+                question = body.get("question") if isinstance(body, dict) else None
+                if not isinstance(question, str) or not 0 < len(question.strip()) <= QUESTION_LIMIT:
+                    raise ValueError("Invalid question")
+                context = body.get("context")
+                if context is not None and not valid_context(context):
+                    raise ValueError("Invalid context")
+            except ValueError:
+                self.send_json(b'{"error":"invalid_question"}', 400)
+                return
+            try:
+                query = extract_query(question.strip(), context)
+            except Exception:
+                logging.exception("Analytics chat extraction failed")
+                self.send_json(b'{"error":"model_unavailable"}', 503)
+                return
+            filters = query["filters"] if query and query["intent"] == "job_search" else None
+            followup = followup_request(question) is not None
+            self.send_json(json.dumps({"query": query, "filters": filters, "contextual": query is not None and followup,
+                                      "needs_context": followup and context is None}, ensure_ascii=False).encode("utf-8"))
 
     candidates = (port, port + 1, 0) if open_browser and 0 < port < 65535 else (port,)
     for candidate in candidates:
-        if demo and open_browser and candidate:
+        if demo and open_browser and candidate and not real and database == DEFAULT_DB:
             url = f"http://127.0.0.1:{candidate}/"
             try:
                 with urlopen(url + "api/launcher", timeout=0.5) as response:
@@ -227,7 +288,7 @@ def serve(port: int, refresh_after: int, *, demo: bool = False, open_browser: bo
             except OSError:
                 existing_demo = False
             if existing_demo:
-                webbrowser.open(url)
+                webbrowser.open(url + start_page)
                 return
         try:
             server = DashboardServer(("127.0.0.1", candidate), Handler)
@@ -237,9 +298,9 @@ def serve(port: int, refresh_after: int, *, demo: bool = False, open_browser: bo
                 raise
     with server:
         url = f"http://127.0.0.1:{server.server_port}/"
-        print(f"SkillMiner: {url}", flush=True)
+        print(f"SkillMiner: {url}{start_page}", flush=True)
         if open_browser:
-            Thread(target=webbrowser.open, args=(url,), daemon=True).start()
+            Thread(target=webbrowser.open, args=(url + start_page,), daemon=True).start()
         try:
             server.serve_forever()
         except KeyboardInterrupt:
@@ -256,7 +317,9 @@ if __name__ == "__main__":
                          help="Collect from the local mock sites using the parser instead of the bundled demo")
     sources.add_argument("--demo", dest="mock_sites", action="store_false", help=argparse.SUPPRESS)
     parser.set_defaults(mock_sites=False)
+    parser.add_argument("--db", type=Path, default=DEFAULT_DB)
+    parser.add_argument("--real", action="store_true", help="Open real analytics at startup")
     parser.add_argument("--open", action=argparse.BooleanOptionalAction, default=True,
                         help="Open the dashboard in the default browser")
     args = parser.parse_args()
-    serve(args.port, args.refresh_after, demo=not args.mock_sites, open_browser=args.open)
+    serve(args.port, args.refresh_after, demo=not args.mock_sites, open_browser=args.open, real=args.real, database=args.db)

@@ -26,11 +26,13 @@ class LLMError(RuntimeError):
 
 
 class OllamaClient:
-    def __init__(self, url: str, model: str, num_ctx: int = 4096, timeout: float = 600) -> None:
+    def __init__(self, url: str, model: str, num_ctx: int = 4096, timeout: float = 600,
+                 *, think: bool | None = None) -> None:
         self.name = f"ollama:{model}"
         self.url = url.rstrip("/")
         self.model = model
         self.num_ctx = num_ctx
+        self.think = think
         self.http = httpx.Client(timeout=timeout)
         self.last_prompt_tokens = 0
 
@@ -40,6 +42,7 @@ class OllamaClient:
             "messages": [{"role": "system", "content": system}, *messages],
             "format": schema,  # structured output: Ollama constrains generation to the JSON Schema
             "stream": False,
+            **({"think": self.think} if self.think is not None else {}),
             "keep_alive": "10m",
             "options": {"temperature": 0, "num_ctx": self.num_ctx},
         })
