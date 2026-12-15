@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "dataset_kind": "real",
-  "generated_at": "2026-12-09T21:12:02.999773+00:00",
+  "generated_at": "2026-12-15T16:35:28.720319+00:00",
   "jobs": [
     {
       "title": "Microsoft Dynamics 365 CRM Technical & Solutions Support Expert (all humans)",
@@ -49,7 +49,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:44:00+00:00",
+      "parsed_at": "2026-12-15T15:42:33+00:00",
       "skills": [
         {
           "raw": "Dynamics 365",
@@ -142,6 +142,8 @@
           "quote": "Fluent English, German is a plus."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T17:47:34+00:00"
     },
     {
@@ -159,7 +161,8 @@
         "draw.io",
         "dbdiagram.io",
         "English",
-        "Slovak"
+        "Slovak",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
@@ -169,7 +172,8 @@
         "draw.io": "draw.io - Pokročilý",
         "dbdiagram.io": "dbdiagram.io - Pokročilý",
         "English": "Slovenský jazyk - Expert (C2) a Anglický jazyk - Stredne pokročilý (B2)",
-        "Slovak": "Slovenský jazyk - Expert (C2) a Anglický jazyk - Stredne pokročilý (B2)"
+        "Slovak": "Slovenský jazyk - Expert (C2) a Anglický jazyk - Stredne pokročilý (B2)",
+        "Communication": "Samostatnosť, zodpovednosť, precíznosť a dobré komunikačné schopnosti."
       },
       "min_experience_years": 4,
       "education": "master",
@@ -185,7 +189,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:44:09+00:00",
+      "parsed_at": "2026-12-15T15:42:46+00:00",
       "skills": [
         {
           "raw": "SQL",
@@ -256,8 +260,20 @@
           "list": "required",
           "status": "known",
           "quote": "Slovenský jazyk - Expert (C2) a Anglický jazyk - Stredne pokročilý (B2)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Samostatnosť, zodpovednosť, precíznosť a dobré komunikačné schopnosti."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T17:47:37+00:00"
     },
     {
@@ -274,7 +290,8 @@
         "HTML",
         "CSS",
         "English",
-        "Slovak"
+        "Slovak",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "JavaScript",
@@ -290,6 +307,7 @@
         "CSS": "Základná znalosť XML, HTML/CSS a práce so štruktúrovanými dátami",
         "English": "Anglický jazyk - Stredne pokročilý (B2)",
         "Slovak": "Slovenský/český jazyk - pokročilá úroveň",
+        "Communication": "Výborné komunikačné schopnosti pre spoluprácu s technickými aj netechnickými tímami",
         "JavaScript": "Základy programovania alebo skriptovania (JavaScript, Python - výhodou)",
         "SQL": "Orientácia v databázových systémoch a SQL (výhodou)",
         "Python": "Základy programovania alebo skriptovania (JavaScript, Python - výhodou)",
@@ -310,7 +328,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:44:14+00:00",
+      "parsed_at": "2026-12-15T15:42:59+00:00",
       "skills": [
         {
           "raw": "XML",
@@ -431,8 +449,20 @@
           "list": "required",
           "status": "known",
           "quote": "Slovenský/český jazyk - pokročilá úroveň"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Výborné komunikačné schopnosti pre spoluprácu s technickými aj netechnickými tímami"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T17:47:41+00:00"
     },
     {
@@ -452,7 +482,8 @@
         "Documentation",
         "HPE",
         "English",
-        "Slovak"
+        "Slovak",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "Networking",
@@ -472,6 +503,7 @@
         "HPE": "Strong hands-on knowledge of Veeam Backup & Replication and/or HPE Data Protector (in-depth in one, practical experience with the other)",
         "English": "English - Intermediate (B1) and Slovak - Upper intermediate (B2)",
         "Slovak": "English - Intermediate (B1) and Slovak - Upper intermediate (B2)",
+        "Communication": "Proactive attitude, ownership, good communication skills",
         "Networking": "Networking basics (LAN/WAN, throughput, backup windows)",
         "Immutable backups": "Immutable backups, ransomware protection, DR/BC (RPO/RTO), cloud targets (S3/Azure Blob)",
         "Ransomware protection": "Immutable backups, ransomware protection, DR/BC (RPO/RTO), cloud targets (S3/Azure Blob)",
@@ -493,7 +525,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:44:20+00:00",
+      "parsed_at": "2026-12-15T15:43:07+00:00",
       "skills": [
         {
           "raw": "Veeam",
@@ -654,8 +686,20 @@
           "list": "required",
           "status": "known",
           "quote": "English - Intermediate (B1) and Slovak - Upper intermediate (B2)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Proactive attitude, ownership, good communication skills"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T17:47:45+00:00"
     },
     {
@@ -706,7 +750,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:44:25+00:00",
+      "parsed_at": "2026-12-15T15:43:14+00:00",
       "skills": [
         {
           "raw": "ABAP",
@@ -809,6 +853,8 @@
           "quote": "Excellent English language skills, both verbal and written (B2 level or above)."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T17:47:49+00:00"
     },
     {
@@ -850,7 +896,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:44:30+00:00",
+      "parsed_at": "2026-12-15T15:43:22+00:00",
       "skills": [
         {
           "raw": "Active Directory",
@@ -913,6 +959,8 @@
           "quote": "English - Advanced (C1) and Slovak - Advanced (C1)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T17:47:53+00:00"
     },
     {
@@ -946,8 +994,10 @@
         "no required skills extracted"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:44:37+00:00",
+      "parsed_at": "2026-12-15T15:43:32+00:00",
       "skills": [],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T17:47:57+00:00"
     },
     {
@@ -962,14 +1012,16 @@
         ".NET",
         "C#",
         "SQL",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
         ".NET": ".NET - Pokročilý",
         "C#": "C# - Pokročilý",
         "SQL": "SQL - Pokročilý",
-        "English": "úroveň anglického jazyka pre schopnosť porozumenia technickej dokumentácie"
+        "English": "úroveň anglického jazyka pre schopnosť porozumenia technickej dokumentácie",
+        "Communication": "komunikatívnosť, kreativitu, schopnosť flexibilne riešiť problémy, zodpovednosť, tímová práca"
       },
       "min_experience_years": 2,
       "education": "bachelor",
@@ -985,7 +1037,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:44:41+00:00",
+      "parsed_at": "2026-12-15T15:43:38+00:00",
       "skills": [
         {
           "raw": ".NET",
@@ -1026,8 +1078,20 @@
           "list": "required",
           "status": "known",
           "quote": "úroveň anglického jazyka pre schopnosť porozumenia technickej dokumentácie"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "komunikatívnosť, kreativitu, schopnosť flexibilne riešiť problémy, zodpovednosť, tímová práca"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T17:48:01+00:00"
     },
     {
@@ -1043,7 +1107,8 @@
         "C#",
         "SQL",
         "UML",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "MQ systémov",
@@ -1056,6 +1121,7 @@
         "SQL": "SQL - Pokročilý",
         "UML": "znalosti UML pre úspešný vývoj a údržbu softvérových projektov",
         "English": "znalosť anglického jazyka pre účely porozumenia technickej dokumentácie",
+        "Communication": "schopnosť analyzovať komplexné problémy, komunikatívnosť, kreativita, zodpovednosť, tímovosť",
         "MQ systémov": "výhodou je znalosť MQ systémov, IBM MQ alebo RabbitMQ",
         "IBM MQ": "výhodou je znalosť MQ systémov, IBM MQ alebo RabbitMQ",
         "RabbitMQ": "výhodou je znalosť MQ systémov, IBM MQ alebo RabbitMQ"
@@ -1074,7 +1140,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:44:46+00:00",
+      "parsed_at": "2026-12-15T15:43:45+00:00",
       "skills": [
         {
           "raw": ".NET",
@@ -1155,8 +1221,20 @@
           "list": "required",
           "status": "known",
           "quote": "znalosť anglického jazyka pre účely porozumenia technickej dokumentácie"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "schopnosť analyzovať komplexné problémy, komunikatívnosť, kreativita, zodpovednosť, tímovosť"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T17:48:04+00:00"
     },
     {
@@ -1209,7 +1287,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:44:51+00:00",
+      "parsed_at": "2026-12-15T15:43:51+00:00",
       "skills": [
         {
           "raw": "TYPO3",
@@ -1322,6 +1400,8 @@
           "quote": "Communicate confidently in English (B2+)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T17:48:08+00:00"
     },
     {
@@ -1339,7 +1419,8 @@
         "Google Gemini",
         "Microsoft Copilot",
         "Systematickosť",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "LLM",
@@ -1353,6 +1434,7 @@
         "Microsoft Copilot": "1.     Praktická skúsenosť s nástrojmi generatívnej AI (ChatGPT, Claude, Google Gemini, Microsoft Copilot) a chuť sledovať nové technologické trendy.",
         "Systematickosť": "5.     Samostatnosť, systematickosť a zodpovednosť za dotiahnutie úlohy od úvodnej konzultácie až po úspešné odovzdanie a podporu.",
         "English": "Anglický jazyk - Mierne pokročilý (B1)",
+        "Communication": "4.     Schopnosť komunikovať so zákazníkom ľudskou a zrozumiteľnou rečou – dokážete vysvetliť fungovanie technológie a AI aj netechnickému používateľovi.",
         "LLM": "3.     Výhodou je skúsenosť  LLM modelmi, AI agentmi a pod.",
         "AI agent": "3.     Výhodou je skúsenosť  LLM modelmi, AI agentmi a pod."
       },
@@ -1370,7 +1452,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:44:58+00:00",
+      "parsed_at": "2026-12-15T15:44:00+00:00",
       "skills": [
         {
           "raw": "AI",
@@ -1461,8 +1543,20 @@
           "list": "required",
           "status": "known",
           "quote": "Anglický jazyk - Mierne pokročilý (B1)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "4.     Schopnosť komunikovať so zákazníkom ľudskou a zrozumiteľnou rečou – dokážete vysvetliť fungovanie technológie a AI aj netechnickému používateľovi."
         }
       ],
+      "ai_focus": true,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T17:48:12+00:00"
     },
     {
@@ -1511,7 +1605,7 @@
         "skill not found in requirements: ticketing system"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:45:05+00:00",
+      "parsed_at": "2026-12-15T15:44:09+00:00",
       "skills": [
         {
           "raw": "Windows",
@@ -1594,6 +1688,8 @@
           "quote": "Základy počítačových sietí a protokolu TCP/IP, LAN/Wi-Fi, DNS, DHCP, VPN a nástrojov vzdialenej podpory."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T17:48:16+00:00"
     },
     {
@@ -1613,7 +1709,8 @@
         "Grafana",
         "API integrations",
         "Observability",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "DevOps",
@@ -1639,6 +1736,7 @@
         "API integrations": "Strong programming skills in Python and experience with API integrations.",
         "Observability": "Understanding of observability principles and related tools, particularly OpenTelemetry and the Grafana ecosystem.",
         "English": "Advanced English proficiency is required.",
+        "Communication": "Excellent communication skills, with the ability to present complex AI concepts to both technical and business audiences.",
         "DevOps": "Knowledge of SRE, DevOps, or Platform Engineering methodologies.",
         "Prometheus": "Familiarity with tools such as Prometheus, Loki, Tempo, or Dynatrace.",
         "Loki": "Familiarity with tools such as Prometheus, Loki, Tempo, or Dynatrace.",
@@ -1666,7 +1764,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:45:12+00:00",
+      "parsed_at": "2026-12-15T15:44:19+00:00",
       "skills": [
         {
           "raw": "Python",
@@ -1947,8 +2045,20 @@
           "list": "required",
           "status": "known",
           "quote": "Advanced English proficiency is required."
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Excellent communication skills, with the ability to present complex AI concepts to both technical and business audiences."
         }
       ],
+      "ai_focus": true,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T14:01:23+00:00"
     },
     {
@@ -2005,7 +2115,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:45:17+00:00",
+      "parsed_at": "2026-12-15T15:44:27+00:00",
       "skills": [
         {
           "raw": "Java",
@@ -2148,6 +2258,8 @@
           "quote": "Experience with cloud platforms (AWS Bedrock, Azure OpenAI) and CI/CD pipelines, vector stores, ANTLR-based DSLs, or workflow/BPM engines"
         }
       ],
+      "ai_focus": true,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T17:48:24+00:00"
     },
     {
@@ -2189,7 +2301,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:45:23+00:00",
+      "parsed_at": "2026-12-15T15:44:35+00:00",
       "skills": [
         {
           "raw": "test automation",
@@ -2252,6 +2364,8 @@
           "quote": "English - Upper intermediate (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T17:48:28+00:00"
     },
     {
@@ -2326,7 +2440,7 @@
         "remote=false but text mentions remote/hybrid/home office"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:45:30+00:00",
+      "parsed_at": "2026-12-15T15:44:44+00:00",
       "skills": [
         {
           "raw": "RACOM",
@@ -2549,6 +2663,8 @@
           "quote": "Si komunikatívny/na a proaktívny/na pri riešení úloh"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T17:48:32+00:00"
     },
     {
@@ -2608,7 +2724,7 @@
         "skill not found in requirements: report generation"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:45:37+00:00",
+      "parsed_at": "2026-12-15T15:44:54+00:00",
       "skills": [
         {
           "raw": "SQL",
@@ -2721,6 +2837,8 @@
           "quote": "Angličtina na úrovni práce s technickou dokumentáciou"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T17:48:36+00:00"
     },
     {
@@ -2766,7 +2884,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:45:42+00:00",
+      "parsed_at": "2026-12-15T15:45:01+00:00",
       "skills": [
         {
           "raw": "Dynamics 365",
@@ -2849,6 +2967,8 @@
           "quote": "Fluent English is required."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-18T14:01:18+00:00"
     },
     {
@@ -2898,7 +3018,7 @@
         "skill not found in requirements: Affinity"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:45:46+00:00",
+      "parsed_at": "2026-12-15T15:45:08+00:00",
       "skills": [
         {
           "raw": "PPC",
@@ -2951,6 +3071,8 @@
           "quote": "Anglický jazyk - Stredne pokročilý (B2) alebo Nemecký jazyk - Stredne pokročilý (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T17:48:43+00:00"
     },
     {
@@ -3009,7 +3131,7 @@
         "skill not found in requirements: GitLab"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:45:53+00:00",
+      "parsed_at": "2026-12-15T15:45:16+00:00",
       "skills": [
         {
           "raw": "SQL",
@@ -3182,6 +3304,8 @@
           "quote": "Znalosť komunikačných protokolov (komunikácia IMS elektromerov)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T17:48:47+00:00"
     },
     {
@@ -3252,7 +3376,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:46:00+00:00",
+      "parsed_at": "2026-12-15T15:45:26+00:00",
       "skills": [
         {
           "raw": "Linux",
@@ -3455,6 +3579,8 @@
           "quote": "Backup, diskové polia, Docker, Kubernetes - kontajnerizácie"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:26:07+00:00"
     },
     {
@@ -3522,7 +3648,7 @@
         "skill not found in requirements: Amazon cloud"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:46:06+00:00",
+      "parsed_at": "2026-12-15T15:45:35+00:00",
       "skills": [
         {
           "raw": "C++",
@@ -3705,6 +3831,8 @@
           "quote": "English at least at the C1 level (or very bold B2) — all internal documentation, requirements, and work item descriptions are in English."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-18T14:01:14+00:00"
     },
     {
@@ -3759,7 +3887,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:46:11+00:00",
+      "parsed_at": "2026-12-15T15:45:42+00:00",
       "skills": [
         {
           "raw": "React",
@@ -3882,6 +4010,8 @@
           "quote": "Experience with Java backends and REST/SOAP APIs is a plus"
         }
       ],
+      "ai_focus": true,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:26:15+00:00"
     },
     {
@@ -3893,7 +4023,8 @@
       "seniority": null,
       "specialization": "Management/Analysis",
       "required_skills": [
-        "Java"
+        "Java",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "data-intensive",
@@ -3901,6 +4032,7 @@
       ],
       "skill_evidence": {
         "Java": "Background in software development (preferably in Java)",
+        "Communication": "Excellent communication and stakeholder management skills.",
         "data-intensive": "Experience with data-intensive and analytics-driven applications is advantageous.",
         "analytics-driven": "Experience with data-intensive and analytics-driven applications is advantageous."
       },
@@ -3918,7 +4050,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:46:16+00:00",
+      "parsed_at": "2026-12-15T15:45:49+00:00",
       "skills": [
         {
           "raw": "Java",
@@ -3949,8 +4081,20 @@
           "list": "nice",
           "status": "unknown",
           "quote": "Experience with data-intensive and analytics-driven applications is advantageous."
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Excellent communication and stakeholder management skills."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:26:19+00:00"
     },
     {
@@ -3971,7 +4115,8 @@
         "Microservices",
         "Scrum",
         "German",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "Camunda"
@@ -3987,6 +4132,7 @@
         "Scrum": "Familiarity with Agile/Scrum",
         "German": "Medior/Senior Fullstack Developer (Java + .Net + Angular/React, with German)",
         "English": "Proficiency in English",
+        "Communication": "Strong communication and collaboration skills",
         "Camunda": "Camunda workflows"
       },
       "min_experience_years": null,
@@ -4003,7 +4149,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:46:22+00:00",
+      "parsed_at": "2026-12-15T15:45:57+00:00",
       "skills": [
         {
           "raw": "Java",
@@ -4114,8 +4260,20 @@
           "list": "required",
           "status": "known",
           "quote": "Proficiency in English"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Strong communication and collaboration skills"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-18T14:01:11+00:00"
     },
     {
@@ -4185,7 +4343,7 @@
         "skill not found in requirements: Secure Boot"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:46:29+00:00",
+      "parsed_at": "2026-12-15T15:46:07+00:00",
       "skills": [
         {
           "raw": "ISO 26262",
@@ -4348,6 +4506,8 @@
           "quote": "Anglický jazyk - Pokročilý (C1)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:26:26+00:00"
     },
     {
@@ -4361,13 +4521,15 @@
       "required_skills": [
         "Excel",
         "ERP",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
         "Excel": "Znalosť práce s MS Excel a ERP systémami",
         "ERP": "Znalosť práce s MS Excel a ERP systémami",
-        "English": "Anglický jazyk - Stredne pokročilý (B2)"
+        "English": "Anglický jazyk - Stredne pokročilý (B2)",
+        "Communication": "Dobré komunikačné a organizačné schopnosti"
       },
       "min_experience_years": 3,
       "education": "secondary",
@@ -4383,7 +4545,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:46:33+00:00",
+      "parsed_at": "2026-12-15T15:46:13+00:00",
       "skills": [
         {
           "raw": "MS Excel",
@@ -4414,8 +4576,20 @@
           "list": "required",
           "status": "known",
           "quote": "Anglický jazyk - Stredne pokročilý (B2)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Dobré komunikačné a organizačné schopnosti"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:26:30+00:00"
     },
     {
@@ -4459,7 +4633,7 @@
         "remote=false but text mentions remote/hybrid/home office"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:46:38+00:00",
+      "parsed_at": "2026-12-15T15:46:19+00:00",
       "skills": [
         {
           "raw": "ESET",
@@ -4522,6 +4696,8 @@
           "quote": "Znalosť programovacích a skriptovacích jazykov je výhodou, ideálne Python, C# alebo Microsoft SQL."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:26:34+00:00"
     },
     {
@@ -4587,7 +4763,7 @@
         "skill not found in requirements: Data Transformation"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:46:45+00:00",
+      "parsed_at": "2026-12-15T15:46:28+00:00",
       "skills": [
         {
           "raw": "Python",
@@ -4740,6 +4916,8 @@
           "quote": "skúsenosti s Dockerom alebo Kubernetes"
         }
       ],
+      "ai_focus": true,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:26:37+00:00"
     },
     {
@@ -4764,7 +4942,8 @@
         "Vodičský preukaz",
         "Lojalita",
         "Dochvíľnosť",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
@@ -4781,7 +4960,8 @@
         "Vodičský preukaz": "Vodičský preukaz",
         "Lojalita": "Lojalita",
         "Dochvíľnosť": "Dochvíľnosť",
-        "English": "Anglický jazyk - Mierne pokročilý (B1)"
+        "English": "Anglický jazyk - Mierne pokročilý (B1)",
+        "Communication": "Príjemné vystupovanie a schopnosť zrozumiteľne komunikovať s používateľmi."
       },
       "min_experience_years": 2,
       "education": "secondary",
@@ -4797,7 +4977,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:46:53+00:00",
+      "parsed_at": "2026-12-15T15:46:39+00:00",
       "skills": [
         {
           "raw": "Active Directory",
@@ -4938,8 +5118,20 @@
           "list": "required",
           "status": "known",
           "quote": "Anglický jazyk - Mierne pokročilý (B1)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Príjemné vystupovanie a schopnosť zrozumiteľne komunikovať s používateľmi."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T14:01:06+00:00"
     },
     {
@@ -4959,7 +5151,8 @@
         "SQL",
         "Next.js",
         "Python",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
@@ -4971,7 +5164,8 @@
         "SQL": "SQL - Mierne pokročilý",
         "Next.js": "Next JS - Mierne pokročilý",
         "Python": "Python - Mierne pokročilý",
-        "English": "Anglický jazyk - Stredne pokročilý (B2)"
+        "English": "Anglický jazyk - Stredne pokročilý (B2)",
+        "Communication": "Silné komunikačné schopnosti"
       },
       "min_experience_years": 2,
       "education": "bachelor",
@@ -4987,7 +5181,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:46:58+00:00",
+      "parsed_at": "2026-12-15T15:46:46+00:00",
       "skills": [
         {
           "raw": "React",
@@ -5078,8 +5272,20 @@
           "list": "required",
           "status": "known",
           "quote": "Anglický jazyk - Stredne pokročilý (B2)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Silné komunikačné schopnosti"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:26:45+00:00"
     },
     {
@@ -5127,7 +5333,7 @@
         "skill not found in requirements: IT systems"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:47:04+00:00",
+      "parsed_at": "2026-12-15T15:46:54+00:00",
       "skills": [
         {
           "raw": "legal",
@@ -5200,6 +5406,8 @@
           "quote": "Anglický jazyk - Stredne pokročilý (B2) alebo Nemecký jazyk - Stredne pokročilý (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:26:48+00:00"
     },
     {
@@ -5239,7 +5447,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:47:08+00:00",
+      "parsed_at": "2026-12-15T15:46:59+00:00",
       "skills": [
         {
           "raw": "PHP",
@@ -5292,6 +5500,8 @@
           "quote": "Anglický jazyk - Mierne pokročilý (B1)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:26:52+00:00"
     },
     {
@@ -5315,7 +5525,8 @@
         "VLAN",
         "TCP/IP",
         "English",
-        "Slovak"
+        "Slovak",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "Firewalls",
@@ -5349,6 +5560,7 @@
         "TCP/IP": "Dobré porozumenie TCP/IP, routingu, switchingu, VLAN a princípom sieťovej bezpečnosti.",
         "English": "Slovenský jazyk - Pokročilý (C1) a Anglický jazyk - Stredne pokročilý (B2)",
         "Slovak": "Slovenský jazyk - Pokročilý (C1) a Anglický jazyk - Stredne pokročilý (B2)",
+        "Communication": "Schopnosť komunikovať so zákazníkom aj kolegami zrozumiteľne a vecne.",
         "Firewalls": "Skúsenosti s firewallmi, VPN a bezpečnostnými politikami.",
         "VPN": "Skúsenosti s firewallmi, VPN a bezpečnostnými politikami.",
         "Linux": "Linux, skriptovanie alebo automatizácia, napríklad pomocou Pythonu či shellu.",
@@ -5383,7 +5595,7 @@
         "skill not found in requirements: prístupové systémy"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:47:16+00:00",
+      "parsed_at": "2026-12-15T15:47:10+00:00",
       "skills": [
         {
           "raw": "Cisco",
@@ -5674,8 +5886,20 @@
           "list": "required",
           "status": "known",
           "quote": "Slovenský jazyk - Pokročilý (C1) a Anglický jazyk - Stredne pokročilý (B2)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Schopnosť komunikovať so zákazníkom aj kolegami zrozumiteľne a vecne."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:26:56+00:00"
     },
     {
@@ -5690,14 +5914,16 @@
         "SQL",
         "Power BI",
         "Excel",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
         "SQL": "SQL (pokročilý): Pokročilá znalosť SQL a schopnosť samostatne vytvárať, optimalizovať a upravovať komplexné SQL dotazy vrátane extrakcie, transformácie a čistenia dát.",
         "Power BI": "Power BI: Praktická skúsenosť s Power BI, tvorbou komplexných reportov a dashboardov, dátovým modelovaním",
         "Excel": "Microsoft Excel - Pokročilý",
-        "English": "Anglický jazyk - Stredne pokročilý (B2)"
+        "English": "Anglický jazyk - Stredne pokročilý (B2)",
+        "Communication": "Komunikačné zručnosti"
       },
       "min_experience_years": 5,
       "education": "master",
@@ -5713,7 +5939,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:47:22+00:00",
+      "parsed_at": "2026-12-15T15:47:17+00:00",
       "skills": [
         {
           "raw": "SQL",
@@ -5754,8 +5980,20 @@
           "list": "required",
           "status": "known",
           "quote": "Anglický jazyk - Stredne pokročilý (B2)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Komunikačné zručnosti"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:27:00+00:00"
     },
     {
@@ -5798,7 +6036,7 @@
         "skill not found in requirements: dokumentácia"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:47:27+00:00",
+      "parsed_at": "2026-12-15T15:47:25+00:00",
       "skills": [
         {
           "raw": "English",
@@ -5811,6 +6049,8 @@
           "quote": "Anglický jazyk - Mierne pokročilý (B1)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:27:04+00:00"
     },
     {
@@ -5844,7 +6084,7 @@
         "skill not found in requirements: SIEM"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:47:32+00:00",
+      "parsed_at": "2026-12-15T15:47:31+00:00",
       "skills": [
         {
           "raw": "English",
@@ -5857,6 +6097,8 @@
           "quote": "Anglický jazyk - Mierne pokročilý (B1)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:27:07+00:00"
     },
     {
@@ -5881,7 +6123,8 @@
         "API Gateway",
         "RDS",
         "Technical writing",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
@@ -5898,7 +6141,8 @@
         "API Gateway": "Experience with AWS components such as Sagemaker Studio, Lambda, API Gateway, and RDS",
         "RDS": "Experience with AWS components such as Sagemaker Studio, Lambda, API Gateway, and RDS",
         "Technical writing": "Technical writing skills",
-        "English": "English - Advanced (C1)"
+        "English": "English - Advanced (C1)",
+        "Communication": "Exceptional communication skills with experience working on a cross functional team"
       },
       "min_experience_years": null,
       "education": "bachelor",
@@ -5918,7 +6162,7 @@
         "skill not found in requirements: Airflow"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:47:37+00:00",
+      "parsed_at": "2026-12-15T15:47:39+00:00",
       "skills": [
         {
           "raw": "Python",
@@ -6059,8 +6303,20 @@
           "list": "required",
           "status": "known",
           "quote": "English - Advanced (C1)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Exceptional communication skills with experience working on a cross functional team"
         }
       ],
+      "ai_focus": true,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:27:11+00:00"
     },
     {
@@ -6116,7 +6372,7 @@
         "text looks like it contains a salary, but none extracted"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:47:42+00:00",
+      "parsed_at": "2026-12-15T15:47:45+00:00",
       "skills": [
         {
           "raw": "Python",
@@ -6239,6 +6495,8 @@
           "quote": "English - Upper intermediate (B2)"
         }
       ],
+      "ai_focus": true,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:27:15+00:00"
     },
     {
@@ -6308,7 +6566,7 @@
         "text looks like it contains a salary, but none extracted"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:47:48+00:00",
+      "parsed_at": "2026-12-15T15:47:54+00:00",
       "skills": [
         {
           "raw": ".NET",
@@ -6491,6 +6749,8 @@
           "quote": "Automatisierte Tests und Pflege der CI/CD-Pipelines"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:27:19+00:00"
     },
     {
@@ -6503,7 +6763,8 @@
       "specialization": "ERP/CRM",
       "required_skills": [
         "ABAP",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "SAP S/4HANA",
@@ -6512,6 +6773,7 @@
       "skill_evidence": {
         "ABAP": "Minimálne 5 rokov praktických skúseností s programovaním v jazyku ABAP.",
         "English": "Nemecký jazyk - Stredne pokročilý (B2) alebo Anglický jazyk - Stredne pokročilý (B2)",
+        "Communication": "Skúsenosti s komunikáciou so zákazníkmi a rôznymi zainteresovanými stranami.",
         "SAP S/4HANA": "Skúsenosti s migráciami na SAP S/4HANA sú výhodou.",
         "German": "Pokročilá znalosť anglického jazyka; znalosť nemčiny je výhodou."
       },
@@ -6537,7 +6799,7 @@
         "skill not found in requirements: SAP IS-U"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:47:54+00:00",
+      "parsed_at": "2026-12-15T15:48:02+00:00",
       "skills": [
         {
           "raw": "ABAP",
@@ -6578,8 +6840,20 @@
           "list": "nice",
           "status": "known",
           "quote": "Pokročilá znalosť anglického jazyka; znalosť nemčiny je výhodou."
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Skúsenosti s komunikáciou so zákazníkmi a rôznymi zainteresovanými stranami."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:27:27+00:00"
     },
     {
@@ -6689,7 +6963,7 @@
         "remote=false but text mentions remote/hybrid/home office"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:48:04+00:00",
+      "parsed_at": "2026-12-15T15:48:16+00:00",
       "skills": [
         {
           "raw": "AI",
@@ -6942,6 +7216,8 @@
           "quote": "Anglický jazyk - Stredne pokročilý (B2) a Slovenský jazyk - Stredne pokročilý (B2)"
         }
       ],
+      "ai_focus": true,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:27:32+00:00"
     },
     {
@@ -6992,7 +7268,7 @@
         "skill not found in requirements: snapshot-based solutions"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:48:10+00:00",
+      "parsed_at": "2026-12-15T15:48:24+00:00",
       "skills": [
         {
           "raw": "Python",
@@ -7085,6 +7361,8 @@
           "quote": "Slovenský jazyk - Pokročilý (C1) a Anglický jazyk - Stredne pokročilý (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:27:36+00:00"
     },
     {
@@ -7136,7 +7414,7 @@
         "remote=false but text mentions remote/hybrid/home office"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:48:16+00:00",
+      "parsed_at": "2026-12-15T15:48:33+00:00",
       "skills": [
         {
           "raw": "IT infraštruktúra",
@@ -7219,6 +7497,8 @@
           "quote": "Anglický jazyk - Pokročilý (C1)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:27:40+00:00"
     },
     {
@@ -7280,7 +7560,7 @@
         "skill not found in requirements: Claude Code"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:48:23+00:00",
+      "parsed_at": "2026-12-15T15:48:41+00:00",
       "skills": [
         {
           "raw": "Python",
@@ -7393,6 +7673,8 @@
           "quote": "Have strong coding skills in Python plus experience in at least one systems or backend language such as Java, Go, C, C++, or Rust."
         }
       ],
+      "ai_focus": true,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:27:44+00:00"
     },
     {
@@ -7408,7 +7690,8 @@
         "Kanban",
         "Jira",
         "Confluence",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "SQL",
@@ -7422,6 +7705,7 @@
         "Jira": "Skúsenosť s Agile metodikami – Scrum alebo Kanban a nástroje ako Jira a Confluence.",
         "Confluence": "Skúsenosť s Agile metodikami – Scrum alebo Kanban a nástroje ako Jira a Confluence.",
         "English": "Anglický Jazyk - Pokročilý",
+        "Communication": "Silné analytické a komunikačné schopnosti – dokážeš preložiť potreby biznisu do zrozumiteľného zadania pre vývoj a zároveň …",
         "SQL": "Výhodou je skúsenosť so SAP, ideálne v module SD alebo s integráciami SAP a e-shopov, ako aj znalosť SQL na analýzu dát.",
         "SAP": "Výhodou je skúsenosť so SAP, ideálne v module SD alebo s integráciami SAP a e-shopov, ako aj znalosť SQL na analýzu dát.",
         "SD": "Výhodou je skúsenosť so SAP, ideálne v module SD alebo s integráciami SAP a e-shopov, ako aj znalosť SQL na analýzu dát.",
@@ -7445,7 +7729,7 @@
         "skill not found in requirements: Advanced"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:48:29+00:00",
+      "parsed_at": "2026-12-15T15:48:49+00:00",
       "skills": [
         {
           "raw": "Agile",
@@ -7546,8 +7830,20 @@
           "list": "required",
           "status": "known",
           "quote": "Anglický Jazyk - Pokročilý"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Silné analytické a komunikačné schopnosti – dokážeš preložiť potreby biznisu do zrozumiteľného zadania pre vývoj a zároveň …"
         }
       ],
+      "ai_focus": true,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:27:48+00:00"
     },
     {
@@ -7588,7 +7884,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:48:34+00:00",
+      "parsed_at": "2026-12-15T15:48:57+00:00",
       "skills": [
         {
           "raw": "PRINCE2",
@@ -7641,6 +7937,8 @@
           "quote": "Anglický jazyk - Stredne pokročilý (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:27:51+00:00"
     },
     {
@@ -7659,7 +7957,8 @@
         "CI/CD",
         "GitOps",
         "Code review",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "Monitoring",
@@ -7705,6 +8004,7 @@
         "GitOps": "Practical experience with CI/CD and GitOps concepts and tools",
         "Code review": "Experience working with Git, pull requests, code reviews, and collaborative development workflows",
         "English": "English - Advanced (C1)",
+        "Communication": "Strong communication skills and the ability to explain technical concepts in clear, simple, and stakeholder-appropriate language",
         "Monitoring": "Experience with monitoring, logging, tracing, and observability tools",
         "Logging": "Experience with monitoring, logging, tracing, and observability tools",
         "Tracing": "Experience with monitoring, logging, tracing, and observability tools",
@@ -7753,7 +8053,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:48:44+00:00",
+      "parsed_at": "2026-12-15T15:49:10+00:00",
       "skills": [
         {
           "raw": "Python",
@@ -8184,8 +8484,20 @@
           "list": "required",
           "status": "known",
           "quote": "English - Advanced (C1)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Strong communication skills and the ability to explain technical concepts in clear, simple, and stakeholder-appropriate language"
         }
       ],
+      "ai_focus": true,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:27:55+00:00"
     },
     {
@@ -8254,7 +8566,7 @@
         "skill not found in requirements: Tempo"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:48:51+00:00",
+      "parsed_at": "2026-12-15T15:49:20+00:00",
       "skills": [
         {
           "raw": "Kubernetes",
@@ -8427,6 +8739,8 @@
           "quote": "Fluent English; German is a plus"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:27:59+00:00"
     },
     {
@@ -8445,7 +8759,8 @@
         "CI/CD",
         "GitOps",
         "Code review",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "Monitoring",
@@ -8491,6 +8806,7 @@
         "GitOps": "Practical experience with CI/CD and GitOps concepts and tools",
         "Code review": "Experience working with Git, pull requests, code reviews, and collaborative development workflows",
         "English": "English - Advanced (C1)",
+        "Communication": "Strong communication skills and the ability to explain technical concepts in clear, simple, and stakeholder-appropriate language",
         "Monitoring": "Experience with monitoring, logging, tracing, and observability tools",
         "Logging": "Experience with monitoring, logging, tracing, and observability tools",
         "Tracing": "Experience with monitoring, logging, tracing, and observability tools",
@@ -8539,7 +8855,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:49:01+00:00",
+      "parsed_at": "2026-12-15T15:49:34+00:00",
       "skills": [
         {
           "raw": "Python",
@@ -8970,8 +9286,20 @@
           "list": "required",
           "status": "known",
           "quote": "English - Advanced (C1)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Strong communication skills and the ability to explain technical concepts in clear, simple, and stakeholder-appropriate language"
         }
       ],
+      "ai_focus": true,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:28:02+00:00"
     },
     {
@@ -9040,7 +9368,7 @@
         "skill not found in requirements: Tempo"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:49:08+00:00",
+      "parsed_at": "2026-12-15T15:49:44+00:00",
       "skills": [
         {
           "raw": "Kubernetes",
@@ -9213,6 +9541,8 @@
           "quote": "Fluent English; German is a plus"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:28:05+00:00"
     },
     {
@@ -9240,7 +9570,8 @@
         "Kubernetes",
         "Docker",
         "English",
-        "Slovak"
+        "Slovak",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
@@ -9260,7 +9591,8 @@
         "Kubernetes": "Kubernetes (K8s) / Docker: Rozumieš princípom kontajnerizácie a chceš sa venovať monitoringu moderných mikroslužieb? Výborne!",
         "Docker": "Kubernetes (K8s) / Docker: Rozumieš princípom kontajnerizácie a chceš sa venovať monitoringu moderných mikroslužieb? Výborne!",
         "English": "Anglický jazyk - Středně pokročilý (B2) a Slovenský jazyk - Expert (C2)",
-        "Slovak": "Anglický jazyk - Středně pokročilý (B2) a Slovenský jazyk - Expert (C2)"
+        "Slovak": "Anglický jazyk - Středně pokročilý (B2) a Slovenský jazyk - Expert (C2)",
+        "Communication": "Osobnostné predpoklady: Záujem o dôkladnú analýzu problémov, dobré komunikačné schopnosti, schopnosť posúvať problémy na príslušné tímy a informovať o ich priebehu."
       },
       "min_experience_years": null,
       "education": "secondary",
@@ -9276,7 +9608,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:49:14+00:00",
+      "parsed_at": "2026-12-15T15:49:53+00:00",
       "skills": [
         {
           "raw": "Zabbix",
@@ -9457,8 +9789,20 @@
           "list": "required",
           "status": "known",
           "quote": "Anglický jazyk - Středně pokročilý (B2) a Slovenský jazyk - Expert (C2)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Osobnostné predpoklady: Záujem o dôkladnú analýzu problémov, dobré komunikačné schopnosti, schopnosť posúvať problémy na príslušné tímy a informovať o ich priebehu."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:28:09+00:00"
     },
     {
@@ -9521,7 +9865,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:49:20+00:00",
+      "parsed_at": "2026-12-15T15:50:02+00:00",
       "skills": [
         {
           "raw": "Microservices",
@@ -9694,6 +10038,8 @@
           "quote": "English - Upper intermediate (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:28:13+00:00"
     },
     {
@@ -9714,7 +10060,8 @@
         "Data",
         "Internet",
         "cloud services",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
@@ -9727,7 +10074,8 @@
         "Data": "Knowledge of telecommunication products and services (voice, data, internet, cloud services).",
         "Internet": "Knowledge of telecommunication products and services (voice, data, internet, cloud services).",
         "cloud services": "Knowledge of telecommunication products and services (voice, data, internet, cloud services).",
-        "English": "English - Advanced (C1)"
+        "English": "English - Advanced (C1)",
+        "Communication": "Excellent communication and presentation skills with the ability to build and maintain relationships over the phone."
       },
       "min_experience_years": 5,
       "education": "bachelor",
@@ -9743,7 +10091,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:49:25+00:00",
+      "parsed_at": "2026-12-15T15:50:09+00:00",
       "skills": [
         {
           "raw": "Account Management",
@@ -9844,8 +10192,20 @@
           "list": "required",
           "status": "known",
           "quote": "English - Advanced (C1)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Excellent communication and presentation skills with the ability to build and maintain relationships over the phone."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:28:18+00:00"
     },
     {
@@ -9857,11 +10217,13 @@
       "seniority": "junior",
       "specialization": "Management/Analysis",
       "required_skills": [
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
-        "English": "… with 1–2 years of relevant experience. We are looking for candidates with fluent English, excellent communication skills, and a strong interest in customer relationship management and …"
+        "English": "… with 1–2 years of relevant experience. We are looking for candidates with fluent English, excellent communication skills, and a strong interest in customer relationship management and …",
+        "Communication": "Excellent communication and presentation skills with the ability to build and maintain relationships over the phone."
       },
       "min_experience_years": 1,
       "education": "bachelor",
@@ -9877,7 +10239,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:49:30+00:00",
+      "parsed_at": "2026-12-15T15:50:14+00:00",
       "skills": [
         {
           "raw": "English",
@@ -9888,8 +10250,20 @@
           "list": "required",
           "status": "known",
           "quote": "… with 1–2 years of relevant experience. We are looking for candidates with fluent English, excellent communication skills, and a strong interest in customer relationship management and …"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Excellent communication and presentation skills with the ability to build and maintain relationships over the phone."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:28:21+00:00"
     },
     {
@@ -9928,7 +10302,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:49:35+00:00",
+      "parsed_at": "2026-12-15T15:50:21+00:00",
       "skills": [
         {
           "raw": "Power Query",
@@ -9971,6 +10345,8 @@
           "quote": "German language skills are an advantage."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:28:25+00:00"
     },
     {
@@ -9990,7 +10366,8 @@
         "Data modeling",
         "Databases",
         "analytics architectures",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
@@ -10002,7 +10379,8 @@
         "Data modeling": "Strong knowledge of data warehousing, data modelling, databases, and analytics architectures.",
         "Databases": "Strong knowledge of data warehousing, data modelling, databases, and analytics architectures.",
         "analytics architectures": "Strong knowledge of data warehousing, data modelling, databases, and analytics architectures.",
-        "English": "Excellent written and spoken English."
+        "English": "Excellent written and spoken English.",
+        "Communication": "Strong problem-solving, communication, and stakeholder-management skills."
       },
       "min_experience_years": 5,
       "education": "bachelor",
@@ -10018,7 +10396,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:49:40+00:00",
+      "parsed_at": "2026-12-15T15:50:27+00:00",
       "skills": [
         {
           "raw": "Power BI",
@@ -10109,8 +10487,20 @@
           "list": "required",
           "status": "known",
           "quote": "Excellent written and spoken English."
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Strong problem-solving, communication, and stakeholder-management skills."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:28:29+00:00"
     },
     {
@@ -10180,7 +10570,7 @@
         "skill not found in requirements: logistics"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:49:46+00:00",
+      "parsed_at": "2026-12-15T15:50:36+00:00",
       "skills": [
         {
           "raw": "TypeScript",
@@ -10373,6 +10763,8 @@
           "quote": "Plus: RAG a vektorové DB (Pinecone, Weaviate, Qdrant), skúsenosť s e-commerce, ERP alebo logistikou."
         }
       ],
+      "ai_focus": true,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T14:00:47+00:00"
     },
     {
@@ -10387,7 +10779,8 @@
         "Excel",
         "PowerPoint",
         "Microsoft Office",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "SAP",
@@ -10400,6 +10793,7 @@
         "PowerPoint": "Good MS Office skills, particularly Excel and PowerPoint.",
         "Microsoft Office": "Good MS Office skills, particularly Excel and PowerPoint.",
         "English": "English language skills at minimum B2 level.",
+        "Communication": "Confidence in communicating and cooperating with IT teams, business users and stakeholders across different functions.",
         "SAP": "Experience working with ERP or other business applications; familiarity with SAP-related systems is an advantage.",
         "Project coordination": "Experience in project coordination, process improvement or user training is an advantage.",
         "Process improvement": "Experience in project coordination, process improvement or user training is an advantage.",
@@ -10419,7 +10813,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:49:51+00:00",
+      "parsed_at": "2026-12-15T15:50:43+00:00",
       "skills": [
         {
           "raw": "SAP",
@@ -10500,8 +10894,20 @@
           "list": "required",
           "status": "known",
           "quote": "English language skills at minimum B2 level."
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Confidence in communicating and cooperating with IT teams, business users and stakeholders across different functions."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:28:36+00:00"
     },
     {
@@ -10515,7 +10921,8 @@
       "required_skills": [
         "Browser DevTools",
         "English",
-        "Slovak"
+        "Slovak",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "HTML",
@@ -10525,6 +10932,7 @@
         "Browser DevTools": "Browser DevTools - Mierne pokročilý",
         "English": "Slovenský jazyk - Stredne pokročilý (B2) alebo Anglický jazyk - Stredne pokročilý (B2)",
         "Slovak": "Slovenský jazyk - Stredne pokročilý (B2) alebo Anglický jazyk - Stredne pokročilý (B2)",
+        "Communication": "schopnosť komunikovať s vývojovým tímom",
         "HTML": "znalosť HTML a CSS výhodou",
         "CSS": "znalosť HTML a CSS výhodou"
       },
@@ -10542,7 +10950,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:49:57+00:00",
+      "parsed_at": "2026-12-15T15:50:52+00:00",
       "skills": [
         {
           "raw": "browser DevTools",
@@ -10593,8 +11001,20 @@
           "list": "required",
           "status": "known",
           "quote": "Slovenský jazyk - Stredne pokročilý (B2) alebo Anglický jazyk - Stredne pokročilý (B2)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "schopnosť komunikovať s vývojovým tímom"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:28:41+00:00"
     },
     {
@@ -10642,7 +11062,7 @@
         "company not found in text"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:50:03+00:00",
+      "parsed_at": "2026-12-15T15:51:00+00:00",
       "skills": [
         {
           "raw": "Python",
@@ -10725,6 +11145,8 @@
           "quote": "Anglický jazyk - Stredne pokročilý (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:28:48+00:00"
     },
     {
@@ -10740,7 +11162,8 @@
         "Data",
         "Analytics",
         "AI",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
@@ -10748,7 +11171,8 @@
         "Data": "15+ years of experience in enterprise applications or in data and analytics, including at least five years in senior roles leading managers …",
         "Analytics": "15+ years of experience in enterprise applications or in data and analytics, including at least five years in senior roles leading managers in an …",
         "AI": "Deep ERP and enterprise applications expertise, with a sound understanding of modern data platforms, analytics and AI.",
-        "English": "English - Advanced (C1)"
+        "English": "English - Advanced (C1)",
+        "Communication": "Strong executive communication and stakeholder management skills, with experience developing managers and leading organisational change."
       },
       "min_experience_years": 5,
       "education": "bachelor",
@@ -10764,7 +11188,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:50:08+00:00",
+      "parsed_at": "2026-12-15T15:51:07+00:00",
       "skills": [
         {
           "raw": "ERP",
@@ -10815,8 +11239,20 @@
           "list": "required",
           "status": "known",
           "quote": "English - Advanced (C1)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Strong executive communication and stakeholder management skills, with experience developing managers and leading organisational change."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-18T14:01:03+00:00"
     },
     {
@@ -10857,7 +11293,7 @@
         "remote=false but text mentions remote/hybrid/home office"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:50:15+00:00",
+      "parsed_at": "2026-12-15T15:51:17+00:00",
       "skills": [
         {
           "raw": "English",
@@ -10870,6 +11306,8 @@
           "quote": "Schopnosť komunikovať v angličtine pri technických diskusiách, konferenčných hovoroch a riešení problémov s dodávateľmi"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:28:57+00:00"
     },
     {
@@ -10931,7 +11369,7 @@
         "skill not found in requirements: řízení hardwaru"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:50:22+00:00",
+      "parsed_at": "2026-12-15T15:51:26+00:00",
       "skills": [
         {
           "raw": "C#",
@@ -11084,6 +11522,8 @@
           "quote": "Komunikativní znalost angličtiny pro efektivní každodenní spolupráci v mezinárodním týmu (ČR / USA)."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:29:01+00:00"
     },
     {
@@ -11137,7 +11577,7 @@
         "skill not found in requirements: team development"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:50:28+00:00",
+      "parsed_at": "2026-12-15T15:51:34+00:00",
       "skills": [
         {
           "raw": "ITIL",
@@ -11240,6 +11680,8 @@
           "quote": "Anglický jazyk - Pokročilý (C1)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-18T14:01:00+00:00"
     },
     {
@@ -11290,7 +11732,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:50:34+00:00",
+      "parsed_at": "2026-12-15T15:51:43+00:00",
       "skills": [
         {
           "raw": "HTTP/HTTPS",
@@ -11393,6 +11835,8 @@
           "quote": "Work with experienced team members in English to identify and troubleshoot issues."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:29:08+00:00"
     },
     {
@@ -11406,7 +11850,8 @@
       "required_skills": [
         "Jira",
         "Confluence",
-        "Scrum"
+        "Scrum",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "ServiceNow",
@@ -11420,6 +11865,7 @@
         "Jira": "Strong hands-on experience with Jira and Confluence.",
         "Confluence": "Strong hands-on experience with Jira and Confluence.",
         "Scrum": "Experience with agile methods (Scrum and/or Kanban).",
+        "Communication": "Very good communication skills with both technical and business stakeholders.",
         "ServiceNow": "Hands-on experience with ServiceNow.",
         "Databricks": "Understanding of the data and AI landscape (Databricks, Cloud, GenAI) is a strong plus.",
         "Cloud": "Understanding of the data and AI landscape (Databricks, Cloud, GenAI) is a strong plus.",
@@ -11441,7 +11887,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:50:39+00:00",
+      "parsed_at": "2026-12-15T15:51:50+00:00",
       "skills": [
         {
           "raw": "Jira",
@@ -11532,8 +11978,20 @@
           "list": "nice",
           "status": "unknown",
           "quote": "Experience in banking or another regulated industry."
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Very good communication skills with both technical and business stakeholders."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:29:12+00:00"
     },
     {
@@ -11547,13 +12005,15 @@
       "required_skills": [
         "Microsoft Sentinel",
         "SIEM",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
         "Microsoft Sentinel": "Bezpečnostný analytik/analytička (Soc/Siem/Microsoft Sentinel) - KE alebo BA",
         "SIEM": "Bezpečnostný analytik/analytička (Soc/Siem/Microsoft Sentinel) - KE alebo BA",
-        "English": "Anglický jazyk - Mierne pokročilý (B1)"
+        "English": "Anglický jazyk - Mierne pokročilý (B1)",
+        "Communication": "Ste zodpovedný, kreatívny a komunikatívny."
       },
       "min_experience_years": 3,
       "education": "secondary",
@@ -11579,7 +12039,7 @@
         "skill not found in requirements: Azure"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:50:48+00:00",
+      "parsed_at": "2026-12-15T15:52:03+00:00",
       "skills": [
         {
           "raw": "Microsoft Sentinel",
@@ -11610,8 +12070,20 @@
           "list": "required",
           "status": "known",
           "quote": "Anglický jazyk - Mierne pokročilý (B1)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Ste zodpovedný, kreatívny a komunikatívny."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:29:16+00:00"
     },
     {
@@ -11680,7 +12152,7 @@
         "remote=false but text mentions remote/hybrid/home office"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:50:55+00:00",
+      "parsed_at": "2026-12-15T15:52:13+00:00",
       "skills": [
         {
           "raw": "OWASP",
@@ -11863,6 +12335,8 @@
           "quote": "anglický jazyk na úrovni potrebnej na komunikáciu a porozumenie technickej dokumentácii a odborným textom."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:29:19+00:00"
     },
     {
@@ -11920,7 +12394,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:51:02+00:00",
+      "parsed_at": "2026-12-15T15:52:22+00:00",
       "skills": [
         {
           "raw": "PHP",
@@ -12063,6 +12537,8 @@
           "quote": "Plus: Amazon SP-API, MCP, e-commerce, Figma API."
         }
       ],
+      "ai_focus": true,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:29:23+00:00"
     },
     {
@@ -12076,13 +12552,15 @@
       "required_skills": [
         "Windows",
         "Linux",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
         "Windows": "Znalosť správy serverov so systémami Windows a Linux;",
         "Linux": "Znalosť správy serverov so systémami Windows a Linux;",
-        "English": "Anglický jazyk - Stredne pokročilý (B2)"
+        "English": "Anglický jazyk - Stredne pokročilý (B2)",
+        "Communication": "Dobré komunikačné schopnosti a schopnosť pracovať v tíme;"
       },
       "min_experience_years": 5,
       "education": "secondary",
@@ -12104,7 +12582,7 @@
         "skill not found in requirements: GDPR"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:51:07+00:00",
+      "parsed_at": "2026-12-15T15:52:29+00:00",
       "skills": [
         {
           "raw": "Windows",
@@ -12135,8 +12613,20 @@
           "list": "required",
           "status": "known",
           "quote": "Anglický jazyk - Stredne pokročilý (B2)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Dobré komunikačné schopnosti a schopnosť pracovať v tíme;"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:29:27+00:00"
     },
     {
@@ -12172,7 +12662,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:51:13+00:00",
+      "parsed_at": "2026-12-15T15:52:37+00:00",
       "skills": [
         {
           "raw": "Scrum",
@@ -12205,6 +12695,8 @@
           "quote": "aktívna znalosť anglického jazyka"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:29:30+00:00"
     },
     {
@@ -12225,7 +12717,8 @@
         "IT podpora",
         "ServiceDesk",
         "Slovak",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
@@ -12238,7 +12731,8 @@
         "IT podpora": "Hľadáme kolegov, ktorí majú záujem o technológie a chuť rozvíjať sa. Nezáleží na tom, či už máš skúsenosti z IT podpory, administrácie alebo si doposiaľ pracoval v inej oblasti.",
         "ServiceDesk": "skúsenosť s IT podporou alebo ServiceDeskom,",
         "Slovak": "aktívnu znalosť slovenského jazyka.",
-        "English": "znalosť anglického jazyka."
+        "English": "znalosť anglického jazyka.",
+        "Communication": "dobré komunikačné schopnosti a zákaznícky prístup,"
       },
       "min_experience_years": 0,
       "education": "secondary",
@@ -12256,7 +12750,7 @@
         "skill not found in requirements: ticketovací systémy"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:51:20+00:00",
+      "parsed_at": "2026-12-15T15:52:46+00:00",
       "skills": [
         {
           "raw": "Windows",
@@ -12357,8 +12851,20 @@
           "list": "required",
           "status": "known",
           "quote": "znalosť anglického jazyka."
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "dobré komunikačné schopnosti a zákaznícky prístup,"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:29:34+00:00"
     },
     {
@@ -12441,7 +12947,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:51:27+00:00",
+      "parsed_at": "2026-12-15T15:52:56+00:00",
       "skills": [
         {
           "raw": "Angular",
@@ -12704,6 +13210,8 @@
           "quote": "Skúsenosti s CI/CD pipeline (TeamCity, GitLab CI, Jenkins, GitHub Actions a pod.)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:29:37+00:00"
     },
     {
@@ -12763,7 +13271,7 @@
         "remote=false but text mentions remote/hybrid/home office"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:51:32+00:00",
+      "parsed_at": "2026-12-15T15:53:04+00:00",
       "skills": [
         {
           "raw": "Bash",
@@ -12906,6 +13414,8 @@
           "quote": "Znalosť AI nástrojov a otvorenosť k ich praktickému využitiu"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:29:41+00:00"
     },
     {
@@ -12934,7 +13444,8 @@
         "Confluence",
         "CI/CD",
         "DevOps postupov",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
@@ -12955,7 +13466,8 @@
         "Confluence": "Jira a Confluence,",
         "CI/CD": "CI/CD a DevOps postupov.",
         "DevOps postupov": "CI/CD a DevOps postupov.",
-        "English": "angličtinu minimálne na úrovni B2."
+        "English": "angličtinu minimálne na úrovni B2.",
+        "Communication": "schopnosť komunikovať s technickými aj biznis stakeholdermi,"
       },
       "min_experience_years": null,
       "education": null,
@@ -12973,7 +13485,7 @@
         "skill not found in requirements: databázové technológie"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:51:40+00:00",
+      "parsed_at": "2026-12-15T15:53:15+00:00",
       "skills": [
         {
           "raw": "Java",
@@ -13154,8 +13666,20 @@
           "list": "required",
           "status": "known",
           "quote": "angličtinu minimálne na úrovni B2."
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "schopnosť komunikovať s technickými aj biznis stakeholdermi,"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:29:45+00:00"
     },
     {
@@ -13172,7 +13696,8 @@
         "SAP Scripting",
         "Data analysis",
         "Reporting",
-        "Process digitalization"
+        "Process digitalization",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "Power Automate",
@@ -13188,6 +13713,7 @@
         "Data analysis": "Data analysis, reporting, and process digitalization",
         "Reporting": "Data analysis, reporting, and process digitalization",
         "Process digitalization": "Data analysis, reporting, and process digitalization",
+        "Communication": "Collaboration & Communication Skills:",
         "Power Automate": "Power Platform (Power Automate, Power Apps, Power BI) - Optional",
         "Power Apps": "Power Platform (Power Automate, Power Apps, Power BI) - Optional",
         "Power BI": "Power Platform (Power Automate, Power Apps, Power BI) - Optional",
@@ -13208,7 +13734,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:51:45+00:00",
+      "parsed_at": "2026-12-15T15:53:23+00:00",
       "skills": [
         {
           "raw": "Python",
@@ -13319,8 +13845,20 @@
           "list": "nice",
           "status": "unknown",
           "quote": "Interest in emerging technologies and AI-enabled solutions"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Collaboration & Communication Skills:"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:29:49+00:00"
     },
     {
@@ -13369,7 +13907,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:51:51+00:00",
+      "parsed_at": "2026-12-15T15:53:30+00:00",
       "skills": [
         {
           "raw": "Python",
@@ -13462,6 +14000,8 @@
           "quote": "Fluent English and confidence working in an international, geographically distributed environment"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:29:53+00:00"
     },
     {
@@ -13510,7 +14050,7 @@
         "skill not found in requirements: SAP SD"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:51:56+00:00",
+      "parsed_at": "2026-12-15T15:53:37+00:00",
       "skills": [
         {
           "raw": "SAP OTC",
@@ -13593,6 +14133,8 @@
           "quote": "Fluent English; German is a plus"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:29:56+00:00"
     },
     {
@@ -13640,7 +14182,7 @@
         "text looks like it contains a salary, but none extracted"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:52:00+00:00",
+      "parsed_at": "2026-12-15T15:53:43+00:00",
       "skills": [
         {
           "raw": "JavaScript",
@@ -13713,6 +14255,8 @@
           "quote": "Anglický jazyk"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:30:00+00:00"
     },
     {
@@ -13750,7 +14294,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:52:06+00:00",
+      "parsed_at": "2026-12-15T15:53:49+00:00",
       "skills": [
         {
           "raw": "Microsoft Excel",
@@ -13793,6 +14337,8 @@
           "quote": "Anglický jazyk - Stredne pokročilý (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:30:08+00:00"
     },
     {
@@ -13808,7 +14354,8 @@
         "SAP",
         "Power Query",
         "Power BI",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "Databricks"
@@ -13819,6 +14366,7 @@
         "Power Query": "Experience with SAP and Power Query is required. Experience with Power BI is highly preferred",
         "Power BI": "Experience with SAP and Power Query is required. Experience with Power BI is highly preferred",
         "English": "Fluent spoken and written English (min. B2)",
+        "Communication": "Ability to manage stakeholders from different functions and communicate effectively with business partners",
         "Databricks": "Experience with Databricks is considered a strong advantage"
       },
       "min_experience_years": null,
@@ -13835,7 +14383,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:52:11+00:00",
+      "parsed_at": "2026-12-15T15:53:55+00:00",
       "skills": [
         {
           "raw": "Excel",
@@ -13896,8 +14444,20 @@
           "list": "required",
           "status": "known",
           "quote": "Fluent spoken and written English (min. B2)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Ability to manage stakeholders from different functions and communicate effectively with business partners"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:30:12+00:00"
     },
     {
@@ -13955,7 +14515,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:52:17+00:00",
+      "parsed_at": "2026-12-15T15:54:02+00:00",
       "skills": [
         {
           "raw": "SAP SD",
@@ -14098,6 +14658,8 @@
           "quote": "Fluent English and clear communication"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-18T14:00:43+00:00"
     },
     {
@@ -14124,7 +14686,8 @@
         "Camunda",
         "AWS",
         "jBPM",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "BPMN"
@@ -14146,6 +14709,7 @@
         "AWS": "Knowledge of AWS cloud services and architecture",
         "jBPM": "Experience with Business Process Management (BPM) and workflow automation tools such as Camunda or jBPM",
         "English": "Language: English",
+        "Communication": "Demonstrate excellent communication, analytical thinking, and teamwork skills",
         "BPMN": "Camunda, BPMN, and AWS knowledge is an advantage"
       },
       "min_experience_years": 5,
@@ -14170,7 +14734,7 @@
         "skill not found in requirements: Lens"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:52:23+00:00",
+      "parsed_at": "2026-12-15T15:54:11+00:00",
       "skills": [
         {
           "raw": "Java",
@@ -14351,8 +14915,20 @@
           "list": "required",
           "status": "known",
           "quote": "Language: English"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Demonstrate excellent communication, analytical thinking, and teamwork skills"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:30:19+00:00"
     },
     {
@@ -14419,7 +14995,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:52:29+00:00",
+      "parsed_at": "2026-12-15T15:54:19+00:00",
       "skills": [
         {
           "raw": "Azure",
@@ -14602,6 +15178,8 @@
           "quote": "English proficiency at Upper intermediate (B2) or Advanced (C1), German language is nice to have"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:30:22+00:00"
     },
     {
@@ -14635,7 +15213,8 @@
         "AI agents",
         "RAG pipelines",
         "tool-use patterns",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
@@ -14661,7 +15240,8 @@
         "AI agents": "Proven expertise in designing and/or implementing generative AI systems in production, including agentic systems, RAG pipelines, tool-use patterns, and model adaptation strategies (e.g., fine-tuning of open-source …",
         "RAG pipelines": "… in designing and/or implementing generative AI systems in production, including agentic systems, RAG pipelines, tool-use patterns, and model adaptation strategies (e.g., fine-tuning of open-source LLMs or …",
         "tool-use patterns": "… and/or implementing generative AI systems in production, including agentic systems, RAG pipelines, tool-use patterns, and model adaptation strategies (e.g., fine-tuning of open-source LLMs or diffusion models);",
-        "English": "English at B2+ (you’ll use it daily)"
+        "English": "English at B2+ (you’ll use it daily)",
+        "Communication": "Strong client-facing communication skills, with the ability to reason clearly about trade-offs involving performance, cost, risk, and maintainability;"
       },
       "min_experience_years": null,
       "education": "bachelor",
@@ -14683,7 +15263,7 @@
         "skill not found in requirements: orchestrated deployment"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:52:35+00:00",
+      "parsed_at": "2026-12-15T15:54:28+00:00",
       "skills": [
         {
           "raw": "AI",
@@ -14914,8 +15494,20 @@
           "list": "required",
           "status": "known",
           "quote": "English at B2+ (you’ll use it daily)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Strong client-facing communication skills, with the ability to reason clearly about trade-offs involving performance, cost, risk, and maintainability;"
         }
       ],
+      "ai_focus": true,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:30:26+00:00"
     },
     {
@@ -14987,7 +15579,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:52:40+00:00",
+      "parsed_at": "2026-12-15T15:54:36+00:00",
       "skills": [
         {
           "raw": "Python",
@@ -15200,6 +15792,8 @@
           "quote": "English at B2+ (you’ll use it daily)"
         }
       ],
+      "ai_focus": true,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:30:30+00:00"
     },
     {
@@ -15228,7 +15822,8 @@
         "Kubernetes",
         "Ansible",
         "Scrum",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "German"
@@ -15252,6 +15847,7 @@
         "Ansible": "Ideally, initial hands-on experience with DevOps tools such as Docker, Kubernetes, or Ansible",
         "Scrum": "Ideally, knowledge or experience with agile working methods (e.g., Scrum)",
         "English": "Strong communication skills in English (C2 level); basic knowledge of German is an advantage",
+        "Communication": "Good communication, influencing, and interpersonal skills",
         "German": "Strong communication skills in English (C2 level); basic knowledge of German is an advantage"
       },
       "min_experience_years": null,
@@ -15268,7 +15864,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:52:46+00:00",
+      "parsed_at": "2026-12-15T15:54:44+00:00",
       "skills": [
         {
           "raw": "TCP/IP",
@@ -15469,8 +16065,20 @@
           "list": "nice",
           "status": "known",
           "quote": "Strong communication skills in English (C2 level); basic knowledge of German is an advantage"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Good communication, influencing, and interpersonal skills"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:30:33+00:00"
     },
     {
@@ -15485,7 +16093,8 @@
         "SQL",
         "Power BI",
         "English",
-        "German"
+        "German",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "Anaplan",
@@ -15500,6 +16109,7 @@
         "Power BI": "Technical background: Confident working knowledge of SQL and Power BI. Experience with Microsoft Azure/Fabric, Databricks or Python is a plus.",
         "English": "Anglický jazyk - Stredne pokročilý (B2)",
         "German": "Communication & collaboration: Ability to simplify complex business and technical requirements, communicate effectively with Finance and IT, and work confidently in German and English.",
+        "Communication": "Communication & collaboration: Ability to simplify complex business and technical requirements, communicate effectively with Finance and IT, and work confidently in German and English.",
         "Anaplan": "Anaplan expertise: Hands-on experience as an Anaplan Model Builder, including model design. An Anaplan certification, such as Model Builder Level 3 or Solution Architect, is a plus.",
         "Azure": "Technical background: Confident working knowledge of SQL and Power BI. Experience with Microsoft Azure/Fabric, Databricks or Python is a plus.",
         "Microsoft Fabric": "Technical background: Confident working knowledge of SQL and Power BI. Experience with Microsoft Azure/Fabric, Databricks or Python is a plus.",
@@ -15523,7 +16133,7 @@
         "location not found in text: Bratislava"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:52:52+00:00",
+      "parsed_at": "2026-12-15T15:54:52+00:00",
       "skills": [
         {
           "raw": "Anaplan",
@@ -15624,8 +16234,20 @@
           "list": "required",
           "status": "known",
           "quote": "Communication & collaboration: Ability to simplify complex business and technical requirements, communicate effectively with Finance and IT, and work confidently in German and English."
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Communication & collaboration: Ability to simplify complex business and technical requirements, communicate effectively with Finance and IT, and work confidently in German and English."
         }
       ],
+      "ai_focus": true,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:30:37+00:00"
     },
     {
@@ -15670,7 +16292,7 @@
         "skill not found in requirements: leadership"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:52:57+00:00",
+      "parsed_at": "2026-12-15T15:54:59+00:00",
       "skills": [
         {
           "raw": "UML",
@@ -15723,6 +16345,8 @@
           "quote": "Znalosť angličtiny (prípadne nemčiny) na pokročilej komunikačnej úrovni"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:30:41+00:00"
     },
     {
@@ -15790,7 +16414,7 @@
         "skill not found in requirements: Statistics"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:53:04+00:00",
+      "parsed_at": "2026-12-15T15:55:08+00:00",
       "skills": [
         {
           "raw": "Python",
@@ -15963,6 +16587,8 @@
           "quote": "RLHF, RAG, prompt engineering, znalosť frameworkov (LangChain, LlamaIndex)"
         }
       ],
+      "ai_focus": true,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:30:45+00:00"
     },
     {
@@ -16011,7 +16637,7 @@
         "skill not found in requirements: Domain standards"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:53:09+00:00",
+      "parsed_at": "2026-12-15T15:55:16+00:00",
       "skills": [
         {
           "raw": "Java",
@@ -16094,6 +16720,8 @@
           "quote": "Nerobí ti problém agile aj „klasika“ (waterfall), podľa toho, čo projekt potrebuje."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:30:49+00:00"
     },
     {
@@ -16138,7 +16766,7 @@
         "skill not found in requirements: team building"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:53:15+00:00",
+      "parsed_at": "2026-12-15T15:55:24+00:00",
       "skills": [
         {
           "raw": "AI",
@@ -16181,6 +16809,8 @@
           "quote": "nemčina výhodou"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:30:52+00:00"
     },
     {
@@ -16258,7 +16888,7 @@
         "skill not found in requirements: SonarQube"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:53:23+00:00",
+      "parsed_at": "2026-12-15T15:55:34+00:00",
       "skills": [
         {
           "raw": "Kubernetes",
@@ -16481,6 +17111,8 @@
           "quote": "Anglický jazyk - Mierne pokročilý (B1)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:30:56+00:00"
     },
     {
@@ -16523,7 +17155,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:53:28+00:00",
+      "parsed_at": "2026-12-15T15:55:41+00:00",
       "skills": [
         {
           "raw": "SQL",
@@ -16596,6 +17228,8 @@
           "quote": "Výhodou sú skusenosti s Microsoft Fabric (nie je to však podmienka)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:31:00+00:00"
     },
     {
@@ -16652,7 +17286,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:53:34+00:00",
+      "parsed_at": "2026-12-15T15:55:50+00:00",
       "skills": [
         {
           "raw": "SAP",
@@ -16785,6 +17419,8 @@
           "quote": "profesionálne komunikuješ v slovenčine a angličtine."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:31:03+00:00"
     },
     {
@@ -16841,7 +17477,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:53:41+00:00",
+      "parsed_at": "2026-12-15T15:55:59+00:00",
       "skills": [
         {
           "raw": "SAP",
@@ -16974,6 +17610,8 @@
           "quote": "profesionálne komunikuješ v slovenčine a angličtine."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:31:07+00:00"
     },
     {
@@ -17037,7 +17675,7 @@
         "skill not found in requirements: integration development"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:53:48+00:00",
+      "parsed_at": "2026-12-15T15:56:10+00:00",
       "skills": [
         {
           "raw": "ABAP",
@@ -17250,6 +17888,8 @@
           "quote": "Profesionálna znalosť slovenského a anglického jazyka"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:31:11+00:00"
     },
     {
@@ -17313,7 +17953,7 @@
         "skill not found in requirements: integration development"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:53:56+00:00",
+      "parsed_at": "2026-12-15T15:56:21+00:00",
       "skills": [
         {
           "raw": "ABAP",
@@ -17526,6 +18166,8 @@
           "quote": "Profesionálna znalosť slovenského a anglického jazyka"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:31:15+00:00"
     },
     {
@@ -17538,12 +18180,14 @@
       "specialization": "QA/Testing",
       "required_skills": [
         "Windows",
-        "Excel"
+        "Excel",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
         "Windows": "Microsoft Windows - Mierne pokročilý",
-        "Excel": "Microsoft Excel - Mierne pokročilý"
+        "Excel": "Microsoft Excel - Mierne pokročilý",
+        "Communication": "Komunikačné schopnosti a schopnosť vysvetliť technické veci zrozumiteľne"
       },
       "min_experience_years": 0,
       "education": "secondary",
@@ -17559,7 +18203,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:54:02+00:00",
+      "parsed_at": "2026-12-15T15:56:30+00:00",
       "skills": [
         {
           "raw": "Microsoft Windows",
@@ -17580,8 +18224,20 @@
           "list": "required",
           "status": "known",
           "quote": "Microsoft Excel - Mierne pokročilý"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Komunikačné schopnosti a schopnosť vysvetliť technické veci zrozumiteľne"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:31:19+00:00"
     },
     {
@@ -17630,7 +18286,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:54:06+00:00",
+      "parsed_at": "2026-12-15T15:56:35+00:00",
       "skills": [
         {
           "raw": "Windows",
@@ -17723,6 +18379,8 @@
           "quote": "English - Upper intermediate (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:31:27+00:00"
     },
     {
@@ -17761,7 +18419,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:54:10+00:00",
+      "parsed_at": "2026-12-15T15:56:41+00:00",
       "skills": [
         {
           "raw": "Python",
@@ -17804,6 +18462,8 @@
           "quote": "Anglický jazyk - Stredne pokročilý (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:31:31+00:00"
     },
     {
@@ -17849,7 +18509,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:54:15+00:00",
+      "parsed_at": "2026-12-15T15:56:47+00:00",
       "skills": [
         {
           "raw": "ethical hacking",
@@ -17932,6 +18592,8 @@
           "quote": "Individuálna výučba angličtiny v pracovnom čase"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:31:34+00:00"
     },
     {
@@ -17978,7 +18640,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:54:20+00:00",
+      "parsed_at": "2026-12-15T15:56:53+00:00",
       "skills": [
         {
           "raw": "ABAP",
@@ -18061,6 +18723,8 @@
           "quote": "Proficiency in English (B2-C1), German skills are a plus."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:31:38+00:00"
     },
     {
@@ -18076,7 +18740,8 @@
         "Microsoft 365",
         "Active Directory",
         "LAN",
-        "WAN"
+        "WAN",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "Linux",
@@ -18089,6 +18754,7 @@
         "Active Directory": "znalosť Microsoft 365 a Active Directory,",
         "LAN": "orientáciu v LAN/WAN sieťach,",
         "WAN": "orientáciu v LAN/WAN sieťach,",
+        "Communication": "dobré komunikačné zručnosti a zákaznícky prístup,",
         "Linux": "máš základná znalosť Linux/Unix prostredia,",
         "Microsoft certification": "vlastníš Microsoft certifikácie,",
         "Virtualization": "máš skúsenosť so sieťovými technológiami alebo virtualizáciou."
@@ -18110,7 +18776,7 @@
         "remote=false but text mentions remote/hybrid/home office"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:54:26+00:00",
+      "parsed_at": "2026-12-15T15:57:01+00:00",
       "skills": [
         {
           "raw": "Windows",
@@ -18191,8 +18857,20 @@
           "list": "nice",
           "status": "known",
           "quote": "máš skúsenosť so sieťovými technológiami alebo virtualizáciou."
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "dobré komunikačné zručnosti a zákaznícky prístup,"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-18T14:00:56+00:00"
     },
     {
@@ -18205,7 +18883,8 @@
       "specialization": "Support",
       "required_skills": [
         "Microsoft Office",
-        "Windows"
+        "Windows",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "Jira",
@@ -18214,6 +18893,7 @@
       "skill_evidence": {
         "Microsoft Office": "Microsoft Office - Mierne pokročilý",
         "Windows": "Microsoft Windows - Mierne pokročilý",
+        "Communication": "dobré komunikačné schopnosti a schopnosť zrozumiteľne komunikovať s technickými aj netechnickými používateľmi,",
         "Jira": "znalosť nástrojov typu Jira alebo iného ticketovacieho systému,",
         "SQL": "základná znalosť SQL a orientácia v relačných databázach,"
       },
@@ -18234,7 +18914,7 @@
         "skill not found in requirements: Relačná databáza"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:54:33+00:00",
+      "parsed_at": "2026-12-15T15:57:12+00:00",
       "skills": [
         {
           "raw": "Microsoft Office",
@@ -18275,8 +18955,20 @@
           "list": "nice",
           "status": "known",
           "quote": "základná znalosť SQL a orientácia v relačných databázach,"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "dobré komunikačné schopnosti a schopnosť zrozumiteľne komunikovať s technickými aj netechnickými používateľmi,"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:31:44+00:00"
     },
     {
@@ -18322,7 +19014,7 @@
         "skill not found in requirements: refactoring"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:54:38+00:00",
+      "parsed_at": "2026-12-15T15:57:18+00:00",
       "skills": [
         {
           "raw": "Java",
@@ -18365,6 +19057,8 @@
           "quote": "Anglický jazyk - Stredne pokročilý (B2)"
         }
       ],
+      "ai_focus": true,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:31:48+00:00"
     },
     {
@@ -18377,7 +19071,8 @@
       "specialization": "Support",
       "required_skills": [
         "Microsoft Office",
-        "Windows"
+        "Windows",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "Jira",
@@ -18386,6 +19081,7 @@
       "skill_evidence": {
         "Microsoft Office": "Microsoft Office - Mierne pokročilý",
         "Windows": "Microsoft Windows - Mierne pokročilý",
+        "Communication": "dobré komunikačné schopnosti a schopnosť zrozumiteľne komunikovať s technickými aj netechnickými používateľmi,",
         "Jira": "znalosť nástrojov typu Jira alebo iného ticketovacieho systému,",
         "SQL": "základná znalosť SQL a orientácia v relačných databázach,"
       },
@@ -18406,7 +19102,7 @@
         "skill not found in requirements: Relačná databáza"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:54:46+00:00",
+      "parsed_at": "2026-12-15T15:57:29+00:00",
       "skills": [
         {
           "raw": "Microsoft Office",
@@ -18447,8 +19143,20 @@
           "list": "nice",
           "status": "known",
           "quote": "základná znalosť SQL a orientácia v relačných databázach,"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "dobré komunikačné schopnosti a schopnosť zrozumiteľne komunikovať s technickými aj netechnickými používateľmi,"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:31:51+00:00"
     },
     {
@@ -18459,9 +19167,15 @@
       "employment_type": "part_time",
       "seniority": null,
       "specialization": "Backend",
-      "required_skills": [],
+      "required_skills": [
+        "SQL",
+        "Power BI"
+      ],
       "nice_to_have_skills": [],
-      "skill_evidence": {},
+      "skill_evidence": {
+        "SQL": "si zabehnutý/á v práci s SQL a PowerBI",
+        "Power BI": "si zabehnutý/á v práci s SQL a PowerBI"
+      },
       "min_experience_years": null,
       "education": "secondary",
       "salary_min": null,
@@ -18472,17 +19186,37 @@
       "source_url": "https://www.profesia.sk/praca/slovenska-sporitelna/O5389759",
       "site": "profesia",
       "id": "5389759",
-      "confidence": 0.1,
-      "low_confidence": true,
+      "confidence": 0.7,
+      "low_confidence": false,
       "quality_issues": [
-        "skill not found in requirements: SQL",
-        "skill not found in requirements: Power BI",
-        "text looks like it contains a salary, but none extracted",
-        "no required skills extracted"
+        "text looks like it contains a salary, but none extracted"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:54:51+00:00",
-      "skills": [],
+      "parsed_at": "2026-12-15T16:25:09+00:00",
+      "skills": [
+        {
+          "raw": "SQL",
+          "canonical": "SQL",
+          "type": "technology",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "si zabehnutý/á v práci s SQL a PowerBI"
+        },
+        {
+          "raw": "PowerBI",
+          "canonical": "Power BI",
+          "type": "technology",
+          "parent": "Power Platform",
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "si zabehnutý/á v práci s SQL a PowerBI"
+        }
+      ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:31:55+00:00"
     },
     {
@@ -18524,7 +19258,7 @@
         "skill not found in requirements: Python"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:54:56+00:00",
+      "parsed_at": "2026-12-15T15:57:43+00:00",
       "skills": [
         {
           "raw": "Behave",
@@ -18577,6 +19311,8 @@
           "quote": "Experience with behavior driven development frameworks such as behave or pytest-bdd, Azure DevOps test orchestrator mechanisms like specsync and Test plans, and playwright framework is welcomed."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:31:58+00:00"
     },
     {
@@ -18591,7 +19327,8 @@
         "Selenium",
         "Playwright",
         "Postman",
-        "SQL"
+        "SQL",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "Git",
@@ -18606,6 +19343,7 @@
         "Playwright": "skúsenosti s automatizovaným testovaním webu alebo API (napr. Playwright, Selenium, Postman)",
         "Postman": "skúsenosti s automatizovaným testovaním webu alebo API (napr. Playwright, Selenium, Postman)",
         "SQL": "technický background a znalosť SQL,",
+        "Communication": "dobré komunikačné schopnosti – súčasťou práce je aj komunikácia so zákazníkmi,",
         "Git": "znalosť Git, CI/CD, Jira a Wiki,",
         "CI/CD": "znalosť Git, CI/CD, Jira a Wiki,",
         "Jira": "znalosť Git, CI/CD, Jira a Wiki,",
@@ -18633,7 +19371,7 @@
         "skill not found in requirements: Športové aktivity"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:55:07+00:00",
+      "parsed_at": "2026-12-15T15:57:58+00:00",
       "skills": [
         {
           "raw": "Selenium",
@@ -18734,8 +19472,20 @@
           "list": "nice",
           "status": "known",
           "quote": "skúsenosti s AI asistentmi pri programovaní (napr. Claude Code, GitHub Copilot a pod.)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "dobré komunikačné schopnosti – súčasťou práce je aj komunikácia so zákazníkmi,"
         }
       ],
+      "ai_focus": true,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:32:02+00:00"
     },
     {
@@ -18776,7 +19526,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:55:11+00:00",
+      "parsed_at": "2026-12-15T15:58:03+00:00",
       "skills": [
         {
           "raw": "Java",
@@ -18829,6 +19579,8 @@
           "quote": "English - Upper intermediate (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:32:06+00:00"
     },
     {
@@ -18841,7 +19593,8 @@
       "specialization": "Support",
       "required_skills": [
         "Excel",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "SAP",
@@ -18851,6 +19604,7 @@
       "skill_evidence": {
         "Excel": "pokročilú znalosť MS Office, najmä MS Excel; skúsenosť so systémami SAP, ARIBA, SRM alebo podobnými ERP systémami je výhodou,",
         "English": "anglický jazyk na mierne pokročilej úrovni,",
+        "Communication": "dobré komunikačné a organizačné schopnosti, tímový duch a profesionálny prístup,",
         "SAP": "pokročilú znalosť MS Office, najmä MS Excel; skúsenosť so systémami SAP, ARIBA, SRM alebo podobnými ERP systémami je výhodou,",
         "ARIBA": "pokročilú znalosť MS Office, najmä MS Excel; skúsenosť so systémami SAP, ARIBA, SRM alebo podobnými ERP systémami je výhodou,",
         "SRM": "pokročilú znalosť MS Office, najmä MS Excel; skúsenosť so systémami SAP, ARIBA, SRM alebo podobnými ERP systémami je výhodou,"
@@ -18869,7 +19623,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:55:17+00:00",
+      "parsed_at": "2026-12-15T15:58:11+00:00",
       "skills": [
         {
           "raw": "SAP",
@@ -18920,8 +19674,20 @@
           "list": "required",
           "status": "known",
           "quote": "anglický jazyk na mierne pokročilej úrovni,"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "dobré komunikačné a organizačné schopnosti, tímový duch a profesionálny prístup,"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:32:10+00:00"
     },
     {
@@ -18964,7 +19730,7 @@
         "skill not found in requirements: Business development"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:55:23+00:00",
+      "parsed_at": "2026-12-15T15:58:20+00:00",
       "skills": [
         {
           "raw": "B2B",
@@ -19017,6 +19783,8 @@
           "quote": "Anglický jazyk - Stredne pokročilý (B2) alebo Slovenský jazyk - Mierne pokročilý (B1)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-13T18:32:14+00:00"
     },
     {
@@ -19031,14 +19799,16 @@
         "Azure",
         "API",
         "English",
-        "Slovak"
+        "Slovak",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
         "Azure": "Praktická skúsenosť so službami Azure AI, Azure OpenAI alebo inými platformami a nástrojmi pre generatívnu AI.",
         "API": "Porozumenie architektúre moderných AI riešení, napríklad využitiu LLM, RAG, AI agentov alebo integrácii AI služieb prostredníctvom API.",
         "English": "Anglický jazyk - Stredne pokročilý (B2) a Slovenský jazyk - Pokročilý (C1)",
-        "Slovak": "Anglický jazyk - Stredne pokročilý (B2) a Slovenský jazyk - Pokročilý (C1)"
+        "Slovak": "Anglický jazyk - Stredne pokročilý (B2) a Slovenský jazyk - Pokročilý (C1)",
+        "Communication": "Výborné komunikačné a prezentačné schopnosti."
       },
       "min_experience_years": 3,
       "education": "master",
@@ -19064,7 +19834,7 @@
         "remote=false but text mentions remote/hybrid/home office"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:55:32+00:00",
+      "parsed_at": "2026-12-15T15:58:32+00:00",
       "skills": [
         {
           "raw": "Microsoft Azure",
@@ -19105,8 +19875,20 @@
           "list": "required",
           "status": "known",
           "quote": "Anglický jazyk - Stredne pokročilý (B2) a Slovenský jazyk - Pokročilý (C1)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Výborné komunikačné a prezentačné schopnosti."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T14:00:51+00:00"
     },
     {
@@ -19166,7 +19948,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:55:38+00:00",
+      "parsed_at": "2026-12-15T15:58:41+00:00",
       "skills": [
         {
           "raw": "SQL",
@@ -19319,6 +20101,8 @@
           "quote": "Skúsenosť s Claude alebo Claude Code je pre nás plus – napríklad pri analýze zadania, návrhu riešenia, tvorbe kódu, testov či dokumentácie."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:32:20+00:00"
     },
     {
@@ -19369,7 +20153,7 @@
         "skill not found in requirements: Higgs Field"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:55:44+00:00",
+      "parsed_at": "2026-12-15T15:58:49+00:00",
       "skills": [
         {
           "raw": "AI",
@@ -19442,6 +20226,8 @@
           "quote": "Anglický jazyk - Mierne pokročilý (B1) a Slovenský jazyk - Pokročilý (C1)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:32:24+00:00"
     },
     {
@@ -19462,7 +20248,8 @@
         "Virtualization",
         "Microsoft certification",
         "English",
-        "Slovak"
+        "Slovak",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
@@ -19475,7 +20262,8 @@
         "Virtualization": "máš skúsenosť so sieťovými technológiami alebo virtualizáciou.",
         "Microsoft certification": "vlastníš Microsoft certifikácie,",
         "English": "budeš mať možnosť rozvíjať svoje znalosti angličtiny priamo na pracovisku,",
-        "Slovak": "Anglický jazyk - Mierne pokročilý (B1) a Slovenský jazyk - Stredne pokročilý (B2)"
+        "Slovak": "Anglický jazyk - Mierne pokročilý (B1) a Slovenský jazyk - Stredne pokročilý (B2)",
+        "Communication": "dobré komunikačné zručnosti a zákaznícky prístup,"
       },
       "min_experience_years": 3,
       "education": "secondary",
@@ -19494,7 +20282,7 @@
         "remote=false but text mentions remote/hybrid/home office"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:55:50+00:00",
+      "parsed_at": "2026-12-15T15:58:58+00:00",
       "skills": [
         {
           "raw": "Windows Server",
@@ -19595,8 +20383,20 @@
           "list": "required",
           "status": "known",
           "quote": "Anglický jazyk - Mierne pokročilý (B1) a Slovenský jazyk - Stredne pokročilý (B2)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "dobré komunikačné zručnosti a zákaznícky prístup,"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:32:27+00:00"
     },
     {
@@ -19611,14 +20411,16 @@
         "Excel",
         "Windows",
         "English",
-        "Slovak"
+        "Slovak",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
         "Excel": "Microsoft Excel - Pokročilý",
         "Windows": "Microsoft Windows - Pokročilý",
         "English": "Anglický jazyk - Stredne pokročilý (B2) a Slovenský jazyk - Pokročilý (C1)",
-        "Slovak": "Anglický jazyk - Stredne pokročilý (B2) a Slovenský jazyk - Pokročilý (C1)"
+        "Slovak": "Anglický jazyk - Stredne pokročilý (B2) a Slovenský jazyk - Pokročilý (C1)",
+        "Communication": "Schopnosť komunikovať s IT supportom v anglickom jazyku slovom aj písmom"
       },
       "min_experience_years": 0,
       "education": "secondary",
@@ -19634,7 +20436,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:55:55+00:00",
+      "parsed_at": "2026-12-15T15:59:04+00:00",
       "skills": [
         {
           "raw": "Microsoft Excel",
@@ -19675,8 +20477,20 @@
           "list": "required",
           "status": "known",
           "quote": "Anglický jazyk - Stredne pokročilý (B2) a Slovenský jazyk - Pokročilý (C1)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Schopnosť komunikovať s IT supportom v anglickom jazyku slovom aj písmom"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-13T18:32:31+00:00"
     },
     {
@@ -19730,7 +20544,7 @@
         "skill not found in requirements: SCADA systémy"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:56:03+00:00",
+      "parsed_at": "2026-12-15T15:59:15+00:00",
       "skills": [
         {
           "raw": "Windows",
@@ -19833,6 +20647,8 @@
           "quote": "Anglický jazyk - Začiatočník (A2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-13T18:32:35+00:00"
     },
     {
@@ -19844,11 +20660,13 @@
       "seniority": "medior",
       "specialization": "Management/Analysis",
       "required_skills": [
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
-        "English": "Očakávame minimálne 3 roky praxe v IT, aktívnu angličtinu a vodičský preukaz skupiny B (aktívny vodič)."
+        "English": "Očakávame minimálne 3 roky praxe v IT, aktívnu angličtinu a vodičský preukaz skupiny B (aktívny vodič).",
+        "Communication": "… nové vedomosti/poznatky a vyhľadávať užitočné informácie, analytické, systematické a koncepčné myslenie, výborné komunikačné schopnosti, schopnosť samostatne riešiť a dokončiť komplexné úlohy, odolnosť voči stresu"
       },
       "min_experience_years": 3,
       "education": "master",
@@ -19875,7 +20693,7 @@
         "skill not found in requirements: ITIL"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:56:08+00:00",
+      "parsed_at": "2026-12-15T15:59:24+00:00",
       "skills": [
         {
           "raw": "English",
@@ -19886,8 +20704,20 @@
           "list": "required",
           "status": "known",
           "quote": "Očakávame minimálne 3 roky praxe v IT, aktívnu angličtinu a vodičský preukaz skupiny B (aktívny vodič)."
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "… nové vedomosti/poznatky a vyhľadávať užitočné informácie, analytické, systematické a koncepčné myslenie, výborné komunikačné schopnosti, schopnosť samostatne riešiť a dokončiť komplexné úlohy, odolnosť voči stresu"
         }
       ],
+      "ai_focus": true,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:44:00+00:00"
     },
     {
@@ -19907,7 +20737,8 @@
         "MFA",
         "RBAC",
         "PowerShell",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "Copilot Studio"
@@ -19922,6 +20753,7 @@
         "RBAC": "Dobrá znalosť Microsoft Entra ID, Conditional Access, MFA a RBAC",
         "PowerShell": "Skúsenosť s PowerShellom a automatizáciou",
         "English": "Anglický jazyk - Stredne pokročilý (B2)",
+        "Communication": "Výborné analytické, organizačné a komunikačné schopnosti",
         "Copilot Studio": "Praktická skúsenosť s Microsoft 365 Copilot; výhodou je skúsenosť s Copilot Studio"
       },
       "min_experience_years": 5,
@@ -19940,7 +20772,7 @@
         "remote=true but no remote/hybrid hint in text"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:56:15+00:00",
+      "parsed_at": "2026-12-15T15:59:32+00:00",
       "skills": [
         {
           "raw": "Exchange Online",
@@ -20041,8 +20873,20 @@
           "list": "required",
           "status": "known",
           "quote": "Anglický jazyk - Stredne pokročilý (B2)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Výborné analytické, organizačné a komunikačné schopnosti"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:44:03+00:00"
     },
     {
@@ -20086,7 +20930,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:56:20+00:00",
+      "parsed_at": "2026-12-15T15:59:40+00:00",
       "skills": [
         {
           "raw": "ClickUP",
@@ -20159,6 +21003,8 @@
           "quote": "Anglický jazyk - Mierne pokročilý (B1)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:44:07+00:00"
     },
     {
@@ -20196,7 +21042,7 @@
         "text looks like it contains a salary, but none extracted"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:56:25+00:00",
+      "parsed_at": "2026-12-15T15:59:46+00:00",
       "skills": [
         {
           "raw": "Java",
@@ -20229,6 +21075,8 @@
           "quote": "Anglický jazyk - mierne pokročilý (B1)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-18T15:44:11+00:00"
     },
     {
@@ -20270,7 +21118,7 @@
         "no required skills extracted"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:56:31+00:00",
+      "parsed_at": "2026-12-15T15:59:54+00:00",
       "skills": [
         {
           "raw": "ERP",
@@ -20303,6 +21151,8 @@
           "quote": "Business konzultant/ka – implementácia ERP systému ONIX"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-18T15:44:15+00:00"
     },
     {
@@ -20340,7 +21190,7 @@
         "remote=false but text mentions remote/hybrid/home office"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:56:36+00:00",
+      "parsed_at": "2026-12-15T16:00:02+00:00",
       "skills": [
         {
           "raw": "Scrum",
@@ -20373,6 +21223,8 @@
           "quote": "Anglický jazyk - Stredne pokročilý (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-18T15:44:19+00:00"
     },
     {
@@ -20410,7 +21262,7 @@
         "text looks like it contains a salary, but none extracted"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:56:41+00:00",
+      "parsed_at": "2026-12-15T16:00:08+00:00",
       "skills": [
         {
           "raw": "MS Office",
@@ -20443,6 +21295,8 @@
           "quote": "Anglický jazyk - Stredne pokročilý (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-18T15:44:24+00:00"
     },
     {
@@ -20464,7 +21318,8 @@
         "Slovak"
       ],
       "nice_to_have_skills": [
-        "HashiCorp Terraform"
+        "HashiCorp Terraform",
+        "Communication"
       ],
       "skill_evidence": {
         "Jenkins": "Jenkins - Skillful",
@@ -20475,7 +21330,8 @@
         "Git": "Git",
         "English": "English - Upper intermediate (B2) and Slovak - Advanced (C1)",
         "Slovak": "English - Upper intermediate (B2) and Slovak - Advanced (C1)",
-        "HashiCorp Terraform": "HashiCorp Terraform"
+        "HashiCorp Terraform": "HashiCorp Terraform",
+        "Communication": "Strong collaboration and communication skills"
       },
       "min_experience_years": 5,
       "education": "bachelor",
@@ -20491,7 +21347,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:56:47+00:00",
+      "parsed_at": "2026-12-15T16:00:16+00:00",
       "skills": [
         {
           "raw": "Jenkins",
@@ -20582,8 +21438,20 @@
           "list": "required",
           "status": "known",
           "quote": "English - Upper intermediate (B2) and Slovak - Advanced (C1)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "nice",
+          "status": "known",
+          "quote": "Strong collaboration and communication skills"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-18T15:44:28+00:00"
     },
     {
@@ -20642,7 +21510,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:56:53+00:00",
+      "parsed_at": "2026-12-15T16:00:25+00:00",
       "skills": [
         {
           "raw": "SwiftUI",
@@ -20785,6 +21653,8 @@
           "quote": "Angličtinu potrebuješ minimálne na úrovni, na ktorej bez problémov zvládneš technickú komunikáciu a dokumentáciu."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:44:32+00:00"
     },
     {
@@ -20844,7 +21714,7 @@
         "skill not found in requirements: Multi-module aplikácie"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:56:59+00:00",
+      "parsed_at": "2026-12-15T16:00:35+00:00",
       "skills": [
         {
           "raw": "Kotlin",
@@ -20977,6 +21847,8 @@
           "quote": "základnú orientáciu v XML a RxJava, aby si sa vedel/-a zorientovať aj v existujúcom kóde,"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:44:35+00:00"
     },
     {
@@ -20989,7 +21861,8 @@
       "specialization": "Data/BI/ML",
       "required_skills": [
         "SQL",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "Power BI"
@@ -20997,6 +21870,7 @@
       "skill_evidence": {
         "SQL": "Expertná znalosť SQL je nevyhnutná – tvorba komplexných dopytov, prepájanie dát a optimalizácia ich spracovania",
         "English": "Anglický jazyk – úroveň B2",
+        "Communication": "Schopnosť zrozumiteľne komunikovať s biznisovými aj technickými tímami a vysvetliť výsledky analýz",
         "Power BI": "Znalosť Power BI a skúsenosti s tvorbou reportov a vizualizáciou dát"
       },
       "min_experience_years": null,
@@ -21013,7 +21887,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:57:05+00:00",
+      "parsed_at": "2026-12-15T16:00:42+00:00",
       "skills": [
         {
           "raw": "SQL",
@@ -21054,8 +21928,20 @@
           "list": "required",
           "status": "known",
           "quote": "Anglický jazyk – úroveň B2"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Schopnosť zrozumiteľne komunikovať s biznisovými aj technickými tímami a vysvetliť výsledky analýz"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-18T15:44:39+00:00"
     },
     {
@@ -21106,7 +21992,7 @@
         "remote=false but text mentions remote/hybrid/home office"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:57:11+00:00",
+      "parsed_at": "2026-12-15T16:00:50+00:00",
       "skills": [
         {
           "raw": "Qlik Sense",
@@ -21199,6 +22085,8 @@
           "quote": "English: fluent in writing and verbal communication"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:44:42+00:00"
     },
     {
@@ -21218,7 +22106,8 @@
         "Microservices",
         "OOP",
         "NoSQL",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "FastAPI",
@@ -21236,6 +22125,7 @@
         "OOP": "Understanding of software design principles, OOP, and patterns",
         "NoSQL": "Experience with relational and NoSQL databases (e.g., PostgreSQL, MongoDB)",
         "English": "Working proficiency in English",
+        "Communication": "Excellent problem-solving, communication, and teamwork skills",
         "FastAPI": "Experience with frameworks such as FastAPI and asyncio",
         "asyncio": "Experience with frameworks such as FastAPI and asyncio",
         "Pandas": "Experience working with data frameworks, particularly Polars and Pandas",
@@ -21255,7 +22145,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:57:16+00:00",
+      "parsed_at": "2026-12-15T16:00:58+00:00",
       "skills": [
         {
           "raw": "Python",
@@ -21426,8 +22316,20 @@
           "list": "required",
           "status": "known",
           "quote": "Working proficiency in English"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Excellent problem-solving, communication, and teamwork skills"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:44:46+00:00"
     },
     {
@@ -21497,7 +22399,7 @@
         "skill not found in requirements: end-to-end testing"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:57:22+00:00",
+      "parsed_at": "2026-12-15T16:01:05+00:00",
       "skills": [
         {
           "raw": "TypeScript",
@@ -21690,6 +22592,8 @@
           "quote": "The ability to work independently on complex problems and collaborate effectively across Agile teams in Slovak and English."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-18T15:44:50+00:00"
     },
     {
@@ -21705,7 +22609,8 @@
         "CSS",
         "JavaScript",
         "GitHub",
-        "Slovak"
+        "Slovak",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
@@ -21713,7 +22618,8 @@
         "CSS": "CSS - Pokročilý",
         "JavaScript": "JavaScript - Pokročilý",
         "GitHub": "GitHub - Pokročilý",
-        "Slovak": "Slovenský jazyk - Pokročilý (C1)"
+        "Slovak": "Slovenský jazyk - Pokročilý (C1)",
+        "Communication": "Komunikačné zručnosti a orientácia na detail"
       },
       "min_experience_years": 1,
       "education": "secondary",
@@ -21729,7 +22635,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:57:26+00:00",
+      "parsed_at": "2026-12-15T16:01:12+00:00",
       "skills": [
         {
           "raw": "HTML",
@@ -21780,8 +22686,20 @@
           "list": "required",
           "status": "known",
           "quote": "Slovenský jazyk - Pokročilý (C1)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Komunikačné zručnosti a orientácia na detail"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-18T15:44:54+00:00"
     },
     {
@@ -21797,7 +22715,8 @@
         "Python",
         "Power BI",
         "English",
-        "Slovak"
+        "Slovak",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "SAP",
@@ -21811,6 +22730,7 @@
         "Power BI": "Dobrú znalosť Power BI a pokročilú prácu v MS Exceli.",
         "English": "Anglický jazyk - Stredne pokročilý (B2)",
         "Slovak": "Plynulú znalosť slovenského jazyka a angličtinu minimálne na úrovni B2.",
+        "Communication": "Dobré komunikačné a tímové schopnosti.",
         "SAP": "Výhodou je znalosť výrobných alebo automobilových procesov a systémov SAP či MES.",
         "MES": "Výhodou je znalosť výrobných alebo automobilových procesov a systémov SAP či MES.",
         "Azure": "Skúsenosti s cloudovými službami; výhodou je Microsoft Azure",
@@ -21832,7 +22752,7 @@
         "skill not found in requirements: MS Excel"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:57:32+00:00",
+      "parsed_at": "2026-12-15T16:01:19+00:00",
       "skills": [
         {
           "raw": "SQL",
@@ -21923,8 +22843,20 @@
           "list": "nice",
           "status": "known",
           "quote": "Znalosť nemčiny je výhodou."
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Dobré komunikačné a tímové schopnosti."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:44:58+00:00"
     },
     {
@@ -21938,24 +22870,23 @@
       "required_skills": [
         "Ansible",
         "Kubernetes",
+        "OpenShift",
         "Rancher",
+        "VMware",
         "Proxmox",
         "Active Directory",
+        "Microsoft 365",
         "Terraform",
         "CI/CD",
         "ITIL",
         "Linux",
-        "DevOps",
-        "Patch management",
         "Change management",
         "Data Lake",
         "MLOps",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
-        "OpenShift",
-        "VMware",
-        "Microsoft 365",
         "Monitoring",
         "Prometheus",
         "Grafana",
@@ -21979,24 +22910,23 @@
         "CRM"
       ],
       "skill_evidence": {
-        "Ansible": "Rozvíjanie Infrastructure as Code (napr. Ansible) a GitOps pre Kubernetes/OpenShift/Rancher (Ansible, Argo CD)",
-        "Kubernetes": "… ktorej tieto služby stoja - privátny cloud na VMware a OpenStacku, kontajnerové platformy Kubernetes a OpenShift a enterprise IT vrátane Active Directory a Microsoft 365 tenantu. …",
-        "Rancher": "Zodpovednosť za dostupnosť a výkon privátneho cloudu (VMware, OpenStack,Proxmox), Kubernetes/OpenShift/Rancher platforiem a enterprise IT (Active Directory, Microsoft 365 tenant)",
-        "Proxmox": "Zodpovednosť za dostupnosť a výkon privátneho cloudu (VMware, OpenStack,Proxmox), Kubernetes/OpenShift/Rancher platforiem a enterprise IT (Active Directory, Microsoft 365 tenant)",
-        "Active Directory": "… VMware a OpenStacku, kontajnerové platformy Kubernetes a OpenShift a enterprise IT vrátane Active Directory a Microsoft 365 tenantu. V najbližšom roku chceme prevádzku stabilizovať a výrazne …",
+        "Ansible": "Skúsenosť so zavádzaním automatizácie (Ansible, Terraform, CI/CD alebo podobné)",
+        "Kubernetes": "Praktické skúsenosti s Kubernetes alebo OpenShift/Rancher v produkcii",
+        "OpenShift": "Praktické skúsenosti s Kubernetes alebo OpenShift/Rancher v produkcii",
+        "Rancher": "Praktické skúsenosti s Kubernetes alebo OpenShift/Rancher v produkcii",
+        "VMware": "Znalosti virtualizácie a privátneho cloudu (VMware, Proxmox)",
+        "Proxmox": "Znalosti virtualizácie a privátneho cloudu (VMware, Proxmox)",
+        "Active Directory": "Skúsenosti so správou Active Directory a Microsoft 365 / Entra ID",
+        "Microsoft 365": "Skúsenosti so správou Active Directory a Microsoft 365 / Entra ID",
         "Terraform": "Skúsenosť so zavádzaním automatizácie (Ansible, Terraform, CI/CD alebo podobné)",
         "CI/CD": "Skúsenosť so zavádzaním automatizácie (Ansible, Terraform, CI/CD alebo podobné)",
         "ITIL": "Znalosť ITIL procesov (incident, problem, change management)",
         "Linux": "Pokročilú znalosť administrácie Linux serverov, sietí a zálohovania",
-        "DevOps": "Automatizácia a DevOps:",
-        "Patch management": "Spolupráca s bezpečnostným tímom na plnení NIS2, zákona o kybernetickej bezpečnosti a ISO 27001; patch management a príprava na audity",
-        "Change management": "Nastavenie a riadenie prevádzkových procesov: incident, problem a change management vrátane root-cause analýz",
+        "Change management": "Znalosť ITIL procesov (incident, problem, change management)",
         "Data Lake": "Prehľad o dátových a AI platformách (data lake/warehouse, dátové pipelines, MLOps) a skúsenosť s ich prevádzkou alebo budovaním",
         "MLOps": "Prehľad o dátových a AI platformách (data lake/warehouse, dátové pipelines, MLOps) a skúsenosť s ich prevádzkou alebo budovaním",
         "English": "Aktívna znalosť slovenského a anglického jazyka na úrovni minimálne B2",
-        "OpenShift": "Certifikácie: VMware VCP, CKA, Red Hat OpenShift, Microsoft 365 Administrator",
-        "VMware": "Certifikácie: VMware VCP, CKA, Red Hat OpenShift, Microsoft 365 Administrator",
-        "Microsoft 365": "Certifikácie: VMware VCP, CKA, Red Hat OpenShift, Microsoft 365 Administrator",
+        "Communication": "Dobré komunikačné schopnosti a tímová spolupráca",
         "Monitoring": "Monitoring a observability (Prometheus, Grafana, Zabbix, ELK)",
         "Prometheus": "Monitoring a observability (Prometheus, Grafana, Zabbix, ELK)",
         "Grafana": "Monitoring a observability (Prometheus, Grafana, Zabbix, ELK)",
@@ -22029,10 +22959,12 @@
       "source_url": "https://www.profesia.sk/praca/o2-slovakia/O5392042",
       "site": "profesia",
       "id": "5392042",
-      "confidence": 0.1,
+      "confidence": 0.0,
       "low_confidence": true,
       "quality_issues": [
+        "skill not found in requirements: DevOps",
         "skill not found in requirements: Automation",
+        "skill not found in requirements: Patch Management",
         "skill not found in requirements: Incident Management",
         "skill not found in requirements: Problem Management",
         "skill not found in requirements: Virtualization",
@@ -22040,7 +22972,7 @@
         "skill not found in requirements: Telecom"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:57:42+00:00",
+      "parsed_at": "2026-12-15T16:25:22+00:00",
       "skills": [
         {
           "raw": "Ansible",
@@ -22050,7 +22982,7 @@
           "esco_uri": null,
           "list": "required",
           "status": "known",
-          "quote": "Rozvíjanie Infrastructure as Code (napr. Ansible) a GitOps pre Kubernetes/OpenShift/Rancher (Ansible, Argo CD)"
+          "quote": "Skúsenosť so zavádzaním automatizácie (Ansible, Terraform, CI/CD alebo podobné)"
         },
         {
           "raw": "Kubernetes",
@@ -22060,7 +22992,7 @@
           "esco_uri": null,
           "list": "required",
           "status": "known",
-          "quote": "… ktorej tieto služby stoja - privátny cloud na VMware a OpenStacku, kontajnerové platformy Kubernetes a OpenShift a enterprise IT vrátane Active Directory a Microsoft 365 tenantu. …"
+          "quote": "Praktické skúsenosti s Kubernetes alebo OpenShift/Rancher v produkcii"
         },
         {
           "raw": "OpenShift",
@@ -22068,9 +23000,9 @@
           "type": "technology",
           "parent": "Kubernetes",
           "esco_uri": null,
-          "list": "nice",
+          "list": "required",
           "status": "known",
-          "quote": "Certifikácie: VMware VCP, CKA, Red Hat OpenShift, Microsoft 365 Administrator"
+          "quote": "Praktické skúsenosti s Kubernetes alebo OpenShift/Rancher v produkcii"
         },
         {
           "raw": "Rancher",
@@ -22080,7 +23012,7 @@
           "esco_uri": null,
           "list": "required",
           "status": "known",
-          "quote": "Zodpovednosť za dostupnosť a výkon privátneho cloudu (VMware, OpenStack,Proxmox), Kubernetes/OpenShift/Rancher platforiem a enterprise IT (Active Directory, Microsoft 365 tenant)"
+          "quote": "Praktické skúsenosti s Kubernetes alebo OpenShift/Rancher v produkcii"
         },
         {
           "raw": "VMware",
@@ -22088,9 +23020,9 @@
           "type": "technology",
           "parent": "Virtualization",
           "esco_uri": null,
-          "list": "nice",
+          "list": "required",
           "status": "known",
-          "quote": "Certifikácie: VMware VCP, CKA, Red Hat OpenShift, Microsoft 365 Administrator"
+          "quote": "Znalosti virtualizácie a privátneho cloudu (VMware, Proxmox)"
         },
         {
           "raw": "Proxmox",
@@ -22100,7 +23032,7 @@
           "esco_uri": null,
           "list": "required",
           "status": "unknown",
-          "quote": "Zodpovednosť za dostupnosť a výkon privátneho cloudu (VMware, OpenStack,Proxmox), Kubernetes/OpenShift/Rancher platforiem a enterprise IT (Active Directory, Microsoft 365 tenant)"
+          "quote": "Znalosti virtualizácie a privátneho cloudu (VMware, Proxmox)"
         },
         {
           "raw": "Active Directory",
@@ -22110,7 +23042,7 @@
           "esco_uri": null,
           "list": "required",
           "status": "known",
-          "quote": "… VMware a OpenStacku, kontajnerové platformy Kubernetes a OpenShift a enterprise IT vrátane Active Directory a Microsoft 365 tenantu. V najbližšom roku chceme prevádzku stabilizovať a výrazne …"
+          "quote": "Skúsenosti so správou Active Directory a Microsoft 365 / Entra ID"
         },
         {
           "raw": "Microsoft 365",
@@ -22118,9 +23050,9 @@
           "type": "technology",
           "parent": null,
           "esco_uri": null,
-          "list": "nice",
+          "list": "required",
           "status": "known",
-          "quote": "Certifikácie: VMware VCP, CKA, Red Hat OpenShift, Microsoft 365 Administrator"
+          "quote": "Skúsenosti so správou Active Directory a Microsoft 365 / Entra ID"
         },
         {
           "raw": "Terraform",
@@ -22213,26 +23145,6 @@
           "quote": "Monitoring a observability (Prometheus, Grafana, Zabbix, ELK)"
         },
         {
-          "raw": "DevOps",
-          "canonical": "DevOps",
-          "type": "method",
-          "parent": null,
-          "esco_uri": null,
-          "list": "required",
-          "status": "known",
-          "quote": "Automatizácia a DevOps:"
-        },
-        {
-          "raw": "Patch Management",
-          "canonical": "Patch management",
-          "type": "method",
-          "parent": null,
-          "esco_uri": null,
-          "list": "required",
-          "status": "known",
-          "quote": "Spolupráca s bezpečnostným tímom na plnení NIS2, zákona o kybernetickej bezpečnosti a ISO 27001; patch management a príprava na audity"
-        },
-        {
           "raw": "Change Management",
           "canonical": "Change management",
           "type": "method",
@@ -22240,7 +23152,7 @@
           "esco_uri": null,
           "list": "required",
           "status": "known",
-          "quote": "Nastavenie a riadenie prevádzkových procesov: incident, problem a change management vrátane root-cause analýz"
+          "quote": "Znalosť ITIL procesov (incident, problem, change management)"
         },
         {
           "raw": "Data Lake",
@@ -22431,8 +23343,20 @@
           "list": "required",
           "status": "known",
           "quote": "Aktívna znalosť slovenského a anglického jazyka na úrovni minimálne B2"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Dobré komunikačné schopnosti a tímová spolupráca"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:45:02+00:00"
     },
     {
@@ -22502,7 +23426,7 @@
         "remote=false but text mentions remote/hybrid/home office"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:57:48+00:00",
+      "parsed_at": "2026-12-15T16:01:41+00:00",
       "skills": [
         {
           "raw": "manual testing",
@@ -22685,6 +23609,8 @@
           "quote": "English - Upper intermediate (B2) and Slovak - Advanced (C1)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:45:06+00:00"
     },
     {
@@ -22703,7 +23629,8 @@
         "PowerShell",
         "MES",
         "globálne myslenie",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [],
       "skill_evidence": {
@@ -22714,7 +23641,8 @@
         "PowerShell": "Powershell",
         "MES": "Skúsenosti s riešeniami MES",
         "globálne myslenie": "Globálne myslenie",
-        "English": "Výučba anglického jazyka"
+        "English": "Výučba anglického jazyka",
+        "Communication": "Vynikajúce komunikačné a prezentačné schopnosti"
       },
       "min_experience_years": null,
       "education": "master",
@@ -22733,7 +23661,7 @@
         "remote=false but text mentions remote/hybrid/home office"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:57:54+00:00",
+      "parsed_at": "2026-12-15T16:01:50+00:00",
       "skills": [
         {
           "raw": "cloud",
@@ -22814,8 +23742,20 @@
           "list": "required",
           "status": "known",
           "quote": "Výučba anglického jazyka"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Vynikajúce komunikačné a prezentačné schopnosti"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-18T15:45:10+00:00"
     },
     {
@@ -22832,7 +23772,8 @@
         "Sales Orders",
         "Returns Management",
         "SAP ECC",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "German"
@@ -22844,6 +23785,7 @@
         "Returns Management": "Returns Management",
         "SAP ECC": "Familiarity with SAP S/4HANA Public Cloud is preferred; experience with SAP ECC or S/4HANA Private Cloud is also beneficial.",
         "English": "Business fluent in English (written and verbal), German is an advantage.",
+        "Communication": "Strong communication and interpersonal skills with the ability to work effectively with business and technical stakeholders.",
         "German": "Business fluent in English (written and verbal), German is an advantage."
       },
       "min_experience_years": 2,
@@ -22862,7 +23804,7 @@
         "skill not found in requirements: Fit-to-Standard workshops"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:58:01+00:00",
+      "parsed_at": "2026-12-15T16:01:59+00:00",
       "skills": [
         {
           "raw": "SAP",
@@ -22933,8 +23875,20 @@
           "list": "nice",
           "status": "known",
           "quote": "Business fluent in English (written and verbal), German is an advantage."
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Strong communication and interpersonal skills with the ability to work effectively with business and technical stakeholders."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:45:14+00:00"
     },
     {
@@ -23000,7 +23954,7 @@
         "skill not found in requirements: SAP SD"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:58:09+00:00",
+      "parsed_at": "2026-12-15T16:02:11+00:00",
       "skills": [
         {
           "raw": "SAP",
@@ -23163,6 +24117,8 @@
           "quote": "Business fluent in English (written and verbal). German is an advantage."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:45:21+00:00"
     },
     {
@@ -23182,7 +24138,8 @@
         "Bank Accounting",
         "Cash Management",
         "Scrum",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "German"
@@ -23197,6 +24154,7 @@
         "Cash Management": "Bank Accounting and Cash Management",
         "Scrum": "Experience with SAP Activate methodology and Agile delivery approaches.",
         "English": "Business fluent in English (written and verbal).",
+        "Communication": "Strong communication, presentation, stakeholder management, and consulting skills with the ability to engage effectively with both business and IT audiences.",
         "German": "German language skills are a strong advantage but not mandatory."
       },
       "min_experience_years": 4,
@@ -23218,7 +24176,7 @@
         "skill not found in requirements: SAP ECC"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:58:16+00:00",
+      "parsed_at": "2026-12-15T16:02:22+00:00",
       "skills": [
         {
           "raw": "SAP S/4HANA",
@@ -23319,8 +24277,20 @@
           "list": "nice",
           "status": "known",
           "quote": "German language skills are a strong advantage but not mandatory."
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Strong communication, presentation, stakeholder management, and consulting skills with the ability to engage effectively with both business and IT audiences."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-18T15:45:25+00:00"
     },
     {
@@ -23334,7 +24304,8 @@
       "required_skills": [
         "SAP PP",
         "SAP MM",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "SAP S/4HANA"
@@ -23343,6 +24314,7 @@
         "SAP PP": "Good knowledge of SAP PP processes and functionalities",
         "SAP MM": "Familiarity with SAP MM and the integration of manufacturing, logistics, and procurement processes",
         "English": "Active knowledge of English for working in an international environment",
+        "Communication": "Good communication and presentation skills",
         "SAP S/4HANA": "Experience with SAP S/4HANA is an advantage"
       },
       "min_experience_years": 3,
@@ -23359,7 +24331,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:58:22+00:00",
+      "parsed_at": "2026-12-15T16:02:29+00:00",
       "skills": [
         {
           "raw": "SAP S/4HANA",
@@ -23410,8 +24382,20 @@
           "list": "required",
           "status": "known",
           "quote": "Active knowledge of English for working in an international environment"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Good communication and presentation skills"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:45:28+00:00"
     },
     {
@@ -23424,7 +24408,8 @@
       "specialization": "Support",
       "required_skills": [
         "English",
-        "Slovak"
+        "Slovak",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "Power BI"
@@ -23432,6 +24417,7 @@
       "skill_evidence": {
         "English": "Anglický jazyk - Stredne pokročilý (B2) a Slovenský jazyk - Expert (C2)",
         "Slovak": "Anglický jazyk - Stredne pokročilý (B2) a Slovenský jazyk - Expert (C2)",
+        "Communication": "výborné komunikačné a prezentačné zručnosti",
         "Power BI": "Power BI – výhodou"
       },
       "min_experience_years": null,
@@ -23448,7 +24434,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:58:28+00:00",
+      "parsed_at": "2026-12-15T16:02:39+00:00",
       "skills": [
         {
           "raw": "Power BI – výhodou",
@@ -23479,8 +24465,20 @@
           "list": "required",
           "status": "known",
           "quote": "Anglický jazyk - Stredne pokročilý (B2) a Slovenský jazyk - Expert (C2)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "výborné komunikačné a prezentačné zručnosti"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-18T15:45:32+00:00"
     },
     {
@@ -23535,7 +24533,7 @@
         "text looks like it contains a salary, but none extracted"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:58:37+00:00",
+      "parsed_at": "2026-12-15T16:02:51+00:00",
       "skills": [
         {
           "raw": "Active Directory",
@@ -23618,6 +24616,8 @@
           "quote": "Anglický jazyk - Stredne pokročilý (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-18T15:45:37+00:00"
     },
     {
@@ -23683,7 +24683,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:58:43+00:00",
+      "parsed_at": "2026-12-15T16:03:00+00:00",
       "skills": [
         {
           "raw": "Linux",
@@ -23866,6 +24866,8 @@
           "quote": "Anglický jazyk - Stredne pokročilý (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:45:40+00:00"
     },
     {
@@ -23908,7 +24910,7 @@
         "remote=false but text mentions remote/hybrid/home office"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:58:49+00:00",
+      "parsed_at": "2026-12-15T16:03:08+00:00",
       "skills": [
         {
           "raw": "communication",
@@ -23961,6 +24963,8 @@
           "quote": "Slovenský jazyk - Expert (C2) a Anglický jazyk - Mierne pokročilý (B1)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-18T15:45:44+00:00"
     },
     {
@@ -23976,7 +24980,8 @@
         "Power Automate",
         "Microsoft Copilot",
         "ChatGPT Enterprise",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "Python",
@@ -23994,6 +24999,7 @@
         "Microsoft Copilot": "Curiosity and willingness to learn Microsoft 365 tools such as Power BI, Power Automate, and Microsoft Copilot, as well as ChatGPT Enterprise.",
         "ChatGPT Enterprise": "Curiosity and willingness to learn Microsoft 365 tools such as Power BI, Power Automate, and Microsoft Copilot, as well as ChatGPT Enterprise.",
         "English": "Trainee with English - Finance Data Analyst",
+        "Communication": "Clear communication skills and confidence working with both business and technical colleagues.",
         "Python": "Experience using AI assistants or an interest in applying AI to everyday business activities. Basic familiarity with Python and SQL, and experience working with data from systems such as SAP or CRM platforms.",
         "SQL": "Experience using AI assistants or an interest in applying AI to everyday business activities. Basic familiarity with Python and SQL, and experience working with data from systems such as SAP or CRM platforms.",
         "SAP": "Experience using AI assistants or an interest in applying AI to everyday business activities. Basic familiarity with Python and SQL, and experience working with data from systems such as SAP or CRM platforms.",
@@ -24019,7 +25025,7 @@
         "text looks like it contains a salary, but none extracted"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T20:30:47+00:00",
+      "parsed_at": "2026-12-15T16:03:15+00:00",
       "skills": [
         {
           "raw": "Power BI",
@@ -24150,8 +25156,20 @@
           "list": "required",
           "status": "known",
           "quote": "Trainee with English - Finance Data Analyst"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Clear communication skills and confidence working with both business and technical colleagues."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-18T15:45:48+00:00"
     },
     {
@@ -24168,7 +25186,8 @@
         "SSL VPNs",
         "Firewalls",
         "next-generation firewalls",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "German"
@@ -24180,6 +25199,7 @@
         "Firewalls": "Firewalls and next-generation firewalls",
         "next-generation firewalls": "Firewalls and next-generation firewalls",
         "English": "Have an upper intermediate (B2) level of English, with German language skills being advantageous",
+        "Communication": "Communicate effectively and clearly",
         "German": "Have an upper intermediate (B2) level of English, with German language skills being advantageous"
       },
       "min_experience_years": 2,
@@ -24196,7 +25216,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:59:00+00:00",
+      "parsed_at": "2026-12-15T16:03:23+00:00",
       "skills": [
         {
           "raw": "CCNA",
@@ -24267,8 +25287,20 @@
           "list": "nice",
           "status": "known",
           "quote": "Have an upper intermediate (B2) level of English, with German language skills being advantageous"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Communicate effectively and clearly"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:45:51+00:00"
     },
     {
@@ -24302,7 +25334,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:59:21+00:00",
+      "parsed_at": "2026-12-15T16:03:53+00:00",
       "skills": [
         {
           "raw": "Komunikatívnosť",
@@ -24325,6 +25357,8 @@
           "quote": "Anglický jazyk na komunikatívnej úrovni."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:45:58+00:00"
     },
     {
@@ -24368,7 +25402,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:59:26+00:00",
+      "parsed_at": "2026-12-15T16:03:59+00:00",
       "skills": [
         {
           "raw": "TypeScript",
@@ -24441,6 +25475,8 @@
           "quote": "English - Upper intermediate (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-18T15:46:01+00:00"
     },
     {
@@ -24482,7 +25518,7 @@
         "skill not found in requirements: Technické myslenie"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:59:33+00:00",
+      "parsed_at": "2026-12-15T16:04:08+00:00",
       "skills": [
         {
           "raw": "Robotik",
@@ -24515,6 +25551,8 @@
           "quote": "Anglický jazyk - Mierne pokročilý (B1)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:46:05+00:00"
     },
     {
@@ -24534,7 +25572,8 @@
         "Excel",
         "Google Sheets",
         "English",
-        "Slovak"
+        "Slovak",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "3D",
@@ -24550,6 +25589,7 @@
         "Google Sheets": "Nástroje: Productive, Asana, Jira, Harvest, Float a podobne; Excel / Google Sheets na pokročilej úrovni",
         "English": "Jazyky: slovenčina alebo čeština, angličtina aspoň pasívne",
         "Slovak": "Jazyky: slovenčina alebo čeština, angličtina aspoň pasívne",
+        "Communication": "Prirodzená autorita a schopnosť komunikovať s rôznymi tímami",
         "3D": "Výhodou je skúsenosť s 3D, VR alebo webovou produkciou",
         "VR": "Výhodou je skúsenosť s 3D, VR alebo webovou produkciou"
       },
@@ -24569,7 +25609,7 @@
         "skill not found in requirements: web production"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:59:38+00:00",
+      "parsed_at": "2026-12-15T16:04:14+00:00",
       "skills": [
         {
           "raw": "Productive",
@@ -24680,8 +25720,20 @@
           "list": "required",
           "status": "known",
           "quote": "Jazyky: slovenčina alebo čeština, angličtina aspoň pasívne"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Prirodzená autorita a schopnosť komunikovať s rôznymi tímami"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:46:10+00:00"
     },
     {
@@ -24722,7 +25774,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:59:42+00:00",
+      "parsed_at": "2026-12-15T16:04:20+00:00",
       "skills": [
         {
           "raw": "Scrum",
@@ -24785,6 +25837,8 @@
           "quote": "Jazyky: slovenčina alebo čeština, angličtina aktívne"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-18T15:46:13+00:00"
     },
     {
@@ -24816,7 +25870,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:59:48+00:00",
+      "parsed_at": "2026-12-15T16:04:27+00:00",
       "skills": [
         {
           "raw": "Slovak",
@@ -24829,6 +25883,8 @@
           "quote": "Slovenský jazyk - Pokročilý (C1)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:46:16+00:00"
     },
     {
@@ -24885,7 +25941,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:59:56+00:00",
+      "parsed_at": "2026-12-15T16:04:39+00:00",
       "skills": [
         {
           "raw": "PLC",
@@ -25018,6 +26074,8 @@
           "quote": "Anglický jazyk - Mierne pokročilý (B1)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:46:20+00:00"
     },
     {
@@ -25100,7 +26158,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T17:00:04+00:00",
+      "parsed_at": "2026-12-15T16:04:49+00:00",
       "skills": [
         {
           "raw": "Python",
@@ -25363,6 +26421,8 @@
           "quote": "German language skills."
         }
       ],
+      "ai_focus": true,
+      "seniority_source": "title",
       "scraped_at": "2026-11-18T15:46:23+00:00"
     },
     {
@@ -25410,7 +26470,7 @@
         "skill not found in requirements: kľúčový používateľ"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T17:00:12+00:00",
+      "parsed_at": "2026-12-15T16:05:00+00:00",
       "skills": [
         {
           "raw": "ERP",
@@ -25453,6 +26513,8 @@
           "quote": "Slovenský jazyk - Expert (C2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:46:27+00:00"
     },
     {
@@ -25502,7 +26564,7 @@
         "skill not found in requirements: školenie používateľov"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T17:00:19+00:00",
+      "parsed_at": "2026-12-15T16:05:11+00:00",
       "skills": [
         {
           "raw": "ERP",
@@ -25615,6 +26677,8 @@
           "quote": "Slovenský jazyk - Expert (C2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:46:31+00:00"
     },
     {
@@ -25667,7 +26731,7 @@
         "skill not found in requirements: Git"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T17:00:25+00:00",
+      "parsed_at": "2026-12-15T16:05:18+00:00",
       "skills": [
         {
           "raw": "SQL",
@@ -25770,6 +26834,8 @@
           "quote": "nebojí sa pýtať, navrhovať a prevziať zodpovednosť za riešenie. Výhodou sú skúsenosti s DWH, Pythonom, Gitom alebo modernými dátovými technológiami. Náš stack SQL | Oracle | …"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:46:39+00:00"
     },
     {
@@ -25830,7 +26896,7 @@
         "skill not found in requirements: network segmentation"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T17:00:32+00:00",
+      "parsed_at": "2026-12-15T16:05:28+00:00",
       "skills": [
         {
           "raw": "SCADA",
@@ -25963,6 +27029,8 @@
           "quote": "komunikatívna znalosť anglického jazyka"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:46:43+00:00"
     },
     {
@@ -26025,7 +27093,7 @@
         "skill not found in requirements: OT security"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T17:00:39+00:00",
+      "parsed_at": "2026-12-15T16:05:38+00:00",
       "skills": [
         {
           "raw": "SCADA",
@@ -26178,6 +27246,8 @@
           "quote": "komunikatívna znalosť anglického jazyka"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:46:47+00:00"
     },
     {
@@ -26222,7 +27292,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T17:00:44+00:00",
+      "parsed_at": "2026-12-15T16:05:45+00:00",
       "skills": [
         {
           "raw": "Excel",
@@ -26295,6 +27365,8 @@
           "quote": "Fluent spoken and written English (min. B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-18T15:46:50+00:00"
     },
     {
@@ -26310,7 +27382,8 @@
         "FDMEE",
         "Smart View",
         "Excel",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "SQL",
@@ -26324,6 +27397,7 @@
         "Smart View": "1-3 years experience with HFM, FDMEE and Smart View - Accounting/Finance or IT Background",
         "Excel": "Advanced skill with Microsoft Excel and other Microsoft Office programs",
         "English": "English - Advanced (C1)",
+        "Communication": "Excellent communication and analytical skills, ability to prioritize and multi task",
         "SQL": "Experience with Visual Basic and SQL scripting",
         "Visual Basic": "Experience with Visual Basic and SQL scripting",
         "Word": "Intermediate to advanced skills with Microsoft Word, Excel and Access",
@@ -26343,7 +27417,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T17:00:50+00:00",
+      "parsed_at": "2026-12-15T16:05:54+00:00",
       "skills": [
         {
           "raw": "HFM",
@@ -26434,8 +27508,20 @@
           "list": "required",
           "status": "known",
           "quote": "English - Advanced (C1)"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Excellent communication and analytical skills, ability to prioritize and multi task"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-18T15:46:54+00:00"
     },
     {
@@ -26454,7 +27540,8 @@
         "Virtualization technologies",
         "Project management",
         "Quality Management",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "German"
@@ -26468,6 +27555,7 @@
         "Project management": "Have experience in Project Management",
         "Quality Management": "Have experience with Quality Management processes",
         "English": "Conduct customer workshops (in German and English) to understand business, operational, and technical requirements.",
+        "Communication": "Possess strong communication, analytical thinking, presentation, and negotiation skills, and thrive in a collaborative team environment",
         "German": "German language is an advantage"
       },
       "min_experience_years": 6,
@@ -26484,7 +27572,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T17:00:55+00:00",
+      "parsed_at": "2026-12-15T16:06:01+00:00",
       "skills": [
         {
           "raw": "Operating Systems",
@@ -26575,8 +27663,20 @@
           "list": "nice",
           "status": "known",
           "quote": "German language is an advantage"
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Possess strong communication, analytical thinking, presentation, and negotiation skills, and thrive in a collaborative team environment"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-18T15:46:57+00:00"
     },
     {
@@ -26604,7 +27704,8 @@
         "Project management",
         "Leadership",
         "Quality management",
-        "English"
+        "English",
+        "Communication"
       ],
       "nice_to_have_skills": [
         "German"
@@ -26627,6 +27728,7 @@
         "Leadership": "Leadership skills- Basic",
         "Quality management": "Quality management- Intermediate",
         "English": "Speak English at B2 level, German is an advantage.",
+        "Communication": "Good communication skills, analytical thinking, team cooperation, presentation skills, negotiation skills",
         "German": "Speak English at B2 level, German is an advantage."
       },
       "min_experience_years": null,
@@ -26643,7 +27745,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T17:01:01+00:00",
+      "parsed_at": "2026-12-15T16:06:09+00:00",
       "skills": [
         {
           "raw": "Kubernetes",
@@ -26824,8 +27926,20 @@
           "list": "nice",
           "status": "known",
           "quote": "Speak English at B2 level, German is an advantage."
+        },
+        {
+          "raw": "Communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Good communication skills, analytical thinking, team cooperation, presentation skills, negotiation skills"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-18T15:47:01+00:00"
     },
     {
@@ -26866,7 +27980,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T17:01:07+00:00",
+      "parsed_at": "2026-12-15T16:06:18+00:00",
       "skills": [
         {
           "raw": "C",
@@ -26919,6 +28033,8 @@
           "quote": "Anglický jazyk - Stredne pokročilý (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": null,
       "scraped_at": "2026-11-18T15:47:05+00:00"
     },
     {
@@ -26933,38 +28049,37 @@
         "JavaScript",
         "Java",
         "SQL",
+        "Scrum",
+        "Communication",
+        "Stakeholder management",
         "UiPath",
         "RPA",
         "AI",
         "Jira",
-        "Scrum",
         "Mentoring",
         "English"
       ],
-      "nice_to_have_skills": [
-        "Product Owner",
-        "Project management"
-      ],
+      "nice_to_have_skills": [],
       "skill_evidence": {
         "JavaScript": "Knowledge of JavaScript, Java, SQL or similar technologies.",
         "Java": "Knowledge of JavaScript, Java, SQL or similar technologies.",
         "SQL": "Knowledge of JavaScript, Java, SQL or similar technologies.",
+        "Scrum": "Experience working in Agile/Scrum environments and understanding of the software development lifecycle.",
+        "Communication": "You take ownership, communicate confidently and are comfortable working with different stakeholders. You enjoy hands-on technical …",
+        "Stakeholder management": "… work but are also interested in developing your capabilities in project delivery, stakeholder management and leadership.",
         "UiPath": "Experience with UiPath, RPA, AI or other automation technologies.",
         "RPA": "Experience with UiPath, RPA, AI or other automation technologies.",
         "AI": "Experience with UiPath, RPA, AI or other automation technologies.",
         "Jira": "Experience with JIRA and Agile delivery tools.",
-        "Scrum": "Experience working in Agile/Scrum environments and understanding of the software development lifecycle.",
         "Mentoring": "Experience mentoring colleagues or taking informal leadership responsibilities.",
-        "English": "English - Upper intermediate (B2)",
-        "Product Owner": "Relevant Agile, Product Owner or Project Management certification is an advantage",
-        "Project management": "Relevant Agile, Product Owner or Project Management certification is an advantage"
+        "English": "English - Upper intermediate (B2)"
       },
       "min_experience_years": 5,
       "education": "bachelor",
       "salary_min": 2100,
       "salary_max": 3400,
       "salary_currency": "EUR",
-      "summary": "As an Automation Engineer within the Underwriting Solutions Centre at Swiss Re, you will design, develop and test automated underwriting solutions within Magnum – Swiss Re's automated underwriting platform used by clients globally. You will work across requirements analysis, development, testing and implementation, and take ownership of delivery activities, coordinate stakeholders and contribute to cross-functional projects.",
+      "summary": "As an Automation Engineer within the Underwriting Solutions Centre at Swiss Re, you will design, develop and test automated underwriting solutions within Magnum – Swiss Re's automated underwriting platform used by clients globally. You will be a hands-on member of the development team, working across requirements analysis, development, testing and implementation, and will have opportunities to take ownership of delivery activities, coordinate stakeholders and contribute to cross-functional projects.",
       "language": "en",
       "source_url": "https://www.profesia.sk/praca/swiss-re/O5367495",
       "site": "profesia",
@@ -26973,7 +28088,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T17:01:13+00:00",
+      "parsed_at": "2026-12-15T16:25:30+00:00",
       "skills": [
         {
           "raw": "JavaScript",
@@ -27004,6 +28119,46 @@
           "list": "required",
           "status": "known",
           "quote": "Knowledge of JavaScript, Java, SQL or similar technologies."
+        },
+        {
+          "raw": "Agile",
+          "canonical": "Scrum",
+          "type": "method",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Experience working in Agile/Scrum environments and understanding of the software development lifecycle."
+        },
+        {
+          "raw": "Scrum",
+          "canonical": "Scrum",
+          "type": "method",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "Experience working in Agile/Scrum environments and understanding of the software development lifecycle."
+        },
+        {
+          "raw": "communication",
+          "canonical": "Communication",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "You take ownership, communicate confidently and are comfortable working with different stakeholders. You enjoy hands-on technical …"
+        },
+        {
+          "raw": "stakeholder management",
+          "canonical": "Stakeholder management",
+          "type": "soft_skill",
+          "parent": null,
+          "esco_uri": null,
+          "list": "required",
+          "status": "known",
+          "quote": "… work but are also interested in developing your capabilities in project delivery, stakeholder management and leadership."
         },
         {
           "raw": "UiPath",
@@ -27046,37 +28201,7 @@
           "quote": "Experience with JIRA and Agile delivery tools."
         },
         {
-          "raw": "Agile",
-          "canonical": "Scrum",
-          "type": "method",
-          "parent": null,
-          "esco_uri": null,
-          "list": "required",
-          "status": "known",
-          "quote": "Experience working in Agile/Scrum environments and understanding of the software development lifecycle."
-        },
-        {
-          "raw": "Product Owner",
-          "canonical": "Product Owner",
-          "type": null,
-          "parent": null,
-          "esco_uri": null,
-          "list": "nice",
-          "status": "unknown",
-          "quote": "Relevant Agile, Product Owner or Project Management certification is an advantage"
-        },
-        {
-          "raw": "Project Management",
-          "canonical": "Project management",
-          "type": "method",
-          "parent": null,
-          "esco_uri": null,
-          "list": "nice",
-          "status": "known",
-          "quote": "Relevant Agile, Product Owner or Project Management certification is an advantage"
-        },
-        {
-          "raw": "Mentoring",
+          "raw": "mentoring",
           "canonical": "Mentoring",
           "type": "soft_skill",
           "parent": null,
@@ -27096,6 +28221,8 @@
           "quote": "English - Upper intermediate (B2)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:47:09+00:00"
     },
     {
@@ -27145,7 +28272,7 @@
         "skill not found in requirements: OpenShift"
       ],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T17:01:18+00:00",
+      "parsed_at": "2026-12-15T16:06:34+00:00",
       "skills": [
         {
           "raw": "Linux",
@@ -27228,6 +28355,8 @@
           "quote": "Speak English C1 (German is advantage)"
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "title",
       "scraped_at": "2026-11-18T15:47:12+00:00"
     },
     {
@@ -27261,7 +28390,7 @@
       "low_confidence": false,
       "quality_issues": [],
       "model": "ollama:qwen2.5:7b",
-      "parsed_at": "2026-12-09T16:59:15+00:00",
+      "parsed_at": "2026-12-15T16:03:44+00:00",
       "skills": [
         {
           "raw": "§21",
@@ -27284,6 +28413,8 @@
           "quote": "Aspoň mierne pokročilá znalosť anglického jazyka je vítaná."
         }
       ],
+      "ai_focus": false,
+      "seniority_source": "experience",
       "scraped_at": "2026-11-18T15:45:54+00:00"
     }
   ]
