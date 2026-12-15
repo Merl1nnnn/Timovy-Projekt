@@ -103,6 +103,32 @@ def marked_nice(pattern: re.Pattern[str], line: str) -> bool:
     return False
 
 
+# ------------------------------------------------------------------ communication skills
+
+# The model rarely names them, or writes a whole sentence that is then left out as too long (gold: 26 of 27
+# postings asking for them say so in one of these ways).
+_COMMUNICATION = re.compile(
+    r"komunikacn\w* (?:a \w+ )?(?:schopnost|zrucnost)|komunikativn|"
+    r"communication\b[\w ,&/-]{0,60}?\bskills|communication (?:&|and) collaboration|skusenost\w* s komunikaciou|"
+    r"(?:schopnost|vediet|viete|ability to|able to|confidence in) (?:\w+ ){0,2}(?:komunikova|communicat)|"
+    r"communicat\w* (?:effectively|clearly)")
+# A language level, not a soft skill: "Anglický jazyk na komunikatívnej úrovni", "komunikovať v angličtine"
+_LANGUAGE_LEVEL = re.compile(r"komunikativn\w* (?:urovn|znalost)|komunikova\w* (?:v|po) (?:anglic|nemc|nemec|slovens)|"
+                             r"communicat\w* in (?:english|german|slovak)")
+
+
+def communication_requirement(lines: list[Line]) -> tuple[bool, str] | None:
+    """(required, quote) when the requirements ask for communication skills; duties and benefits do not count."""
+    hits = [line for line in lines if line.section in ("required", "nice", "other")
+            and _COMMUNICATION.search(fold(line.text)) and not _LANGUAGE_LEVEL.search(fold(line.text))]
+    if not hits:
+        return None
+    nice = [h for h in hits if h.section == "nice" or _MARKER.search(fold(h.text))]
+    demanded = [h for h in hits if h not in nice]
+    best = (demanded or nice)[0]
+    return bool(demanded), excerpt(best.text, lambda text: _COMMUNICATION.search(fold(text)) is not None)
+
+
 # ------------------------------------------------------------------ placing one skill
 
 class Placement(NamedTuple):
