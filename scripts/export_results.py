@@ -9,7 +9,7 @@ import sys
 FIELDS = ('title', 'company', 'location', 'remote', 'employment_type', 'seniority',
           'specialization', 'required_skills', 'nice_to_have_skills', 'skill_evidence', 'min_experience_years',
           'education', 'salary_min', 'salary_max', 'salary_currency', 'summary', 'language', 'source_url',
-          'site', 'id', 'confidence', 'low_confidence', 'quality_issues', 'model', 'parsed_at', 'skills')
+          'site', 'id', 'confidence', 'low_confidence', 'quality_issues', 'model', 'parsed_at', 'skills', 'ai_focus', 'seniority_source')
 SKILL_DETAIL = ('raw', 'canonical', 'type', 'parent', 'esco_uri', 'list', 'status', 'quote')
 EMAIL = re.compile(r'[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}')
 # Not right after "<digit> ", so amounts like "2 000 - 2 500 EUR" are not taken for phone numbers.

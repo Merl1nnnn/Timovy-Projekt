@@ -22,6 +22,17 @@ class ExportTests(unittest.TestCase):
             self.assertNotIn('api_key', result['jobs'][0])
             self.assertNotIn('raw_html', result['jobs'][0])
 
+    def test_role_ai_focus_and_seniority_source_are_exported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            record = {'title': 'ML engineer', 'source_url': 'http://localhost/job/1', 'specialization': 'Data/BI/ML',
+                      'ai_focus': True, 'seniority': 'senior', 'seniority_source': 'experience'}
+            source = root / 'in.jsonl'
+            source.write_text(json.dumps(record))
+            job = export(source, root / 'out.json', 'real')['jobs'][0]
+            self.assertEqual((job['specialization'], job['ai_focus'], job['seniority_source']),
+                             ('Data/BI/ML', True, 'experience'))
+
     def test_salary_amounts_are_not_redacted_as_phones(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
