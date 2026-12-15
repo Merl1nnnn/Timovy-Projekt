@@ -21,24 +21,47 @@ const SkillAnalytics = (() => {
     return [...skills.values()];
   }
 
-  function catalog(jobs) {
+  // Skill types (technology, method, domain, certification, human_language, soft_skill, generic) come from
+  // the export's per-skill detail of real postings; synthetic postings have none.
+  const skillTypeNames = ['technology', 'method', 'domain', 'certification', 'human_language', 'soft_skill', 'generic'];
+
+  function skillTypes(jobs) {
+    const types = new Map();
+    for (const job of jobs) {
+      for (const skill of Array.isArray(job.skills) ? job.skills : []) {
+        const key = keyOf(skill?.canonical);
+        if (key && skillTypeNames.includes(skill.type) && !types.has(key)) types.set(key, skill.type);
+      }
+    }
+    return types;
+  }
+
+  // types: show only these types (none = every skill, typed or not).
+  function catalog(jobs, {types = []} = {}) {
+    const known = skillTypes(jobs);
+    const wanted = new Set(types || []);
     const skills = new Map();
     for (const job of jobs) {
       for (const name of skillsOf(job)) {
         const key = keyOf(name);
-        if (!skills.has(key)) skills.set(key, {name, key, count: 0});
+        if (wanted.size && !wanted.has(known.get(key))) continue;
+        if (!skills.has(key)) skills.set(key, {name, key, count: 0, ...(known.has(key) ? {type: known.get(key)} : {})});
         skills.get(key).count++;
       }
     }
     return [...skills.values()].sort(byCount);
   }
 
-  function skillPairs(jobs, {limit = 10, selected = []} = {}) {
+  // hiddenTypes: skill types left out of pairs (languages, soft skills, generic words pair with everything);
+  // minCount: pairs seen in fewer postings are noise in a small sample.
+  function skillPairs(jobs, {limit = 10, selected = [], hiddenTypes = [], minCount = 1} = {}) {
     const names = new Map(catalog(jobs).map(skill => [skill.key, skill.name]));
+    const types = skillTypes(jobs);
+    const hidden = new Set(hiddenTypes || []);
     const selectedKeys = new Set(Array.from(selected || [], keyOf).filter(Boolean));
     const pairs = new Map();
     for (const job of jobs) {
-      const keys = skillsOf(job).map(keyOf).sort();
+      const keys = skillsOf(job).map(keyOf).filter(key => !hidden.has(types.get(key))).sort();
       for (let first = 0; first < keys.length; first++) {
         for (let second = first + 1; second < keys.length; second++) {
           const pair = [keys[first], keys[second]];
@@ -49,7 +72,7 @@ const SkillAnalytics = (() => {
         }
       }
     }
-    return [...pairs.values()].sort((a, b) => b.count - a.count ||
+    return [...pairs.values()].filter(pair => pair.count >= minCount).sort((a, b) => b.count - a.count ||
       a.keys[0].localeCompare(b.keys[0], 'en') || a.keys[1].localeCompare(b.keys[1], 'en'))
       .slice(0, Math.max(0, limit)).map(pair => ({...pair, share: pair.count / jobs.length}));
   }
@@ -92,13 +115,17 @@ const SkillAnalytics = (() => {
     ['Fullstack', /\bfull[ -]?stack\b/i]
   ];
 
+  const parserRoles = ['Support', 'Sysadmin/Network', 'ERP/CRM', 'Management/Analysis', 'Other'];
+
   function canonicalRole(value) {
     const roleKey = keyOf(value).replace(/[ -]/g, '');
     if (roleKey === 'sre') return 'DevOps';
     if (roleKey === 'machinelearning') return 'ML';
     const byKey = key => rolePatterns.find(([name]) => keyOf(name) === key)?.[0] || null;
     // The parser names role families: "DevOps/Cloud" -> DevOps, "QA/Testing" -> QA, "Data/BI/ML" -> Data.
-    return byKey(roleKey) || (roleKey.includes('/') ? byKey(roleKey.split('/')[0]) : null);
+    // Its roles without a pattern (ERP/CRM, Support, ...) keep their own name.
+    return byKey(roleKey) || (roleKey.includes('/') ? byKey(roleKey.split('/')[0]) : null) ||
+      parserRoles.find(name => keyOf(name).replace(/[ -]/g, '') === roleKey) || null;
   }
 
   function rolesOf(job) {
@@ -349,6 +376,6 @@ const SkillAnalytics = (() => {
     }));
   }
 
-  return {eligibleJobs, skillsOf, catalog, skillPairs, companyRanking, matchingJobs, rolesOf, roleOptions, filterProfile, funnel,
+  return {eligibleJobs, skillsOf, skillTypeNames, skillTypes, catalog, skillPairs, companyRanking, matchingJobs, rolesOf, roleOptions, filterProfile, funnel,
     compareOffer, compareProfiles, convertedSalary, conversionCoverage, salaryGroups, groupedSalary, summarize, dateOf, dateKind, trend};
 })();

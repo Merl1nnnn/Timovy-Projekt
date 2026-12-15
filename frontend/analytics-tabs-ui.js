@@ -49,7 +49,8 @@ function initAnalyticsTabs() {
 }
 
 function renderAnalyticsSkillPairs() {
-  const pairs = SkillAnalytics.skillPairs(analyticsJobs, {limit: 10, selected: analyticsSelected});
+  const pairs = SkillAnalytics.skillPairs(analyticsJobs, {limit: 10, selected: analyticsSelected,
+    hiddenTypes: analyticsHiddenPairTypes, minCount: analyticsPairMinPostings});
   const rows = pairs.map(pair => {
     const choose = button(pair.names.join(' + '), () => {
       analyticsSelected = [...new Set([...analyticsSelected, ...pair.keys])];
@@ -73,7 +74,7 @@ function renderAnalyticsCompanies() {
 }
 
 function renderSkillPresence() {
-  const skills = SkillAnalytics.catalog(analyticsJobs).slice(0, 10);
+  const skills = SkillAnalytics.catalog(analyticsJobs, {types: analyticsSkillType ? [analyticsSkillType] : []}).slice(0, 10);
   const counts = {required: new Map(), nice: new Map()};
   for (const job of analyticsJobs) {
     for (const [category, field] of [['required', 'required_skills'], ['nice', 'nice_to_have_skills']]) {

@@ -148,10 +148,33 @@ test('parser role families map to analytics roles', () => {
   const jobs = [
     {specialization: 'DevOps/Cloud', title: 'Platform engineer'}, {specialization: 'QA/Testing', title: 'Tester'},
     {specialization: 'Data/BI/ML', title: 'Analyst'}, {specialization: 'ERP/CRM', title: 'SAP consultant'},
-    {specialization: 'Fullstack', title: 'Developer'}
+    {specialization: 'Fullstack', title: 'Developer'}, {specialization: 'Sysadmin/Network', title: 'Admin'},
+    {specialization: 'Support', title: 'Helpdesk'}, {specialization: 'Management/Analysis', title: 'Analyst'},
+    {specialization: 'Other', title: 'Sales'}, {specialization: 'Python', title: 'Programmer'}
   ];
-  assert.deepEqual(evaluate('jobs.map(SkillAnalytics.rolesOf)', {jobs}),
-    [['DevOps'], ['QA'], ['Data'], [], ['Fullstack']]);
+  assert.deepEqual(evaluate('jobs.map(SkillAnalytics.rolesOf)', {jobs}), [['DevOps'], ['QA'], ['Data'], ['ERP/CRM'],
+    ['Fullstack'], ['Sysadmin/Network'], ['Support'], ['Management/Analysis'], ['Other'], []]);
+});
+
+test('skill types come from the per-skill detail and filter the catalog and pairs', () => {
+  const detail = (canonical, type) => ({canonical, type, raw: canonical, status: 'known'});
+  const jobs = [
+    {required_skills: ['Python', 'SQL', 'English'], nice_to_have_skills: ['Teamwork'],
+      skills: [detail('Python', 'technology'), detail('SQL', 'technology'), detail('English', 'human_language'),
+        detail('Teamwork', 'soft_skill')]},
+    {required_skills: ['Python', 'SQL', 'English'], skills: [detail('Python', 'technology'), detail('SQL', 'technology'),
+      detail('English', 'human_language')]},
+    {required_skills: ['Python', 'English', 'Brand new'], skills: [detail('Brand new', null)]}
+  ];
+  assert.deepEqual(evaluate('SkillAnalytics.catalog(jobs)', {jobs}).map(s => [s.name, s.count, s.type || null]), [
+    ['English', 3, 'human_language'], ['Python', 3, 'technology'], ['SQL', 2, 'technology'],
+    ['Brand new', 1, null], ['Teamwork', 1, 'soft_skill']]);
+  assert.deepEqual(evaluate("SkillAnalytics.catalog(jobs, {types: ['technology']}).map(s => s.name)", {jobs}),
+    ['Python', 'SQL']);
+  const pairs = "SkillAnalytics.skillPairs(jobs, {hiddenTypes: ['human_language', 'soft_skill'], minCount: 2})";
+  assert.deepEqual(evaluate(pairs, {jobs}).map(p => p.names), [['Python', 'SQL']]);
+  assert.equal(evaluate('SkillAnalytics.skillPairs(jobs, {minCount: 3})', {jobs}).length, 1);  // English + Python
+  assert.deepEqual(evaluate('SkillAnalytics.skillPairs(jobs, {minCount: 4})', {jobs}), []);
 });
 
 test('profile requires every skill and applies normalized exact role, level and location filters', () => {
