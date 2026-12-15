@@ -123,6 +123,41 @@ def test_normalize_lists_consistency() -> None:
     assert n.nice_to_have_skills == ["TypeScript"]  # duplicate of a required skill removed
 
 
+@pytest.mark.parametrize("lines, expected", [
+    ("Požiadavky:\n- dobré komunikačné schopnosti", ("required", "dobré komunikačné schopnosti")),
+    ("Requirements:\n- Excellent communication and stakeholder management skills", ("required", None)),
+    ("Requirements:\n- Ability to communicate clearly with business users", ("required", None)),
+    ("Výhodou je:\n- komunikatívnosť", ("nice", "komunikatívnosť")),
+    ("Requirements:\n- Strong communication skills are an advantage", ("nice", None)),
+    # Duties and benefits are not requirements; a network protocol is not a soft skill
+    ("Náplň práce:\n- komunikácia so zákazníkmi a dobré komunikačné schopnosti", None),
+    ("Ponúkame:\n- krátke komunikačné kanály", None),
+    ("Požiadavky:\n- sieťová komunikácia, TCP/IP", None),
+    # A language level is a language requirement
+    ("Požiadavky:\n- Anglický jazyk na komunikatívnej úrovni", None),
+    ("Požiadavky:\n- komunikatívna znalosť anglického jazyka", None),
+    ("Požiadavky:\n- Schopnosť komunikovať v angličtine pri technických diskusiách", None),
+])
+def test_communication_comes_from_the_requirements(lines: str, expected: tuple[str, str | None] | None) -> None:
+    ex = JobExtraction(**(GOOD | {"required_skills": ["Java"], "nice_to_have_skills": []}))
+    n = normalize(ex, "u", "Java\n" + lines)
+    rule = [r for r in n.skills_raw if r.raw == "Communication"]
+    if expected is None:
+        assert "Communication" not in n.required_skills + n.nice_to_have_skills and not rule
+        return
+    listed, quote = expected
+    assert "Communication" in (n.required_skills if listed == "required" else n.nice_to_have_skills)
+    assert (rule[0].source, rule[0].list) == ("rule", listed)
+    assert n.skill_evidence["Communication"] == (quote or lines.split("\n- ")[1])
+
+
+def test_communication_from_the_model_is_not_added_twice() -> None:
+    ex = JobExtraction(**(GOOD | {"required_skills": ["Java", "Communication"], "nice_to_have_skills": []}))
+    n = normalize(ex, "u", "Requirements:\n- Java\n- Communication skills")
+    assert n.required_skills.count("Communication") == 1
+    assert [r.source for r in n.skills_raw if r.skill == "Communication"] == ["llm"]
+
+
 def test_long_duty_sentences_are_not_skills() -> None:
     reply = GOOD | {"required_skills": ["Java", "analýza a vyhodnocovanie bezpečnostných incidentov v sieti"]}
     p, _ = extract(FakeClient([json.dumps(reply)]), PAGE_TEXT, "u")

@@ -9,7 +9,7 @@ import re
 from parser.rules import (amount_in_text, check_experience, fold, is_trait, languages_from_text, name_pattern,
                           role_from_title, salary_label, seniority_from_experience, seniority_from_title)
 from parser.schema import JobExtraction, JobPosting, RawSkill
-from parser.sections import Line, Placement, place_skill, split_sections
+from parser.sections import Line, Placement, communication_requirement, place_skill, split_sections
 
 # Canonical name -> spelling variants (case-insensitive comparison).
 CANONICAL: dict[str, list[str]] = {
@@ -283,6 +283,13 @@ def normalize(ex: JobExtraction, source_url: str, page_text: str, page_title: st
         evidence[language] = line
         raw_skills.append(RawSkill(raw=language, source="rule", llm_list=None, skill=language, status="kept",
                                    list="required" if is_required else "nice", quote=line))
+    communication = communication_requirement(lines)
+    if communication and "communication" not in {s.lower() for s in required + nice}:
+        is_required, line = communication
+        (required if is_required else nice).append("Communication")
+        evidence["Communication"] = line
+        raw_skills.append(RawSkill(raw="Communication", source="rule", llm_list=None, skill="Communication",
+                                   status="kept", list="required" if is_required else "nice", quote=line))
     title = page_title or ex.title.strip()
     salary_min, salary_max, currency = ex.salary_min, ex.salary_max, ex.salary_currency
     label = salary_label(page_text)
