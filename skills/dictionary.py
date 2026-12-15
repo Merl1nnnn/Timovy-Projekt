@@ -47,6 +47,7 @@ class Entry:
     action: str               # map | split | drop
     targets: tuple[str, ...]  # canonical names (empty for drop)
     note: str
+    raw: str = ""             # the spelling as written in the file
 
 
 class Dictionary:
@@ -114,7 +115,7 @@ class Dictionary:
                 self.skills[raw] = Skill(raw, kind, parent or None, uri or None)
             elif kind or parent or uri:
                 err(f"line {line}: {raw!r} is an alias; type, parent and esco_uri belong on the row of {canonical!r}")
-            self.entries[key] = Entry(action, targets, row.get("note", "").strip())
+            self.entries[key] = Entry(action, targets, row.get("note", "").strip(), raw)
             targets_of.append((line, raw, targets))
         for line, raw, targets in targets_of:
             for target in targets:

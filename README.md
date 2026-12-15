@@ -107,6 +107,30 @@ The first command reports how many skills the dictionary knows and writes the un
 
 The public JSON for real postings carries the canonical `required_skills` / `nice_to_have_skills`, quotes keyed by canonical name, and a `skills` list with the raw name, type, parent, ESCO URI, list and status (`known`, `unknown`, `dropped`) of each skill.
 
+##### Reviewing unknown names
+
+New names reach the dictionary only after a person has checked them:
+
+```sh
+uv run python -m skills.review suggest data/real/parsed/jobs.jsonl --out data/real/skills_review.csv
+# a person fills in the decision column, then:
+uv run python -m skills.review apply data/real/skills_review.csv --dry-run   # check only
+uv run python -m skills.review apply data/real/skills_review.csv
+```
+
+`suggest` lists every unknown name, most frequent first, with how many postings use it, one quote and a suggestion with its reason in `hint`. It suggests an alias for the same name without a vendor, version or filler word (`IBM MQ`, `.NET 6/8`, `MQ systémov` → MQ, .NET, MQ), for a singular or plural (`LLMs` → LLM) and for a close spelling (`Windows serverov` → Windows Server). A close spelling must keep its acronyms, `+`, `#` and digits, so `OpenAPI` is not OpenAI and `Security+` is not Security. It also suggests a split when every part is known (`Kubernetes/OpenShift`), a parent when a new name starts with a known technology (`SAP MM` → SAP), and one new skill for several unknown spellings of it (`Hyper-V`, `Microsoft Hyper-V`). It refuses to overwrite an existing review file.
+
+The file opens in Excel (UTF-8 with BOM). The reviewer fills `decision` only on the rows they checked and may correct `canonical`, `type`, `parent` and `note`:
+
+| `decision` | Effect | Needs |
+| --- | --- | --- |
+| `alias` | another spelling of a skill | `canonical`: a known skill or a `new` one in the same file |
+| `new` | a new skill | `type`; optional `parent`. If `canonical` differs from `raw`, both rows are added |
+| `split` | several skills in one name | `canonical`: the names joined with `;` |
+| `drop` | not a skill | an optional `note` saying why |
+
+Rows without a decision are left for later. `apply` adds the decided rows to `skills/dictionary.csv` with source `review`, after checking the whole dictionary; if anything is wrong, it writes nothing and lists every error. A file saved back with `;` as the separator is read as well; a file not saved as "CSV UTF-8" is refused. Names already in the dictionary are skipped, so running `apply` twice changes nothing. The public data changes at the next export; no re-parse is needed.
+
 #### Daily collection on a server
 
 `scraper/profesia_daily.py` only collects pages and never runs the parser. It is meant to run once a day, so data builds up over a longer period:
