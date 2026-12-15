@@ -152,6 +152,19 @@ def test_communication_comes_from_the_requirements(lines: str, expected: tuple[s
     assert n.skill_evidence["Communication"] == (quote or lines.split("\n- ")[1])
 
 
+@pytest.mark.parametrize("heading, section", [
+    ("ABOUT YOU", "required"), ("Required Experience:", "required"), ("Work Experience", "required"),
+    ("The successful candidate has:", "required"), ("What you need to have:", "required"),
+    ("Čo od vás čakáme", "required"), ("Tvoj talent u nás zahviezdi, ak:", "required"),
+    # These introduce duties or the company
+    ("Čo od Vás budeme očakávať?", "duties"), ("The successful candidate will be responsible for:", "duties"),
+    ("About us", "company"),
+])
+def test_headings_that_introduce_the_candidate(heading: str, section: str) -> None:
+    lines = split_sections(f"Náplň práce\n- rozvoj systémov\n{heading}\n- SQL")
+    assert lines[-1].section == section
+
+
 def test_communication_from_the_model_is_not_added_twice() -> None:
     ex = JobExtraction(**(GOOD | {"required_skills": ["Java", "Communication"], "nice_to_have_skills": []}))
     n = normalize(ex, "u", "Requirements:\n- Java\n- Communication skills")

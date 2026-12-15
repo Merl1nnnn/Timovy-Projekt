@@ -27,7 +27,11 @@ _HEADINGS: list[tuple[str, re.Pattern[str]]] = [
                             r"ostatne znalosti|technicke zrucnosti|zrucnosti a|requirement|must[- ]have|we expect|"
                             r"looking for|you (?:will )?bring|you should bring|you will succeed|you check these|"
                             r"your (?:skills|expertise|profile)|required skills|technical skills|language skills|"
-                            r"other knowledge|qualifications|idealny kandidat|mal[ /]?a? by si|technologicky stack")),
+                            r"other knowledge|qualifications|idealny kandidat|mal[ /]?a? by si|technologicky stack|"
+                            # "Co od vas budeme ocakavat" is left out on purpose: it introduces duties
+                            r"^about you$|successful candidate (?:has|will have)|^(?:required|work) experience$|"
+                            r"^experience & knowledge$|what you need to have|co od (?:vas|teba) cakame|"
+                            r"talent u nas zahviezdi")),
     ("duties", re.compile(r"napln(?:ou)? prace|pracovna napln|pravomoci|responsibilit|duties|will you do|you.ll do|you will do|"
                           r"what to do|budes? robit|budes? venovat|tvojou (?:ulohou|naplnou)|vasou (?:ulohou|naplnou)|"
                           r"co ta (?:u nas |na tejto pozicii )?caka|vyzvy|your role|tvoja rola|about the (?:role|position)|"
