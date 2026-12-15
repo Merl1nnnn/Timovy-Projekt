@@ -2,6 +2,8 @@
 
 const analyticsMessages = {
   en: {
+    skillTypeFilter: 'Skill type', allSkillTypes: 'All types',
+    skillType_technology: 'Technologies', skillType_method: 'Methods', skillType_domain: 'Domains', skillType_certification: 'Certifications', skillType_human_language: 'Languages', skillType_soft_skill: 'Soft skills', skillType_generic: 'General terms',
     skillExplorer: 'SKILL EXPLORER', analyticsIntro: 'Explore skills and advertised pay in the same snapshot as Job postings. Real and synthetic datasets stay separate.',
     chooseSkills: 'Choose skills', clearSkills: 'Clear skills', allSelectedSkills: 'A posting must include every selected skill, whether required or nice to have.',
     searchSkill: 'Find a skill…', noSkillsFound: 'No skills found.', showFewerSkills: 'Show fewer skills', showAllSkills: 'Show all {n} skills',
@@ -25,6 +27,8 @@ const analyticsMessages = {
     matchingPostings: 'Matching job postings', matchingPostingsNote: 'The same postings used in these charts. Open a position to inspect its details and source.'
   },
   sk: {
+    skillTypeFilter: 'Typ zručnosti', allSkillTypes: 'Všetky typy',
+    skillType_technology: 'Technológie', skillType_method: 'Metódy', skillType_domain: 'Oblasti', skillType_certification: 'Certifikáty', skillType_human_language: 'Jazyky', skillType_soft_skill: 'Mäkké zručnosti', skillType_generic: 'Všeobecné pojmy',
     skillExplorer: 'PRIESKUM ZRUČNOSTÍ', analyticsIntro: 'Preskúmajte zručnosti a ponúkané mzdy z rovnakého súboru ako Pracovné ponuky. Skutočné a syntetické údaje sa nemiešajú.',
     chooseSkills: 'Vybrať zručnosti', clearSkills: 'Zrušiť výber', allSelectedSkills: 'Ponuka musí obsahovať všetky vybrané zručnosti, požadované alebo výhodou.',
     searchSkill: 'Nájsť zručnosť…', noSkillsFound: 'Nenašli sa žiadne zručnosti.', showFewerSkills: 'Zobraziť menej', showAllSkills: 'Zobraziť všetkých {n} zručností',
@@ -48,6 +52,8 @@ const analyticsMessages = {
     matchingPostings: 'Zodpovedajúce pracovné ponuky', matchingPostingsNote: 'Rovnaké ponuky ako v grafoch. Otvorte pozíciu a prezrite si podrobnosti a zdroj.'
   },
   uk: {
+    skillTypeFilter: 'Тип навички', allSkillTypes: 'Усі типи',
+    skillType_technology: 'Технології', skillType_method: 'Методи', skillType_domain: 'Галузі', skillType_certification: 'Сертифікати', skillType_human_language: 'Мови', skillType_soft_skill: 'Особисті якості', skillType_generic: 'Загальні поняття',
     skillExplorer: 'ДОСЛІДЖЕННЯ НАВИЧОК', analyticsIntro: 'Досліджуйте навички й запропоновані зарплати з того самого набору, що й у Вакансіях. Реальні та синтетичні дані відокремлені.',
     chooseSkills: 'Вибрати навички', clearSkills: 'Скинути навички', allSelectedSkills: 'Вакансія має містити всі вибрані навички — обов’язкові або бажані.',
     searchSkill: 'Знайти навичку…', noSkillsFound: 'Навичок не знайдено.', showFewerSkills: 'Показати менше', showAllSkills: 'Показати всі навички: {n}',
@@ -71,6 +77,8 @@ const analyticsMessages = {
     matchingPostings: 'Відповідні вакансії', matchingPostingsNote: 'Ті самі вакансії, що використовуються в графіках. Відкрийте посаду, щоб побачити деталі й джерело.'
   },
   cs: {
+    skillTypeFilter: 'Typ dovednosti', allSkillTypes: 'Všechny typy',
+    skillType_technology: 'Technologie', skillType_method: 'Metody', skillType_domain: 'Oblasti', skillType_certification: 'Certifikáty', skillType_human_language: 'Jazyky', skillType_soft_skill: 'Měkké dovednosti', skillType_generic: 'Obecné pojmy',
     skillExplorer: 'PRŮZKUM DOVEDNOSTÍ', analyticsIntro: 'Prozkoumejte dovednosti a nabízené mzdy ze stejné sady jako Pracovní nabídky. Skutečná a syntetická data se nemíchají.',
     chooseSkills: 'Vybrat dovednosti', clearSkills: 'Zrušit výběr', allSelectedSkills: 'Nabídka musí obsahovat všechny vybrané dovednosti, požadované nebo výhodou.',
     searchSkill: 'Najít dovednost…', noSkillsFound: 'Žádné dovednosti nenalezeny.', showFewerSkills: 'Zobrazit méně', showAllSkills: 'Zobrazit všechny dovednosti: {n}',
@@ -94,6 +102,8 @@ const analyticsMessages = {
     matchingPostings: 'Odpovídající pracovní nabídky', matchingPostingsNote: 'Stejné nabídky jako v grafech. Otevřete pozici a prohlédněte si podrobnosti a zdroj.'
   },
   de: {
+    skillTypeFilter: 'Kompetenztyp', allSkillTypes: 'Alle Typen',
+    skillType_technology: 'Technologien', skillType_method: 'Methoden', skillType_domain: 'Fachgebiete', skillType_certification: 'Zertifikate', skillType_human_language: 'Sprachen', skillType_soft_skill: 'Soft Skills', skillType_generic: 'Allgemeine Begriffe',
     skillExplorer: 'KOMPETENZEN ENTDECKEN', analyticsIntro: 'Kompetenzen und angebotene Gehälter aus demselben Datenstand wie unter Stellenangebote. Echte und synthetische Daten bleiben getrennt.',
     chooseSkills: 'Kompetenzen auswählen', clearSkills: 'Auswahl löschen', allSelectedSkills: 'Eine Stelle muss alle gewählten Kompetenzen enthalten, ob erforderlich oder wünschenswert.',
     searchSkill: 'Kompetenz suchen…', noSkillsFound: 'Keine Kompetenzen gefunden.', showFewerSkills: 'Weniger anzeigen', showAllSkills: 'Alle {n} Kompetenzen anzeigen',

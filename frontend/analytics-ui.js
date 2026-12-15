@@ -1,7 +1,10 @@
 'use strict';
 
 let analyticsSelected = [], analyticsExpanded = false, analyticsVisible = 10;
-let analyticsJobs = [], analyticsPayKey = '';
+let analyticsJobs = [], analyticsPayKey = '', analyticsSkillType = '';
+// Languages, soft skills and general terms pair with almost everything; a pair in fewer postings is noise.
+const analyticsHiddenPairTypes = ['human_language', 'soft_skill', 'generic'];
+const analyticsPairMinPostings = 3;
 const analyticsPayId = group => group.currency + ':' + group.period;
 
 function analyticsSalaryOptions() {
@@ -34,6 +37,7 @@ function resetAnalyticsDataset() {
   analyticsSelected = [];
   analyticsExpanded = false;
   analyticsPayKey = '';
+  analyticsSkillType = '';
   analyticsVisible = 10;
   $('skill-search').value = $('analytics-from').value = $('analytics-to').value = '';
 }
@@ -50,7 +54,7 @@ function selectAnalyticsSkill(key) {
 function renderSkillCatalog() {
   const catalog = SkillAnalytics.catalog(SkillAnalytics.eligibleJobs(baseJobs));
   const query = $('skill-search').value.normalize('NFKC').trim().toLowerCase();
-  const found = catalog.filter(skill => skill.key.includes(query));
+  const found = catalog.filter(skill => skill.key.includes(query) && (!analyticsSkillType || skill.type === analyticsSkillType));
   const shown = query || analyticsExpanded ? found : found.slice(0, 18);
   $('skill-catalog').replaceChildren();
   for (const skill of shown) {
@@ -73,6 +77,28 @@ function renderSkillCatalog() {
     $('selected-skills').append(chip);
   }
   $('skill-clear').disabled = !analyticsSelected.length;
+}
+
+// Skill types exist only in real postings; the control stays hidden for data without them.
+function renderSkillTypeControl() {
+  const present = new Set(SkillAnalytics.skillTypes(SkillAnalytics.eligibleJobs(baseJobs)).values());
+  const types = SkillAnalytics.skillTypeNames.filter(type => present.has(type));
+  if (!types.includes(analyticsSkillType)) analyticsSkillType = '';
+  $('skill-type').replaceChildren(...['', ...types].map(type => {
+    const option = element('option', t(type ? 'skillType_' + type : 'allSkillTypes'));
+    option.value = type;
+    option.dataset.i18n = type ? 'skillType_' + type : 'allSkillTypes';
+    return option;
+  }));
+  $('skill-type').value = analyticsSkillType;
+  $('skill-type-control').hidden = !types.length;
+}
+
+// Null when every type is shown; otherwise a test for a skill name.
+function analyticsTypeTest() {
+  if (!analyticsSkillType) return null;
+  const types = SkillAnalytics.skillTypes(SkillAnalytics.eligibleJobs(baseJobs));
+  return name => typeof name === 'string' && types.get(comparisonSkillKey(name)) === analyticsSkillType;
 }
 
 function analyticsDateScope(jobs) {
@@ -168,6 +194,7 @@ function renderSkillAnalytics() {
   const scoped = analyticsDateScope(eligible);
   analyticsJobs = SkillAnalytics.matchingJobs(scoped, analyticsSelected);
   renderAnalyticsSalaryControls();
+  renderSkillTypeControl();
   const summary = SkillAnalytics.summarize(analyticsJobs, analyticsSalaryOptions());
   $('analytics-kind').textContent = t(kind === 'real' ? 'dataReal' : 'dataMock');
   $('analytics-quality').textContent = t('checkedScope', {n: number(eligible.length), total: number(baseJobs.length)});
@@ -185,7 +212,11 @@ function renderSkillAnalytics() {
   $('analytics-companies').textContent = number(summary.companies);
   $('analytics-remote').textContent = t('remote') + ': ' + (summary.count ? number(summary.remoteCount / summary.count, {style: 'percent', maximumFractionDigits: 0}) : '—');
   $('analytics-empty').hidden = !!summary.count;
-  bars($('bars'), rank(analyticsJobs, job => (rankMode === 'nice' ? job.nice_to_have_skills : job.required_skills) ?? []), summary.count);
+  const typeTest = analyticsTypeTest();
+  bars($('bars'), rank(analyticsJobs, job => {
+    const names = (rankMode === 'nice' ? job.nice_to_have_skills : job.required_skills) ?? [];
+    return typeTest ? names.filter(typeTest) : names;
+  }), summary.count);
   const distributionField = $('group-by').value;
   bars($('distribution'), rank(analyticsJobs, job => [distributionField === 'remote'
     ? t(job.remote === true ? 'remoteGroup' : job.remote === false ? 'onsiteGroup' : 'unknownGroup')
@@ -208,6 +239,7 @@ function initSkillAnalytics() {
   initAnalyticsTabs();
   $('period').value = '0';
   $('skill-search').addEventListener('input', renderSkillCatalog);
+  $('skill-type').addEventListener('change', event => { analyticsSkillType = event.target.value; renderSkillAnalytics(); });
   $('skill-clear').addEventListener('click', () => {
     analyticsSelected = []; analyticsVisible = 10;
     savePreference('skillminer-analytics-skills-' + kind, '[]'); renderSkillAnalytics();

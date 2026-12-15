@@ -19,15 +19,15 @@
   <script src="i18n.js?v=6" defer></script>
   <script src="interface-i18n.js?v=5" defer></script>
   <script src="jobs-model.js?v=2" defer></script>
-  <script src="analytics-model.js?v=3" defer></script>
-  <script src="analytics-i18n.js?v=1" defer></script>
+  <script src="analytics-model.js?v=4" defer></script>
+  <script src="analytics-i18n.js?v=2" defer></script>
   <script src="analytics-comparison-i18n.js?v=2" defer></script>
   <script src="analytics-salary-i18n.js?v=1" defer></script>
-  <script src="analytics-tabs-i18n.js?v=2" defer></script>
+  <script src="analytics-tabs-i18n.js?v=3" defer></script>
   <script src="analytics-fx.js?v=1" defer></script>
   <script src="analytics-comparison-ui.js?v=3" defer></script>
-  <script src="analytics-ui.js?v=6" defer></script>
-  <script src="analytics-tabs-ui.js?v=2" defer></script>
+  <script src="analytics-ui.js?v=7" defer></script>
+  <script src="analytics-tabs-ui.js?v=3" defer></script>
   <script src="app.js?v=analytics-2" defer></script>
 </head>
 <body>
@@ -155,6 +155,7 @@
               </details>
             </div>
             <div class="analytics-controls">
+              <label id="skill-type-control" hidden><span data-i18n="skillTypeFilter"></span><select id="skill-type"></select></label>
               <label><span data-i18n="period"></span><select id="period"><option value="0" data-i18n="allDates" selected></option><option value="7" data-i18n="last7"></option><option value="30" data-i18n="last30"></option><option value="90" data-i18n="last90"></option></select></label>
               <label><span data-i18n="dateFrom"></span><input type="date" id="analytics-from"></label>
               <label><span data-i18n="dateTo"></span><input type="date" id="analytics-to"></label>
