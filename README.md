@@ -131,6 +131,21 @@ The file opens in Excel (UTF-8 with BOM). The reviewer fills `decision` only on 
 
 Rows without a decision are left for later. `apply` adds the decided rows to `skills/dictionary.csv` with source `review`, after checking the whole dictionary; if anything is wrong, it writes nothing and lists every error. A file saved back with `;` as the separator is read as well; a file not saved as "CSV UTF-8" is refused. Names already in the dictionary are skipped, so running `apply` twice changes nothing. The public data changes at the next export; no re-parse is needed.
 
+##### ESCO links
+
+[ESCO](https://esco.ec.europa.eu/) is the EU's multilingual classification of skills and occupations. The dictionary's `esco_uri` links a canonical skill to an ESCO skill, always from version **v1.2.1**:
+
+```sh
+uv run python -m skills.esco suggest data/real/parsed/jobs.jsonl --top 100 --out data/real/esco_review.csv
+# a person writes yes or none in the decision column, then:
+uv run python -m skills.esco apply data/real/esco_review.csv --dry-run
+uv run python -m skills.esco apply data/real/esco_review.csv
+```
+
+`suggest` takes the most frequent canonical skills that have no link yet (generic terms are skipped) and asks the public ESCO API for skills with that name. It sends only skill names. Each row gives the best candidate's English and Slovak labels and the match: `exact` (the preferred label, as in "Python (computer programming)"), `alternative` (one of ESCO's other labels, often a broader skill: Git → "tools for software configuration management"), `partial` (found only by its words) or `none found`. `esco_uri` is filled in only for `exact` and `alternative`; other candidates are listed in `others`. Many technologies (Docker, Terraform, Kafka) have no ESCO skill. API answers are cached in `data/real/esco_cache.json`.
+
+The reviewer writes `yes` to accept `esco_uri`, after pasting another ESCO skill URI there if a different one fits better, or `none` when ESCO has no such skill. `apply` writes the accepted URIs into the canonical rows of `skills/dictionary.csv`. It refuses an unknown skill, a malformed URI or a different link than the one already in the dictionary, and then writes nothing.
+
 #### Daily collection on a server
 
 `scraper/profesia_daily.py` only collects pages and never runs the parser. It is meant to run once a day, so data builds up over a longer period:
