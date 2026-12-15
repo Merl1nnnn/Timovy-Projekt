@@ -280,7 +280,12 @@ The three sections are Demand & skills, Salaries, and Compare profiles. Demand a
 Salaries share selected tags, dates and display units; Compare profiles uses the same
 dataset and dates with independent requirements. Tab selection is saved in this browser.
 Demand includes frequent skill pairs, employer counts and required/nice-to-have shares.
-Click a skill pair to add both skills to the current AND filter. Salary breakdowns
+Click a skill pair to add both skills to the current AND filter. Skill pairs leave out
+languages, soft skills and general terms, and pairs found in fewer than 3 postings
+(`analyticsHiddenPairTypes` and `analyticsPairMinPostings` in `frontend/analytics-ui.js`).
+Real postings carry a type for each skill from the skill dictionary; the **Skill type**
+filter then narrows the skill list, the top-skills chart and the required/nice-to-have
+table to one type. Mock data has no types, so the filter is hidden there. Salary breakdowns
 group the converted minima by seniority, city or work format and report salary coverage.
 Profile comparison also shows how removing each required skill changes sample size.
 Select any number of required/nice-to-have skill tags: every selected skill must occur
