@@ -113,6 +113,15 @@ def rows_of(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
+def test_apply_keeps_the_line_endings_of_a_windows_checkout(tmp_path: Path) -> None:
+    dictionary_path = dictionary_file(tmp_path)
+    dictionary_path.write_bytes(dictionary_path.read_bytes().replace(b"\n", b"\r\n"))
+    apply_review(review_file(tmp_path, [{"raw": "IT recruitment", "decision": "drop"}]), dictionary_path)
+    text = dictionary_path.read_bytes()
+    assert text.count(b"\r\n") == text.count(b"\n") == len(ROWS) + 2  # header, rows, the new row
+    assert Dictionary.load(dictionary_path).lookup("IT recruitment").action == "drop"
+
+
 def test_new_skill_under_another_name_adds_its_row_and_an_alias(tmp_path: Path) -> None:
     dictionary_path = dictionary_file(tmp_path)
     review = review_file(tmp_path, [{"raw": "Linux Server", "decision": "new", "canonical": "Linux",

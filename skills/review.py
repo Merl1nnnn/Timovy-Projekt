@@ -158,8 +158,9 @@ def suggest(records: list[dict[str, Any]], dictionary: Dictionary) -> list[dict[
 # ---------------------------------------------------------------------------------------------- apply
 
 
-def read_review(path: Path) -> list[dict[str, str]]:
-    """The review file as saved by Excel or an editor: UTF-8 (BOM or not), "," or ";" as the separator."""
+def read_review(path: Path, required: tuple[str, ...] = ("raw", "decision", "canonical", "type", "parent")
+                ) -> list[dict[str, str]]:
+    """A review file as saved by Excel or an editor: UTF-8 (BOM or not), "," or ";" as the separator."""
     try:
         text = path.read_text(encoding="utf-8-sig")
     except UnicodeDecodeError:
@@ -167,7 +168,7 @@ def read_review(path: Path) -> list[dict[str, str]]:
     header = text.split("\n", 1)[0]
     delimiter = ";" if header.count(";") > header.count(",") else ","
     reader = csv.DictReader(text.splitlines(), delimiter=delimiter)
-    missing = {"raw", "decision", "canonical", "type", "parent"} - set(reader.fieldnames or [])
+    missing = set(required) - set(reader.fieldnames or [])
     if missing:
         raise ValueError(f"{path.name}: missing columns {', '.join(sorted(missing))}")
     return [{k: (v or "").strip() for k, v in row.items() if k} for row in reader]
@@ -244,8 +245,12 @@ def apply_review(review_path: Path, dictionary_path: Path = PATH, dry_run: bool 
     if errors:
         raise ValueError(f"{review_path.name}: {len(errors)} errors, nothing written:\n" + "\n".join(errors))
     if rows and not dry_run:
+        existing_text = dictionary_path.read_bytes()
+        newline = "\r\n" if b"\r\n" in existing_text else "\n"  # a Windows checkout has CRLF lines
         with dictionary_path.open("a", encoding="utf-8", newline="") as f:
-            csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n").writerows(rows)
+            if existing_text and not existing_text.endswith(b"\n"):
+                f.write(newline)
+            csv.DictWriter(f, fieldnames=COLUMNS, lineterminator=newline).writerows(rows)
     return {"added": len(rows), "already": already, "rows": rows}
 
 
