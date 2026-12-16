@@ -1,0 +1,131 @@
+{
+  "description": "Slovak analytics questions with independently written filters and fictional postings.",
+  "rates": {"EUR": 1, "USD": 1.2},
+  "jobs": [
+    {"id": "J01", "specialization": "Backend", "seniority": "junior", "location": "Bratislava", "required_skills": ["Python", "SQL"], "salary_min": 1800, "salary_currency": "EUR", "salary_period": "month"},
+    {"id": "J02", "specialization": "Backend", "seniority": "junior", "location": "Bratislava", "required_skills": ["Python"], "nice_to_have_skills": ["Docker"], "salary_min": 1500, "salary_currency": "EUR", "salary_period": "month"},
+    {"id": "J03", "specialization": "Backend", "seniority": "junior", "location": "Bratislava", "required_skills": ["SQL", "Docker"], "salary_min": 1400, "salary_max": 1900, "salary_currency": "EUR", "salary_period": "month"},
+    {"id": "J04", "specialization": "Backend", "seniority": "medior", "location": "Košice", "required_skills": ["Python", "Docker"], "salary_min": 24000, "salary_currency": "EUR", "salary_period": "year"},
+    {"id": "J05", "specialization": "Backend", "seniority": "senior", "location": "Bratislava", "required_skills": ["Docker"], "salary_min": 2400, "salary_currency": "USD", "salary_period": "month"},
+    {"id": "J06", "specialization": "Frontend", "seniority": "junior", "location": "Košice", "required_skills": ["React", "JavaScript"], "salary_min": 1600, "salary_currency": "EUR", "salary_period": "month"},
+    {"id": "J07", "specialization": "Backend", "seniority": null, "location": "Bratislava", "required_skills": ["Python", "Docker"]},
+    {"id": "J08", "specialization": "Backend", "seniority": "junior", "location": "Žilina", "required_skills": ["Python"]},
+    {"id": "J09", "specialization": "QA/Testing", "seniority": "senior", "location": "Žilina", "required_skills": ["SQL"], "salary_min": 3500, "salary_currency": "EUR", "salary_period": "month"}
+  ],
+  "cases": [
+    {
+      "id": "and",
+      "question": "V koľkých pracovných ponukách sa uvádza Python aj Docker?",
+      "filters": {"skill_groups": [{"include": ["Python", "Docker"], "exclude": []}]},
+      "job_ids": ["J02", "J04", "J07"]
+    },
+    {
+      "id": "or",
+      "question": "Nájdi mi pracovné ponuky s Dockerom alebo s Pythonom.",
+      "filters": {"skill_groups": [{"include": ["Docker"], "exclude": []}, {"include": ["Python"], "exclude": []}]},
+      "job_ids": ["J01", "J02", "J03", "J04", "J05", "J07", "J08"]
+    },
+    {
+      "id": "mixed",
+      "question": "Koľko pracovných ponúk uvádza (Python a SQL) alebo Docker?",
+      "filters": {"skill_groups": [{"include": ["Python", "SQL"], "exclude": []}, {"include": ["Docker"], "exclude": []}]},
+      "job_ids": ["J01", "J02", "J03", "J04", "J05", "J07"]
+    },
+    {
+      "id": "parentheses",
+      "question": "Zobraz ponuky s (Pythonom alebo SQL) a Dockerom.",
+      "filters": {"skill_groups": [{"include": ["Python", "Docker"], "exclude": []}, {"include": ["SQL", "Docker"], "exclude": []}]},
+      "job_ids": ["J02", "J03", "J04", "J07"]
+    },
+    {
+      "id": "without",
+      "question": "Vypíš pracovné ponuky s Pythonom bez Dockeru.",
+      "filters": {"skill_groups": [{"include": ["Python"], "exclude": ["Docker"]}]},
+      "job_ids": ["J01", "J08"]
+    },
+    {
+      "id": "without-only",
+      "question": "Koľko pracovných ponúk nájdem bez Dockeru?",
+      "filters": {"skill_groups": [{"include": [], "exclude": ["Docker"]}]},
+      "job_ids": ["J01", "J06", "J08", "J09"]
+    },
+    {
+      "id": "or-without",
+      "question": "Ukáž backendové ponuky v Bratislave s (Pythonom alebo SQL), ale bez Dockeru.",
+      "filters": {"role": "Backend", "city": "Bratislava", "skill_groups": [{"include": ["Python"], "exclude": ["Docker"]}, {"include": ["SQL"], "exclude": ["Docker"]}]},
+      "job_ids": ["J01"]
+    },
+    {
+      "id": "city-skill",
+      "question": "Koľko pracovných ponúk v Košiciach spomína React?",
+      "filters": {"city": "Košice", "skill_groups": [{"include": ["React"], "exclude": []}]},
+      "job_ids": ["J06"]
+    },
+    {
+      "id": "mid-level",
+      "question": "Nájdi mid-level backendové pozície s Pythonom.",
+      "filters": {"role": "Backend", "seniority": "medior", "skill_groups": [{"include": ["Python"], "exclude": []}]},
+      "job_ids": ["J04"]
+    },
+    {
+      "id": "junior-city",
+      "question": "Spočítaj juniorské backendové pracovné ponuky s Pythonom v Bratislave.",
+      "filters": {"role": "Backend", "seniority": "junior", "city": "Bratislava", "skill_groups": [{"include": ["Python"], "exclude": []}]},
+      "job_ids": ["J01", "J02"]
+    },
+    {
+      "id": "salary-inclusive",
+      "question": "Koľko juniorských backendových ponúk s Pythonom v Bratislave má plat aspoň 1 500 € mesačne?",
+      "filters": {"role": "Backend", "seniority": "junior", "city": "Bratislava", "min_salary_eur_monthly": 1500, "skill_groups": [{"include": ["Python"], "exclude": []}]},
+      "job_ids": ["J01", "J02"]
+    },
+    {
+      "id": "salary-higher",
+      "question": "Vypíš juniorské backendové ponuky s Pythonom v Bratislave od 1 600 EUR na mesiac.",
+      "filters": {"role": "Backend", "seniority": "junior", "city": "Bratislava", "min_salary_eur_monthly": 1600, "skill_groups": [{"include": ["Python"], "exclude": []}]},
+      "job_ids": ["J01"]
+    },
+    {
+      "id": "salary-conversion",
+      "question": "Ukáž backendové ponuky s Dockerom a s platom aspoň 2 000 EUR mesačne.",
+      "filters": {"role": "Backend", "min_salary_eur_monthly": 2000, "skill_groups": [{"include": ["Docker"], "exclude": []}]},
+      "job_ids": ["J04", "J05"]
+    },
+    {
+      "id": "no-results",
+      "question": "Koľko ponúk s Rustom je v Bratislave?",
+      "filters": {"city": "Bratislava", "skill_groups": [{"include": ["Rust"], "exclude": []}]},
+      "job_ids": []
+    },
+    {
+      "id": "city-only",
+      "question": "Koľko pracovných ponúk nájdem v Žiline?",
+      "filters": {"city": "Žilina"},
+      "job_ids": ["J08", "J09"]
+    },
+    {
+      "id": "salary-ceiling",
+      "question": "Ukáž mi ponuky pre juniorov do 2 000 EUR mesačne.",
+      "filters": null,
+      "job_ids": null
+    },
+    {
+      "id": "salary-average",
+      "question": "Aký je priemerný mesačný plat backendového vývojára?",
+      "filters": null,
+      "job_ids": null
+    },
+    {
+      "id": "city-alternatives",
+      "question": "Nájdi ponuky s Pythonom v Bratislave alebo v Košiciach.",
+      "filters": null,
+      "job_ids": null
+    },
+    {
+      "id": "seniority-alternatives",
+      "question": "Koľko juniorských alebo seniorských backendových ponúk spomína Python?",
+      "filters": null,
+      "job_ids": null
+    }
+  ]
+}

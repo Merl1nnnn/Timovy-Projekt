@@ -15,20 +15,24 @@
         ? mode : (theme === 'zive' || theme === 'dark' ? 'dark' : 'light');
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=analytics-7">
-  <script src="i18n.js?v=6" defer></script>
-  <script src="interface-i18n.js?v=5" defer></script>
-  <script src="jobs-model.js?v=2" defer></script>
-  <script src="analytics-model.js?v=4" defer></script>
-  <script src="analytics-i18n.js?v=2" defer></script>
-  <script src="analytics-comparison-i18n.js?v=2" defer></script>
-  <script src="analytics-salary-i18n.js?v=1" defer></script>
-  <script src="analytics-tabs-i18n.js?v=3" defer></script>
-  <script src="analytics-fx.js?v=1" defer></script>
-  <script src="analytics-comparison-ui.js?v=3" defer></script>
-  <script src="analytics-ui.js?v=7" defer></script>
-  <script src="analytics-tabs-ui.js?v=3" defer></script>
-  <script src="app.js?v=analytics-2" defer></script>
+  <link rel="stylesheet" href="style.css?v=analyst7">
+  <script src="i18n.js?v=analyst7" defer></script>
+  <script src="interface-i18n.js?v=analyst7" defer></script>
+  <script src="jobs-model.js?v=analyst7" defer></script>
+  <script src="analytics-model.js?v=analyst7" defer></script>
+  <script src="analyst-model.js?v=analyst7" defer></script>
+  <script src="analytics-i18n.js?v=analyst7" defer></script>
+  <script src="analytics-comparison-i18n.js?v=analyst7" defer></script>
+  <script src="analytics-salary-i18n.js?v=analyst7" defer></script>
+  <script src="analytics-tabs-i18n.js?v=analyst7" defer></script>
+  <script src="analyst-i18n.js?v=analyst7" defer></script>
+  <script src="analytics-fx.js?v=analyst7" defer></script>
+  <script src="analytics-comparison-ui.js?v=analyst7" defer></script>
+  <script src="analyst-ui.js?v=analyst7" defer></script>
+  <script src="analytics-ui.js?v=analyst7" defer></script>
+  <script src="analytics-tabs-ui.js?v=analyst7" defer></script>
+  <script src="explorer.js?v=analyst7" defer></script>
+  <script src="app.js?v=analyst7" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -39,7 +43,14 @@
         <nav class="sidebar-nav" id="app-nav" data-i18n-aria="navigation">
           <a href="#/overview" data-route="overview" data-i18n-aria="overview"><span aria-hidden="true">▦</span><span data-i18n="overview"></span></a>
           <a href="#/postings" data-route="postings" data-i18n-aria="postings"><span aria-hidden="true">▤</span><span data-i18n="postings"></span></a>
-          <a href="#/analytics" data-route="analytics" data-i18n-aria="analytics"><span aria-hidden="true">▥</span><span data-i18n="analytics"></span></a>
+          <div class="nav-caption" data-i18n="analytics"></div>
+          <a href="#/analytics" data-route="analytics" data-i18n-aria="demandTab"><span aria-hidden="true">▥</span><span data-i18n="demandTab"></span></a>
+          <a href="#/technologies" data-route="technologies" data-i18n-aria="technologies"><span aria-hidden="true">⌘</span><span data-i18n="technologies"></span></a>
+          <a href="#/languages" data-route="languages" data-i18n-aria="languageNav"><span aria-hidden="true">Aa</span><span data-i18n="languageNav"></span></a>
+          <a href="#/salaries" data-route="salaries" data-i18n-aria="salariesTab"><span aria-hidden="true">€</span><span data-i18n="salariesTab"></span></a>
+          <a href="#/compare" data-route="compare" data-i18n-aria="comparisonTab"><span aria-hidden="true">⇄</span><span data-i18n="comparisonTab"></span></a>
+          <a href="#/esco" data-route="esco" data-i18n-aria="escoNav"><span aria-hidden="true">◎</span><span data-i18n="escoNav"></span></a>
+          <a href="#/analyst" data-route="analyst" data-i18n-aria="aiNav"><span aria-hidden="true">✧</span><span data-i18n="aiNav"></span></a>
           <a href="#/settings" data-route="settings" data-i18n-aria="settings"><span aria-hidden="true">⚙</span><span data-i18n="settings"></span></a>
           <a href="#/about" data-route="about" data-i18n-aria="about"><span aria-hidden="true">ⓘ</span><span data-i18n="about"></span></a>
         </nav>
@@ -133,26 +144,20 @@
 
       <section class="screen" id="screen-analytics" aria-labelledby="analytics-title" hidden>
         <header class="screen-heading">
-          <div><span class="eyebrow" data-i18n="skillExplorer"></span><h1 id="analytics-title" tabindex="-1" data-i18n="analytics"></h1><p data-i18n="analyticsIntro"></p></div>
+          <div><span class="eyebrow" data-i18n="skillExplorer"></span><h1 id="analytics-title" tabindex="-1" data-i18n="analytics"></h1><p id="analytics-intro" data-i18n="analyticsIntro"></p></div>
           <span id="analytics-kind" class="analytics-dataset"></span>
         </header>
         <div id="analytics" class="analytics">
-          <div class="analytics-tabs" role="tablist" data-i18n-aria="analyticsSections">
-            <button type="button" id="analytics-tab-demand" role="tab" aria-controls="analytics-pane-demand" aria-selected="true" tabindex="0" data-i18n="demandTab"></button>
-            <button type="button" id="analytics-tab-salaries" role="tab" aria-controls="analytics-pane-salaries" aria-selected="false" tabindex="-1" data-i18n="salariesTab"></button>
-            <button type="button" id="analytics-tab-compare" role="tab" aria-controls="analytics-pane-compare" aria-selected="false" tabindex="-1" data-i18n="comparisonTab"></button>
-          </div>
-          <article class="panel skill-picker">
+          <article class="panel skill-picker" id="skill-picker">
             <div class="section-title"><div class="section-heading"><h2 id="analytics-filter-title" data-i18n="chooseSkills"></h2><p id="analytics-quality"></p></div><button id="skill-clear" type="button" class="secondary" data-i18n="clearSkills"></button></div>
             <div id="analytics-shared-skills">
               <div class="skill-selected-row"><span class="and-badge">AND</span><div id="selected-skills" class="skill-chips" aria-live="polite"></div></div>
               <p class="analytics-hint" data-i18n="allSelectedSkills"></p>
-              <details class="analytics-skill-details">
-                <summary data-i18n="editSkills"></summary>
+              <div class="analytics-skill-details">
                 <label class="skill-search-label"><span class="sr-only" data-i18n="searchSkill"></span><input type="search" id="skill-search" autocomplete="off" data-i18n-placeholder="searchSkill"></label>
                 <div id="skill-catalog" class="skill-chips skill-catalog" role="group" data-i18n-aria="chooseSkills"></div>
                 <button id="skill-more" type="button" class="link-button"></button>
-              </details>
+              </div>
             </div>
             <div class="analytics-controls">
               <label id="skill-type-control" hidden><span data-i18n="skillTypeFilter"></span><select id="skill-type"></select></label>
@@ -162,6 +167,7 @@
               <label><span data-i18n="offerCurrency"></span><select id="analytics-pay-currency"></select></label>
               <label><span data-i18n="offerPeriod"></span><select id="analytics-pay-period"><option value="month" data-i18n="month"></option><option value="year" data-i18n="year"></option><option value="hour" data-i18n="hour"></option></select></label>
             </div>
+            <p class="analytics-hint" id="scope-dates"></p>
             <p id="analytics-scope" class="analytics-hint" aria-live="polite"></p>
             <details class="analytics-method-details">
               <summary data-i18n="salaryMethodology"></summary>
@@ -177,15 +183,71 @@
           </div>
           <p id="analytics-pay-coverage" class="analytics-hint"></p>
           <p id="analytics-empty" class="analytics-empty" data-i18n="noSkillMatches" hidden></p>
-          <section id="analytics-pane-demand" class="analytics-pane" role="tabpanel" aria-labelledby="analytics-tab-demand">
+          <section id="analytics-pane-analyst" class="analytics-pane" aria-labelledby="analytics-title" hidden>
+            <section class="panel chart-panel" aria-labelledby="analytics-chat-title">
+              <h2 id="analytics-chat-title" data-i18n="analystTitle"></h2>
+              <div id="analyst-quick"></div>
+              <div id="analytics-chat-history" class="analyst-history"></div>
+              <p id="analytics-chat-message" class="analyst-message" hidden></p>
+              <p id="analytics-chat-context" class="analytics-hint" data-i18n="analystInheritedContext" hidden></p>
+              <p id="analytics-chat-status" role="status" hidden></p>
+              <div id="analytics-chat-jobs" class="analyst-answer"></div>
+              <form id="analytics-chat-form" class="analytics-chat-form">
+                <input id="analytics-chat-question" type="text" lang="sk" autocomplete="off" required maxlength="500"
+                       aria-labelledby="analytics-chat-title">
+                <button id="analytics-chat-submit" type="submit" data-i18n="analyticsChatAsk" disabled></button>
+                <button id="analytics-chat-reset" type="button" data-i18n="analystNewConversation" disabled></button>
+              </form>
+            </section>
+          </section>
+          <section id="analytics-pane-esco" class="analytics-pane" aria-labelledby="analytics-title" hidden>
+            <article class="panel chart-panel">
+              <div class="section-title"><h2 data-i18n="escoSuggestions"></h2></div>
+              <p id="esco-coverage" class="analytics-hint"></p>
+              <div id="esco-controls" hidden>
+                <label><span data-i18n="escoResults"></span>
+                  <select id="esco-show">
+                    <option value="all" data-i18n="escoAll"></option>
+                    <option value="close" data-i18n="escoClose"></option>
+                    <option value="none" data-i18n="escoNone"></option>
+                  </select>
+                </label>
+                <label id="esco-role-label" hidden><span data-i18n="occupation"></span>
+                  <select id="esco-role"></select>
+                </label>
+                <output id="esco-count" for="esco-role esco-show"></output>
+              </div>
+              <p id="esco-note" class="analytics-hint"></p>
+              <div id="esco-profile" class="esco-card" hidden></div>
+              <div id="esco-rows"></div>
+              <button id="esco-more" class="secondary" type="button" data-i18n="more"></button>
+            </article>
+          </section>
+          <section id="analytics-pane-category" class="analytics-pane" aria-labelledby="analytics-title" hidden>
+            <article class="panel chart-panel">
+              <h2 id="category-heading"></h2>
+              <p id="category-coverage" class="analytics-hint"></p>
+              <div id="category-rows"></div>
+            </article>
+          </section>
+          <section id="analytics-pane-demand" class="analytics-pane" aria-labelledby="analytics-title">
             <p class="analytics-pane-intro" data-i18n="demandTabIntro"></p>
+            <article id="inventory-trend" class="panel chart-panel" hidden>
+              <h2 data-i18n="inventoryHeading"></h2>
+              <div id="inventory-series"></div>
+            </article>
+            <article id="related-panel" class="panel chart-panel" hidden>
+              <h2 id="related-heading"></h2>
+              <p class="analytics-hint" data-i18n="analystRelationshipNote"></p>
+              <div id="related-rows"></div>
+            </article>
             <article class="panel chart-panel">
               <div class="section-title"><div class="section-heading"><h2 data-i18n="funnelTitle"></h2><p data-i18n="funnelIntro"></p></div></div>
               <div id="skill-funnel" class="skill-funnel" aria-live="polite"></div>
               <p id="skill-funnel-note" class="analytics-hint"></p>
             </article>
             <div class="chart-grid">
-              <article class="panel chart-panel"><div class="section-title"><div class="section-heading"><h2 data-i18n="observedDemand"></h2><p data-i18n="demandMethod"></p></div></div><div id="activity-legend" class="chart-legend"></div><div id="activity"></div></article>
+              <article class="panel chart-panel"><div class="section-title"><div class="section-heading"><h2 data-i18n="observedDemand"></h2><p id="activity-method" data-i18n="demandMethod"></p></div></div><div id="activity-legend" class="chart-legend"></div><div id="activity"></div></article>
               <article class="panel chart-panel"><div class="section-title"><h2 data-i18n="distribution"></h2><label class="period"><span class="sr-only" data-i18n="distribution"></span><select id="group-by"><option value="seniority" data-i18n="seniority"></option><option value="location" data-i18n="location"></option><option value="specialization" data-i18n="specialization"></option><option value="remote" data-i18n="workFormat"></option></select></label></div><div id="distribution"></div></article>
             </div>
             <p id="analytics-date-note" class="analytics-hint"></p>
@@ -206,9 +268,10 @@
                 <div id="analytics-skill-presence" class="table-wrap"></div>
               </article>
             </div>
-            <article class="panel chart-panel"><div class="section-title"><div class="section-heading"><h2 data-i18n="matchingPostings"></h2><p data-i18n="matchingPostingsNote"></p></div><span id="analytics-result-count" class="pill"></span></div><div id="analytics-results" class="table-wrap"></div><button id="analytics-more" type="button" class="secondary" data-i18n="more"></button></article>
+
           </section>
-          <section id="analytics-pane-salaries" class="analytics-pane" role="tabpanel" aria-labelledby="analytics-tab-salaries" hidden>
+            <article id="shared-results" class="panel chart-panel"><div class="section-title"><div class="section-heading"><h2 data-i18n="matchingPostings"></h2><p data-i18n="matchingPostingsNote"></p></div><span id="analytics-result-count" class="pill"></span></div><div id="analytics-results" class="table-wrap"></div><button id="analytics-more" type="button" class="secondary" data-i18n="more"></button></article>
+          <section id="analytics-pane-salaries" class="analytics-pane" aria-labelledby="analytics-title" hidden>
             <p class="analytics-pane-intro" data-i18n="salariesTabIntro"></p>
             <div class="chart-grid">
               <article class="panel chart-panel"><div class="section-title"><div class="section-heading"><h2 data-i18n="salaryTrend"></h2><p data-i18n="salaryMethod"></p></div></div><div id="analytics-pay-trend"></div></article>
@@ -227,7 +290,7 @@
               </article>
             </div>
           </section>
-          <section id="analytics-pane-compare" class="analytics-pane" role="tabpanel" aria-labelledby="analytics-tab-compare" hidden>
+          <section id="analytics-pane-compare" class="analytics-pane" aria-labelledby="analytics-title" hidden>
             <p class="analytics-pane-intro" data-i18n="comparisonTabIntro"></p>
             <article class="panel chart-panel comparison-panel" id="company-offer">
               <div class="section-title"><div class="section-heading"><h2 data-i18n="firmOffer"></h2><p data-i18n="firmOfferIntro"></p></div></div>

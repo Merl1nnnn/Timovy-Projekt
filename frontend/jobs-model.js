@@ -194,9 +194,9 @@ function reconcileSnapshot(data, previous, demo, checkedAt = Date.now()) {
       continue;
     }
     const changed = !old || changedFields(old, row).length > 0;
-    const firstSeen = old?.firstSeen ?? known.get(key)?.firstSeen ?? checkedAt;
+    const firstSeen = timestamp(row.first_seen) ?? old?.firstSeen ?? known.get(key)?.firstSeen ?? checkedAt;
     const versionAt = changed ? checkedAt : old.versionAt;
-    current[key] = {...row, firstSeen, versionAt, lastSeen: checkedAt};
+    current[key] = {...row, firstSeen, versionAt, lastSeen: timestamp(row.last_seen) ?? checkedAt};
     if (changed) history.push({at: checkedAt, key, job: current[key], type: old ? 'updated' : 'added'});
   }
   for (const key of Object.keys(prior)) {
