@@ -15,10 +15,10 @@
         ? mode : (theme === 'zive' || theme === 'dark' ? 'dark' : 'light');
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=analyst7">
+  <link rel="stylesheet" href="style.css?v=esco2">
   <script src="i18n.js?v=analyst7" defer></script>
   <script src="interface-i18n.js?v=analyst7" defer></script>
-  <script src="jobs-model.js?v=analyst7" defer></script>
+  <script src="jobs-model.js?v=esco2" defer></script>
   <script src="analytics-model.js?v=analyst7" defer></script>
   <script src="analyst-model.js?v=analyst7" defer></script>
   <script src="analytics-i18n.js?v=analyst7" defer></script>
@@ -30,8 +30,10 @@
   <script src="analytics-comparison-ui.js?v=analyst7" defer></script>
   <script src="analyst-ui.js?v=analyst7" defer></script>
   <script src="analytics-ui.js?v=analyst7" defer></script>
-  <script src="analytics-tabs-ui.js?v=analyst7" defer></script>
-  <script src="explorer.js?v=analyst7" defer></script>
+  <script src="analytics-tabs-ui.js?v=esco2" defer></script>
+  <script src="esco-model.js?v=esco2" defer></script>
+  <script src="esco-charts.js?v=esco2" defer></script>
+  <script src="explorer.js?v=esco2" defer></script>
   <script src="app.js?v=analyst7" defer></script>
 </head>
 <body>
@@ -145,7 +147,10 @@
       <section class="screen" id="screen-analytics" aria-labelledby="analytics-title" hidden>
         <header class="screen-heading">
           <div><span class="eyebrow" data-i18n="skillExplorer"></span><h1 id="analytics-title" tabindex="-1" data-i18n="analytics"></h1><p id="analytics-intro" data-i18n="analyticsIntro"></p></div>
-          <span id="analytics-kind" class="analytics-dataset"></span>
+          <div class="analytics-heading-tools">
+            <button type="button" class="secondary" id="esco-filters" aria-controls="skill-picker" aria-expanded="false" hidden></button>
+            <span id="analytics-kind" class="analytics-dataset"></span>
+          </div>
         </header>
         <div id="analytics" class="analytics">
           <article class="panel skill-picker" id="skill-picker">
@@ -201,26 +206,74 @@
             </section>
           </section>
           <section id="analytics-pane-esco" class="analytics-pane" aria-labelledby="analytics-title" hidden>
-            <article class="panel chart-panel">
-              <div class="section-title"><h2 data-i18n="escoSuggestions"></h2></div>
-              <p id="esco-coverage" class="analytics-hint"></p>
-              <div id="esco-controls" hidden>
-                <label><span data-i18n="escoResults"></span>
-                  <select id="esco-show">
-                    <option value="all" data-i18n="escoAll"></option>
-                    <option value="close" data-i18n="escoClose"></option>
-                    <option value="none" data-i18n="escoNone"></option>
-                  </select>
-                </label>
-                <label id="esco-role-label" hidden><span data-i18n="occupation"></span>
-                  <select id="esco-role"></select>
-                </label>
-                <output id="esco-count" for="esco-role esco-show"></output>
+            <div class="panel chart-panel esco-toolbar">
+              <div id="esco-sample">
+                <p id="esco-coverage"><span id="esco-version" class="eyebrow"></span><span id="esco-coverage-text"></span></p>
+                <div class="esco-coverage-track" aria-hidden="true"><span id="esco-fill"></span></div>
               </div>
-              <p id="esco-note" class="analytics-hint"></p>
-              <div id="esco-profile" class="esco-card" hidden></div>
+              <div id="esco-controls" hidden>
+                <label><span data-i18n="escoResults"></span><select id="esco-show"></select></label>
+                <label id="esco-role-label" hidden><span data-i18n="occupation"></span><select id="esco-role"></select></label>
+              </div>
+            </div>
+            <article id="esco-ranking" class="panel chart-panel" hidden>
+              <div class="section-title">
+                <h2 data-i18n="escoDemand"></h2>
+                <label class="esco-sort-label"><span data-i18n="escoSort"></span>
+                  <select id="esco-sort"><option value="count" data-i18n="matchingJobs"></option>
+                    <option value="salary" data-i18n="medianMinimum"></option></select>
+                </label>
+              </div>
+              <div id="esco-ranking-header" class="esco-ranking-grid">
+                <span data-i18n="occupation"></span>
+                <span data-i18n="matchingJobs"></span>
+                <span id="esco-pay-label"></span>
+              </div>
+              <div id="esco-ranking-list"></div>
+              <div class="esco-ranking-footer">
+                <button type="button" class="link-button" id="esco-expand" aria-expanded="false" aria-controls="esco-ranking-list"></button>
+                <span class="analytics-hint" data-i18n="escoRankHint"></span>
+              </div>
+              <details class="esco-method">
+                <summary data-i18n="escoCalculation"></summary>
+                <p id="esco-note" class="analytics-hint" data-i18n="escoMethod"></p>
+                <p class="analytics-hint" data-i18n="escoOverlap"></p>
+              </details>
+            </article>
+            <div id="esco-profile" hidden>
+              <div class="section-title esco-profile-title">
+                <div><h2 id="esco-profile-name" tabindex="-1"></h2><output id="esco-count" for="esco-role esco-show"></output></div>
+                <button type="button" class="secondary" id="esco-reset" data-i18n="escoBack"></button>
+              </div>
+              <div id="esco-charts">
+                <article class="panel chart-panel esco-pay-card">
+                  <div class="esco-pay-summary">
+                    <h3 data-i18n="medianMinimum"></h3>
+                    <strong id="esco-median"></strong>
+                    <p class="analytics-hint" id="esco-pay-size"></p>
+                    <p class="analytics-hint" id="esco-quartiles"></p>
+                  </div>
+                  <div><h3 data-i18n="salaryDistribution"></h3><div id="esco-distribution"></div></div>
+                </article>
+                <article class="panel chart-panel">
+                  <h3 data-i18n="seniority"></h3>
+                  <div id="esco-seniority"></div>
+                  <p class="analytics-hint" id="esco-estimated"></p>
+                </article>
+                <article class="panel chart-panel">
+                  <h3 data-i18n="escoTech"></h3>
+                  <div class="chart-legend">
+                    <span class="legend-key"><span class="legend-dot esco-required"></span><span data-i18n="rankRequired"></span></span>
+                    <span class="legend-key"><span class="legend-dot esco-optional"></span><span data-i18n="escoOptional"></span></span>
+                  </div>
+                  <div id="esco-technology"></div>
+                </article>
+              </div>
+            </div>
+            <article id="esco-postings" class="panel chart-panel" hidden>
+              <div class="section-title"><h2 data-i18n="escoSuggestions"></h2></div>
               <div id="esco-rows"></div>
-              <button id="esco-more" class="secondary" type="button" data-i18n="more"></button>
+              <button id="esco-more" class="secondary more" type="button" data-i18n="more"></button>
             </article>
           </section>
           <section id="analytics-pane-category" class="analytics-pane" aria-labelledby="analytics-title" hidden>

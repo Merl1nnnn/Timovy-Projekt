@@ -61,14 +61,64 @@ from `skills.esco` (v1.2.1). It caches pages under `data/esco/` and keeps
 occupations in ISCO groups 25, 35 and 1330 with English and Slovak names.
 To use another local copy, pass `--occupations PATH` at import. Versions must match.
 
-The ranker compares titles to official names and aliases. Some roles also have
-rules requiring matching text in both the title and duties. Skill overlap uses
-only known skills with an existing `esco_uri`. A posting needs title evidence
-or at least two matching skill links. The score weights title evidence at 65%
-and skill overlap at 35%. It measures similarity, not accuracy. If the export
-has no skill links, the second component is zero. Inspect candidate evidence in
-a posting's details. Up to five candidates are stored. Candidates within 0.045
-of the best score share the lead, so occupation counts can overlap.
+Version 2 combines ESCO titles and aliases with English and Slovak rules.
+Each rule needs a title fragment and an excerpt from the job summary. Broad
+titles can require extra ICT context, including known technology or domain
+terms from the existing dictionary. Open the posting to inspect both excerpts.
+Rules never create skill links. Only existing known skills with an `esco_uri`
+contribute to skill overlap. Raw job IDs, employers and review labels are
+excluded from ranking.
+
+An occupation needs a title signal or two matching skill links. When a rule
+fires, the title component starts at 0.76 for general evidence or 0.90 for
+a distinguishing specialty, plus 10% of the original title similarity.
+Generic software development falls to a base of 0.58 when a narrower
+development role has supporting evidence. Competing title-only matches
+retain 67% of their similarity, or 87% for an exact preferred title.
+Without a matching rule, original lexical scoring applies. The final score
+weights title and duty evidence at 65% and skill overlap at 35%. Missing
+links contribute zero. Scores express similarity, not probability.
+Up to five candidates are stored. Candidates within 0.045 of the best
+score share the lead. Exact ties are ordered by URI. Counts can overlap.
+
+### Explore ESCO on the dashboard
+
+Open **ESCO occupations**. The first chart compares posting counts and the median
+advertised minimum. Each column has its own scale across all visible occupations.
+Change the sort order or expand the list to see less frequent occupations. The
+salary sample `n` counts only comparable minima after currency and period conversion.
+The dashboard marks samples below three observations and omits their quartiles.
+
+The results menu separates postings with one leading occupation, multiple close
+candidates and no suggestion. A posting counts once in each leading occupation
+and only once in the overall profile. The default profile includes unmatched
+postings. Choose a row or occupation to narrow the profile and posting list.
+The shared filters control skills, dates, currency and pay period.
+
+Each profile shows the distribution of advertised minima, seniority including
+unknown levels, the number of levels inferred from experience and up to eight
+technologies. Technology shares use all postings in the selected profile.
+Each posting contributes at most once per technology, with required taking
+precedence over optional. Open a posting to inspect its evidence.
+
+### Reproduce a local comparison
+
+Keep the original snapshot in SQLite and the catalogue used to import it.
+A local review JSON contains `snapshot_id`, `esco` and `records`. Each record
+has `site`, `id`, `title`, `confidence`, a `primary` object with `code` and
+`uri` (or null for no single role), and an `alternatives` list of occupations.
+Run from the repository root with your own paths.
+
+```sh
+uv run python -m scripts.evaluate_occupations --reference data/db/reference.json --csv data/db/comparison.csv
+```
+
+The evaluator reads the baseline, checks the catalogue fingerprint and
+reranks copies of the original jobs. It reports exact first choices,
+acceptable alternatives, differences and abstentions. References outside
+the loaded catalogue and multi-role or training records are counted
+separately. A review set used to design rules measures fit on that set.
+Use independently reviewed new postings to estimate performance on future data.
 
 ## Quality and AI Analyst
 

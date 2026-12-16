@@ -12,29 +12,24 @@ function syncAnalyticsTabContext() {
   const category = ['languages', 'technologies'].includes(analyticsRoute);
   const target = category ? 'category' : analyticsRoute === 'analytics' ? 'demand' : analyticsRoute;
   for (const pane of document.querySelectorAll('.analytics-pane')) pane.hidden = pane.id !== 'analytics-pane-' + target;
-  $('skill-picker').hidden = standalone;
+  const esco = analyticsRoute === 'esco';
+  $('esco-filters').hidden = !esco || !dataset?.esco?.occupations;
+  $('skill-picker').hidden = standalone || (esco && ($('esco-filters').hidden || $('esco-filters').getAttribute('aria-expanded') !== 'true'));
   $('analytics-intro').hidden = analyticsRoute !== 'analytics';
   $('analytics').classList.toggle('compact-explorer', category || target === 'esco');
   $('shared-results').hidden = !(category || target === 'demand');
   $('analytics-shared-skills').hidden = comparing;
   $('skill-clear').hidden = comparing;
   $('analytics-filter-title').textContent = t(comparing ? 'sharedFilters' : 'chooseSkills');
-  $('analytics-metrics').hidden = comparing || standalone;
-  $('analytics-pay-coverage').hidden = comparing || standalone;
-  $('analytics-empty').hidden = comparing || standalone || analyticsJobs.length > 0;
+  $('analytics-metrics').hidden = esco || comparing || standalone;
+  $('analytics-pay-coverage').hidden = esco || comparing || standalone;
+  $('analytics-empty').hidden = esco || comparing || standalone || analyticsJobs.length > 0;
   for (const id of ['analytics-pay-currency', 'analytics-pay-period']) $(id).closest('label').hidden = comparing;
 }
 
 function initAnalyticsTabs() {
   $('analytics-salary-group').addEventListener('change', renderSalaryBreakdown);
-  for (const id of ['esco-show', 'esco-role']) {
-    $(id).addEventListener('change', () => {
-      if (id === 'esco-show') $('esco-role').value = '';
-      escoLimit = 20;
-      renderEsco();
-    });
-  }
-  $('esco-more').addEventListener('click', () => { escoLimit += 20; renderEsco(); });
+  initEsco();
   syncAnalyticsTabContext();
 }
 

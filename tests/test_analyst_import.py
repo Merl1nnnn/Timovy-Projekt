@@ -79,7 +79,7 @@ def test_occupation_version_and_corroborating_duties():
     jobs = [{"title": "iOS developer"}, {"title": "iOS developer", "summary": "Build native iOS apps"}]
     annotate(jobs, CATALOGUE)
     assert not jobs[0]["occupation_candidates"]
-    assert jobs[1]["occupation_candidates"][0]["role_hint"]["summary"] == "ios apps"
+    assert jobs[1]["occupation_candidates"][0]["role_hint"]["summary"] == "iOS apps"
 
 
 def test_catalogue_keeps_it_occupations_only():

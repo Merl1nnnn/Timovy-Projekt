@@ -75,19 +75,22 @@ function titleSimilarity(a, b) {
   return 1 - row[b.length] / Math.max(a.length, b.length);
 }
 
-function duplicateScore(a, b) {
-  const url = canonicalUrl(a.source_url);
-  if (url && url === canonicalUrl(b.source_url)) return 3;
-  const title = normalized(a.title);
-  const other = normalized(b.title);
-  if (!title || !other) return 0;
+// These fields are constant during one reconciliation. Compute them once
+// per record instead of parsing each URL again for every candidate pair.
+function duplicateFields(job) {
+  return {url: canonicalUrl(job.source_url), title: normalized(job.title),
+    company: normalized(job.company), location: normalized(job.location)};
+}
+
+function duplicateScore(a, b, left = duplicateFields(a), right = duplicateFields(b)) {
+  if (left.url && left.url === right.url) return 3;
+  if (!left.title || !right.title) return 0;
   if (a.text_hash && a.text_hash === b.text_hash) return 3;
-  if (!normalized(a.company) || normalized(a.company) !== normalized(b.company)) return 0;
-  const location = normalized(a.location);
-  if (location !== normalized(b.location) || (!location && !(a.remote && b.remote))) return 0;
+  if (!left.company || left.company !== right.company) return 0;
+  if (left.location !== right.location || (!left.location && !(a.remote && b.remote))) return 0;
   const days = Math.abs((timestamp(a.published_at) ?? a.firstSeen) - (timestamp(b.published_at) ?? b.firstSeen)) / DAY;
   if (days > 30 || !Number.isFinite(days)) return 0;
-  const similarity = titleSimilarity(title, other);
+  const similarity = titleSimilarity(left.title, right.title);
   if (similarity < 0.84) return 0;
   const conflicting = ['seniority', 'specialization', 'employment_type'].some(field =>
     a[field] && b[field] && normalized(a[field]) !== normalized(b[field])
@@ -103,8 +106,11 @@ function canonicalJobs(records) {
     if (!candidates.has(a)) candidates.set(a, new Set());
     candidates.get(a).add(b);
   };
+  const fields = new Map(ordered.map(record => [record, duplicateFields(record)]));
   for (const record of ordered) {
-    const matches = groups.map(group => [group, Math.max(...group.map(member => duplicateScore(member, record)))])
+    const current = fields.get(record);
+    const matches = groups.map(group => [group, Math.max(...group.map(member =>
+      duplicateScore(member, record, fields.get(member), current)))])
       .filter(([, score]) => score > 0);
     const exact = matches.filter(([, score]) => score === 3);
     const strong = matches.filter(([, score]) => score === 2);

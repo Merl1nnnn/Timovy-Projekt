@@ -10,6 +10,14 @@ from occupations.role_hints import role_hints, unrelated_context
 STOP = set("a an and the or of for in na pre v s z do senior junior medior lead m f d z ka sk en".split())
 
 
+# Narrow implementation roles take precedence over a generic software
+# development signal when both are evidenced. Keep both as candidates.
+DEVELOPMENT_SPECIALISMS = frozenset({
+    "2512.4.1", "2512.5", "2512.8", "2512.9", "2513.1", "2513.5",
+    "2514.2", "2514.2.1", "2514.2.2", "2514.3", "2514.4", "2521.3",
+})
+
+
 def phrase(text):
     folded = normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
     return tuple(word for word in re.findall(r"[a-z0-9+#]+", folded) if word not in STOP)
@@ -20,8 +28,9 @@ def contains_phrase(parts, label):
 
 
 class OccupationRanker:
-    """Explainable baseline. Require title evidence or at least two verified skill links."""
+    """Rank by official names, corroborated duties and existing skill links."""
     def __init__(self, rows):
+        self.codes = {row["code"] for row in rows}
         self.items = []
         freq = Counter()
         for row in rows:
@@ -39,6 +48,9 @@ class OccupationRanker:
         parts = [phrase(part) for part in re.split(r"[/|;,•–—]|\s+-\s+", title)]
         words = set(phrase(title))
         segments = [set(part) for part in parts]
+        # A rule outside a supplied subcatalogue must not lower a valid match.
+        hints = {k: v for k, v in (hints or {}).items() if k in self.codes}
+        specialized = not DEVELOPMENT_SPECIALISMS.isdisjoint(hints)
         ranked = []
         for row, names, essential, optional in self.items:
             # Shared fragments such as "systems engineer" must not imply "intelligent systems engineer".
@@ -62,9 +74,18 @@ class OccupationRanker:
                         similarity = 0.8 * similarity + 0.2
                     matches.append((similarity, adjacent, label, sorted(common)))
             lexical, adjacent, label, evidence = max(matches, default=(0, False, "", []))
-            hint = (hints or {}).get(row["code"])
-            if hint and lexical < .8:
-                lexical = .8
+            hint = hints.get(row["code"])
+            # A corroborated specialty outranks a generic alias. Retain a smaller
+            # title contribution to distinguish candidates within the same tier.
+            if hint:
+                base = 0.90 if hint["specific"] else 0.76
+                if row["code"] == "2512.4" and specialized:
+                    base = 0.58
+                lexical = base + 0.10 * lexical
+            elif hints:
+                # Retain exact preferred titles over a broad contextual match.
+                preferred = adjacent and lexical == 1 and label in row["labels"].values()
+                lexical *= 0.87 if preferred else 0.67
             primary, secondary = confirmed & essential, confirmed & (optional - essential)
             if lexical < 0.4 and len(primary | secondary) < 2:
                 continue
@@ -92,4 +113,4 @@ def annotate(jobs, catalogue):
             choice["matched_names"] = [names[uri] for uri in choice["matched_skills"]]
         job["occupation_candidates"] = choices
     return {"version": VERSION, "occupations": len(rows), "fingerprint": digest(catalogue),
-            "ranker": "title-duties-dictionary-v1"}
+            "ranker": "title-duties-dictionary-v2"}

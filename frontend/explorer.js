@@ -81,8 +81,7 @@ function renderCategory() {
 }
 
 function conceptLink(candidate) {
-  const label = candidate.labels[language] || candidate.labels.en || Object.values(candidate.labels)[0];
-  const link = element('a', label);
+  const link = element('a', escoLabel(candidate));
   if (/^http:\/\/data\.europa\.eu\/esco\/occupation\/[a-f0-9-]+$/.test(candidate.uri)) {
     link.href = candidate.uri;
     link.target = '_blank';
@@ -120,55 +119,91 @@ function renderEscoDetail(box, job) {
   }
 }
 
+function initEsco() {
+  $('esco-filters').addEventListener('click', event => {
+    const open = event.currentTarget.getAttribute('aria-expanded') !== 'true';
+    event.currentTarget.setAttribute('aria-expanded', String(open));
+    $('skill-picker').hidden = !open;
+  });
+  $('esco-show').addEventListener('change', () => {
+    $('esco-role').value = '';
+    escoLimit = 20;
+    renderEsco();
+  });
+  $('esco-role').addEventListener('change', () => chooseEscoRole($('esco-role').value));
+  $('esco-reset').addEventListener('click', () => chooseEscoRole(''));
+  $('esco-expand').addEventListener('click', event => {
+    const el = event.currentTarget;
+    el.setAttribute('aria-expanded', String(el.getAttribute('aria-expanded') !== 'true'));
+    renderEsco();
+    if (el.getAttribute('aria-expanded') === 'false') $('esco-ranking').scrollIntoView();
+  });
+  $('esco-sort').addEventListener('change', renderEsco);
+  $('esco-more').addEventListener('click', () => { escoLimit += 20; renderEsco(); });
+}
+
+function chooseEscoRole(code) {
+  $('esco-role').value = code;
+  escoLimit = 20;
+  renderEsco();
+  const target = code ? $('esco-profile-name') : $('esco-role');
+  target.focus({preventScroll: true});
+  (code ? $('esco-profile') : $('esco-sample')).scrollIntoView({block: 'start'});
+}
+
 function renderEsco() {
   const active = !!dataset?.esco?.occupations;
-  $('esco-controls').hidden = $('esco-profile').hidden = $('esco-rows').hidden = $('esco-more').hidden = true;
-  $('esco-note').textContent = active ? t('escoMethod') : '';
+  $('esco-controls').hidden = $('esco-postings').hidden = !active;
+  $('esco-version').textContent = active ? 'ESCO ' + dataset.esco.version : '';
+  $('esco-version').hidden = !active;
+  $('esco-fill').parentElement.hidden = !active;
   if (!active) {
-    $('esco-coverage').textContent = t('escoMissing');
+    $('esco-coverage-text').textContent = t('escoMissing');
+    $('esco-profile').hidden = $('esco-ranking').hidden = true;
+    $('esco-rows').replaceChildren();
+    $('esco-show').replaceChildren();
+    $('esco-role').replaceChildren();
+    $('esco-expand').setAttribute('aria-expanded', 'false');
+    escoLimit = 20;
     return;
   }
-  $('esco-controls').hidden = $('esco-rows').hidden = false;
-  const scope = analyticsJobs.map(job => {
-    const choices = job.occupation_candidates || [];
-    const best = choices.filter(c => choices[0].score - c.score <= 0.0450001);
-    return {job, best};
-  });
-  const n = scope.filter(item => item.best.length).length;
-  $('esco-coverage').textContent = 'ESCO ' + dataset.esco.version + ' · ' + t('escoCoverage', {n, total: scope.length});
-  const filter = $('esco-show').value;
-  const selected = scope.filter(({best}) => filter === 'all' || (filter === 'close' ? best.length > 1 : !best.length));
-  const roles = new Map();
-  for (const {best} of selected) {
-    for (const role of best) {
-      if (!roles.has(role.code)) roles.set(role.code, {name: role.labels[language] || role.labels.en || role.labels.sk, count: 0});
-      roles.get(role.code).count++;
-    }
-  }
+  const filters = analyticsSelected.length + ['analytics-from', 'analytics-to'].filter(id => $(id).value).length
+    + Number($('period').value !== '0');
+  $('esco-filters').textContent = t('filters') + (filters ? ' · ' + filters : '')
+    + ($('skill-picker').hidden ? '  ▾' : '  ▴');
+  const pay = analyticsSalaryOptions();
+  const filter = $('esco-show').value || 'all';
+  const {selected, counts, ranking} = EscoAnalytics.overview(analyticsJobs, filter, pay);
+  const covered = counts.all - counts.none;
+  $('esco-coverage-text').textContent = t('escoCoverage', {n: number(covered), total: number(counts.all)});
+  $('esco-fill').style.width = 100 * covered / (counts.all || 1) + '%';
+  const labels = {all: 'escoAll', single: 'escoSingle', close: 'escoClose', none: 'escoNone'};
+  $('esco-show').replaceChildren(...Object.entries(labels).map(([key, label]) =>
+    new Option(t(label) + ' · ' + number(counts[key]), key)));
+  $('esco-show').value = filter;
+
   const select = $('esco-role');
-  const current = select.value;
-  const options = [...roles].sort((a,b) => b[1].count - a[1].count || a[0].localeCompare(b[0]));
-  select.replaceChildren(new Option(t('escoAll'), ''), ...options.map(([code, role]) =>
-    new Option(role.name.trim() + ' · ' + role.count, code)));
-  select.value = roles.has(current) ? current : '';
-  $('esco-role-label').hidden = !roles.size;
-  const visible = selected.filter(({best}) => !select.value || best.some(c => c.code === select.value));
-  $('esco-count').textContent = t('matchingJobs') + ' · ' + visible.length;
-  if (select.value) {
-    const jobs = visible.map(row => row.job);
-    const pay = analyticsSalaryOptions();
-    const group = analyticsGroup(SkillAnalytics.salaryGroups(jobs, pay));
-    const tech = SkillAnalytics.catalog(jobs, {types: ['technology']}).slice(0, 5);
-    const seniority = SkillAnalytics.histogram(jobs, 'seniority').map(x =>
-      (x.name === 'unknown' ? t('unknown') : x.name) + ' × ' + x.count);
-    $('esco-profile').hidden = false;
-    $('esco-profile').replaceChildren(element('strong', roles.get(select.value).name + ' · ' + select.value),
-      element('p', t('medianMinimum') + ' · ' + (group ? number(group.median, {maximumFractionDigits: 2}) +
-        ' ' + unit(pay.currency, pay.period) : '—') + ' · n=' + (group?.count || 0) + '/' + jobs.length),
-      element('p', t('seniority') + ' · ' + seniority.join(', ')),
-      element('p', t('technologies') + ' · ' + (tech.map(x => x.name + ' × ' + x.count).join(', ') || '—')));
+  const chosen = ranking.find(entry => entry.role.code === select.value);
+  select.replaceChildren(new Option(t('escoAllRoles'), ''), ...ranking.map(({role, count}) =>
+    new Option(escoLabel(role) + ' · ' + number(count), role.code)));
+  select.value = chosen?.role.code || '';
+  $('esco-role-label').hidden = !ranking.length;
+  renderEscoRanking(ranking, select.value, pay);
+
+  const visible = chosen?.items || selected;
+  $('esco-profile').hidden = !visible.length;
+  $('esco-reset').hidden = !chosen;
+  $('esco-count').textContent = t('matchingJobs') + ' · ' + number(visible.length);
+  $('esco-profile-name').textContent = chosen
+    ? escoLabel(chosen.role) + ' · ' + chosen.role.code : t(labels[filter]);
+  if (visible.length) {
+    const profile = EscoAnalytics.profile(visible, pay);
+    renderEscoSalary(profile.salary, profile.size, pay);
+    renderEscoLevels(profile);
+    renderEscoTechnologies(profile);
   }
-  visible.sort((a,b) => (b.best[0]?.score || 0) - (a.best[0]?.score || 0));
+  const score = item => (chosen ? item.best.find(c => c.code === select.value) : item.best[0])?.score || 0;
+  visible.sort((a,b) => score(b) - score(a));
   const rows = visible.slice(0, escoLimit).map(({job, best}) => {
     const names = element('div', '', 'esco-best');
     for (const candidate of best) {
@@ -180,7 +215,8 @@ function renderEsco() {
     if (best.length > 1) names.append(element('small', t('escoClose'), 'flag'));
     return [button(job.title, () => detail(job)), best.length ? names : '—'];
   });
-  $('esco-rows').replaceChildren(table([t('position'), t('occupation') + ' · ESCO'], rows));
+  $('esco-rows').replaceChildren(rows.length ? table([t('position'), t('occupation') + ' · ESCO'], rows)
+    : element('p', t('empty'), 'empty'));
   $('esco-more').hidden = escoLimit >= visible.length;
 }
 

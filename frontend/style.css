@@ -588,10 +588,6 @@ body[data-dataset="real"] .dot { background: var(--real); }
 
 .esco-best { display: grid; justify-items: start; gap: 5px; }
 
-#esco-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 14px 0; }
-#esco-controls label { flex: 1 1 180px; min-width: 0; max-width: 320px; }
-#esco-count { color: var(--muted); font-size: .82rem; padding: 8px 0; }
-#esco-note { margin: 12px 0; line-height: 1.55; }
 .esco-card { border: 1px solid var(--line); padding: 12px; margin: 10px 0; border-radius: 9px; font-size: .8rem; }
 .esco-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .esco-heading a { font-weight: 600; }
@@ -607,7 +603,85 @@ body[data-dataset="real"] .dot { background: var(--real); }
   #esco-rows tr { border-bottom: 1px solid var(--line); }
   #esco-rows td { border: 0; }
 }
-#esco-profile { background: var(--page); line-height: 1.65; }
-#esco-profile p { margin: 4px 0; overflow-wrap: anywhere; }
 #detail .esco-best { margin-block: 10px; }
 .esco-card p { margin-block: 6px; overflow-wrap: anywhere; }
+
+/* ESCO comparison and the selected occupation */
+.analytics-heading-tools, .esco-ranking-footer, .esco-sort-label { display: flex; align-items: center; gap: 10px; }
+.analytics-heading-tools { flex-shrink: 0; flex-wrap: wrap; }
+#esco-filters[aria-expanded=true] { background: var(--soft); color: var(--accent); }
+#analytics-pane-esco { font-variant-numeric: tabular-nums; container-type: inline-size; }
+#analytics-pane-esco .section-title { flex-wrap: wrap; }
+.esco-toolbar { display: flex; align-items: center; gap: 16px 30px; flex-wrap: wrap; }
+#esco-sample { flex: 1 1 230px; }
+#esco-version { margin-bottom: 4px; }
+#esco-coverage { font-size: .79rem; color: var(--ink); font-weight: 580; }
+.esco-coverage-track { height: 5px; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 9px; }
+.esco-coverage-track span { display: block; height: 100%; background: var(--accent); }
+#esco-controls { display: flex; gap: 14px; flex: 2 1 440px; min-width: 0; align-items: end; flex-wrap: wrap; }
+#esco-controls label { flex: 1 1 160px; min-width: 0; }
+#esco-controls #esco-role-label { flex: 1.4 1 200px; }
+#esco-controls select { text-overflow: ellipsis; }
+.esco-sort-label { flex-wrap: wrap; gap: 5px 9px; }
+.esco-sort-label select { width: auto; margin: 0; max-width: 100%; }
+.esco-ranking-grid { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.35fr); gap: 24px; align-items: center; padding: 10px; }
+#esco-ranking-header { font-weight: 600; font-size: .7rem; color: var(--muted); line-height: 1.4; background: var(--page); border-radius: 7px; }
+.esco-rank { width: 100%; background: none; text-align: left; color: var(--ink); font-size: .775rem; font-weight: 550; line-height: 1.4; border-radius: 7px; }
+.esco-rank + .esco-rank { border-top-color: var(--line); }
+.esco-rank[aria-pressed=true], .esco-rank:hover { background: var(--soft); }
+.esco-rank[aria-pressed=true] .esco-name, .esco-rank:hover .esco-name { color: var(--accent); }
+.esco-name { display: grid; grid-template-columns: 2.1em 1fr; align-items: baseline; overflow-wrap: anywhere; }
+.esco-name small, .esco-measure small { font-size: .67rem; font-weight: 520; color: var(--muted); }
+.esco-measure { display: grid; grid-template-columns: 1fr 3ch; align-items: center; gap: 10px; text-align: right; white-space: nowrap; }
+.esco-salary { grid-template-columns: 1fr 8ch 5ch; }
+.esco-measure .esco-small { color: var(--warning); }
+.esco-track { display: flex; border-radius: 4px; height: 8px; background: var(--line); overflow: hidden; }
+.esco-green { background: var(--green); }
+.esco-purple, .esco-required { background: var(--accent); }
+.esco-optional { background: color-mix(in srgb,var(--accent) 45%,var(--surface)); }
+.esco-ranking-footer { justify-content: space-between; flex-wrap: wrap; gap: 6px; padding: 8px 0; }
+.esco-method { border-top: 1px solid var(--line); padding-top: 10px; }
+.esco-method summary { font-size: .75rem; color: var(--accent); font-weight: 600; }
+.esco-method p { margin-top: 6px; }
+.esco-profile-title { margin: 8px 0 12px; overflow-wrap: anywhere; }
+#esco-count { display: block; font-size: .8rem; color: var(--muted); margin-top: 3px; }
+#esco-charts { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 13px; }
+#esco-charts h3 { margin-bottom: 14px; }
+.esco-pay-card { grid-column: 1/-1; display: grid; grid-template-columns: 1fr 1.6fr; gap: 18px; }
+.esco-pay-summary { border-right: 1px solid var(--line); padding-right: 14px; }
+#esco-median { font-size: clamp(1.15rem, 3cqw, 1.65rem); letter-spacing: -.03em; color: var(--green); }
+#esco-pay-size { margin-top: 10px; }
+#esco-distribution, #esco-technology, .esco-level-list { display: grid; gap: 10px; }
+.esco-bin, .esco-tech-row, .esco-level { display: grid; align-items: center; font-size: .755rem; gap: 9px; }
+.esco-bin { grid-template-columns: minmax(15ch, 40%) 1fr 4ch; }
+.esco-bin b, .esco-tech-row b, .esco-level b { text-align: right; }
+.esco-tech-row { grid-template-columns: minmax(0, 30%) 1fr 3ch 7ch; overflow-wrap: anywhere; }
+.esco-level { grid-template-columns: 9px 1fr 3ch 7ch; }
+.esco-level span:last-child, .esco-tech-row span:nth-child(4) { text-align: right; color: var(--muted); }
+#esco-seniority { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-evenly; gap: 20px; margin-block: 25px; }
+.esco-ring { width: clamp(116px, 16cqw, 175px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; }
+.esco-ring strong { background: var(--surface); width: 72%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: 1.5rem; }
+.esco-level-list { flex: 1 1 175px; }
+.esco-level span:nth-child(2) { text-transform: capitalize; }
+#esco-technology { margin-top: 13px; }
+@container (max-width: 760px) {
+  #esco-charts { grid-template-columns: minmax(0,1fr); }
+  .esco-ranking-grid { gap: 12px; }
+  .esco-measure { gap: 6px; }
+}
+@container (max-width: 610px) {
+  .esco-pay-card { grid-template-columns: minmax(0,1fr); }
+  .esco-pay-summary { border-right: 0; padding: 0; }
+  .esco-ranking-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 9px 15px; padding-inline: 5px; }
+  .esco-name { grid-column: 1/-1; }
+  #esco-ranking-header span:first-child { display: none; }
+  .esco-salary { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
+  .esco-salary .esco-track { grid-column: 1/-1; }
+  .esco-salary b { text-align: left; }
+  .esco-measure:not(.esco-salary) { grid-template-columns: 1fr; gap: 4px; text-align: left; }
+  .esco-sort-label select { width: 100%; }
+  .esco-sort-label { width: 100%; }
+  .esco-rank { padding-block: 12px; }
+  .esco-bin { grid-template-columns: minmax(0, 48%) 1fr 3ch; }
+  .esco-tech-row { grid-template-columns: minmax(0,32%) 1fr 3ch 6ch; gap: 6px; }
+}

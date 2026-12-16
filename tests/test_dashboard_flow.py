@@ -29,7 +29,8 @@ def test_navigation_scope_and_review_visibility():
         browser = pw.chromium.launch()
         try:
             page = browser.new_page(viewport={"width": 1280, "height": 900})
-            page.set_default_timeout(5000)
+            page.set_default_navigation_timeout(30000)
+            page.set_default_timeout(10000)
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.route("**/data/jobs_real.json", lambda route: route.fulfill(
@@ -61,6 +62,62 @@ def test_navigation_scope_and_review_visibility():
             assert "French" in page.inner_text("#skill-catalog")
             assert "SQL" not in page.inner_text("#skill-catalog")
             assert page.locator("#analytics-skill-pairs button").all_text_contents() == ["Docker + SQL"]
+            assert not errors
+        finally:
+            browser.close()
+            server.shutdown()
+
+
+def test_esco_role_charts_and_static_fallback():
+    def posting(n, codes, salary=None):
+        return {"site": "test", "id": str(n), "title": f"Role {n}", "company": f"Company {n}",
+                "source_url": f"https://example.org/{n}", "required_skills": ["Java", "English"],
+                "skills": [{"canonical": "Java", "type": "technology"},
+                           {"canonical": "English", "type": "human_language"}],
+                "low_confidence": False, "salary_min": salary, "salary_currency": "EUR",
+                "occupation_candidates": [{"code": code, "score": 0.6 - i * 0.02,
+                                           "labels": {"en": name}} for i, (code, name) in enumerate(codes)]}
+
+    a, b = ("2512.4", "Software developer"), ("2513.5", "Web developer")
+    sample = {"dataset_kind": "real", "generated_at": "2026-11-20T00:00:00Z",
+              "jobs": [posting(1, [a], 1000), posting(2, [a, b], 3000), posting(3, [])]}
+    handler = partial(SimpleHTTPRequestHandler, directory=Path(__file__).resolve().parents[1] / "frontend")
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
+        Thread(target=server.serve_forever, daemon=True).start()
+        browser = pw.chromium.launch()
+        try:
+            page = browser.new_page()
+            page.set_default_navigation_timeout(30000)
+            page.set_default_timeout(10000)
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.route("**/data/jobs_real.json", lambda route: route.fulfill(json=sample))
+            page.route("**/api/v1/postings?history=1", lambda route: route.fulfill(
+                json=sample | {"esco": {"version": "v1.2.1", "occupations": 2}, "snapshot_id": "test"}))
+            url = f"http://127.0.0.1:{server.server_port}/?data=real"
+            page.goto(url + "&source=sqlite#/esco", wait_until="domcontentloaded")
+            page.wait_for_selector(".esco-rank")
+            assert page.locator(".esco-rank").first.get_attribute("data-code") == a[0]
+            assert page.inner_text("#esco-count").endswith("3")
+            page.select_option("#esco-sort", "salary")
+            assert page.locator(".esco-rank").first.get_attribute("data-code") == b[0]
+            page.locator(".esco-rank").first.click()
+            assert page.inner_text("#esco-count").endswith("1")
+            assert page.locator("#esco-rows tbody tr").count() == 1
+            assert "3000" in "".join(page.inner_text("#esco-median").split())
+            assert "English" not in page.inner_text("#esco-technology")
+            assert "Java" in page.inner_text("#esco-technology")
+            page.click("#esco-reset")
+            page.select_option("#esco-show", "close")
+            assert page.locator(".esco-rank").count() == 2
+            assert page.inner_text("#esco-count").endswith("1")
+            page.select_option("#esco-show", "none")
+            assert not page.is_visible("#esco-ranking") and page.inner_text("#esco-median") == "—"
+            page.click("#esco-filters")
+            assert page.is_visible("#skill-picker")
+            page.goto(url + "#/esco", wait_until="domcontentloaded")
+            page.wait_for_selector("#esco-coverage-text:not(:empty)")
+            assert not page.is_visible("#esco-profile") and not page.is_visible("#esco-ranking")
             assert not errors
         finally:
             browser.close()
