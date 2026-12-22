@@ -1,13 +1,9 @@
 'use strict';
 
 const {readFileSync} = require('node:fs');
-const {join} = require('node:path');
-const {runInNewContext} = require('node:vm');
+const {filterChatJobs} = require('./analyst_model.cjs');
 
-const model = readFileSync(join(__dirname, '../frontend/analytics-model.js'), 'utf8');
-const input = JSON.parse(readFileSync(0, 'utf8'));
-const ids = runInNewContext(model + `
-  input.queries.map(filters => filters === null ? null :
-    SkillAnalytics.filterChatJobs(input.jobs, filters, input.rates).map(job => job.id).sort())
-`, {input});
+const {jobs, queries, rates} = JSON.parse(readFileSync(0, 'utf8'));
+const ids = queries.map(filters => filters === null ? null :
+  filterChatJobs(jobs, filters, rates).map(job => job.id).sort());
 process.stdout.write(JSON.stringify(ids));

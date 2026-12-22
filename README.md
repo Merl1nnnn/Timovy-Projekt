@@ -2,8 +2,8 @@
 
 A student team project for analysing IT job postings and mapping skills to ESCO. Requirements: [English SRS](docs/SRS_SkillMiner_EN.docx) · [Slovak SRS](docs/SRS_SkillMiner_SK.docx).
 
-For the [analyst dashboard](docs/ANALYST.md), start with the published JSON or your own parser output.
-The local import works independently of scraping and publishing.
+See [Local analyst services](docs/ANALYST.md) for SQLite imports, snapshot queries,
+ESCO occupation suggestions and the optional chat API.
 
 ## Download and run the backend
 
@@ -320,7 +320,7 @@ python3 scripts/export_results.py --input '/absolute/path/to/jobs.jsonl'
 uv run pytest -q
 ```
 
-The automated tests cover extraction, normalisation, rule-based salary fallback, quality checks, mock sites, the Chromium scraper, the real Profesia scraper (offline, on synthetic HTML), export redaction, shared-result merging, upload conflicts, automatic publishing, opt-out and local-data preservation on failure. Unit tests use fake LLM responses and do not require Ollama. Browser checks cover language and theme switching, saved preferences, filters and job details. Unit tests do not measure quality on real postings; use `scripts/evaluate.py` with the gold set for that.
+The 92 automated tests cover extraction, normalisation, rule-based salary fallback, quality checks, mock sites, the Chromium scraper, the real Profesia scraper (offline, on synthetic HTML), export redaction, shared-result merging, upload conflicts, automatic publishing, opt-out and local-data preservation on failure. Unit tests use fake LLM responses and do not require Ollama. Browser checks cover language and theme switching, saved preferences, filters and job details. Unit tests do not measure quality on real postings; use `scripts/evaluate.py` with the gold set for that.
 
 ## Local skill analytics prototype
 
@@ -328,11 +328,10 @@ Run `python3 -m http.server 8773 --bind 127.0.0.1 --directory frontend`, then op
 `http://127.0.0.1:8773/?data=real#/analytics`. This local prototype reads the same
 published snapshots as Job postings; it does not scrape, run an LLM or publish results.
 
-Analytics uses deduplicated postings without a review flag. This filter does not imply human verification.
-The sidebar links to Demand & skills, Technologies, Human languages, Salaries, Compare profiles,
-ESCO occupations and AI Analyst. The technology and language views use the dictionary's
-`type` field. Compare profiles uses independent requirements within the date range.
-See [local analyst setup](docs/ANALYST.md) for SQLite history, occupation estimates and chat.
+Analytics uses deduplicated postings without a review flag, not human verification.
+The three sections are Demand & skills, Salaries, and Compare profiles. Demand and
+Salaries share selected tags, dates and display units; Compare profiles uses the same
+dataset and dates with independent requirements. Tab selection is saved in this browser.
 Demand includes frequent skill pairs, employer counts and required/nice-to-have shares.
 Click a skill pair to add both skills to the current AND filter. Skill pairs leave out
 languages, soft skills and general terms, and pairs found in fewer than 3 postings
@@ -371,7 +370,7 @@ amounts with missing currency rates or required working hours. Posting rows reta
 the original advertised amount alongside the converted estimate.
 
 Run the frontend checks with `node --test tests/test_jobs_model.cjs tests/test_analytics_model.cjs tests/test_frontend_assets.cjs`.
-These checks also run in GitHub Actions on pull requests to `main`.
+These checks also run in GitHub Actions on this feature branch and pull requests to `main`.
 GitHub Pages continues to publish only from `main`; after merging, the existing workflow
 uploads the complete `frontend` directory, including analytics modules and the local
 exchange-rate snapshot. Analytics needs no backend service, API keys or local `.env`.

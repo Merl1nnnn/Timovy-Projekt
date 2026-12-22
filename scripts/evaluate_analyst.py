@@ -89,7 +89,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate analyst queries and analytics on reference fixtures")
     parser.add_argument("--live", action="store_true", help="Call the configured Ollama model instead of reference replies")
     parser.add_argument("--out", type=Path, help="Write the per-question JSON report")
-    parser.add_argument("--mock-preview", action="store_true", help="Serve a local UI preview using only fixture replies")
+    parser.add_argument("--mock-preview", action="store_true", help="Serve the local chat API using only fixture replies")
     args = parser.parse_args()
     fixtures = [json.loads(path.read_text(encoding="utf-8")) for path in FIXTURES]
     cases_all = [case for fixture in fixtures for case in [*fixture["cases"], *fixture["unsupported_cases"]]]
@@ -109,7 +109,7 @@ def main() -> int:
             parser.error("Choose either --live or --mock-preview")
         from app.dashboard import serve
         with patch("app.analyst_query.complete_question", fake):
-            print("Mock preview: fixture replies only, Ollama is not used.", flush=True)
+            print("The local chat API uses fixture replies only.", flush=True)
             serve(8790, 300, demo=True, open_browser=False)
         return 0
 

@@ -6,9 +6,8 @@ const {runInNewContext} = require('node:vm');
 
 const model = readFileSync(join(__dirname, '..', 'frontend', 'analytics-model.js'), 'utf8');
 const evaluate = (code, input = {}) => JSON.parse(JSON.stringify(runInNewContext(model + '\n' + code, input)));
-const includeSkills = (...groups) => groups.map(include => ({include, exclude: []}));
 
-test('analytics requires a clear parser flag and excludes pending reviews', () => {
+test('only explicitly verified postings enter analytics', () => {
   const jobs = [
     {id: 1, low_confidence: false},
     {id: 2, low_confidence: false, validation_status: 'validated'},
@@ -16,9 +15,7 @@ test('analytics requires a clear parser flag and excludes pending reviews', () =
     {id: 4},
     {id: 5, low_confidence: false, review_required: true},
     {id: 6, low_confidence: false, validation_status: 'review'},
-    {id: 7, low_confidence: false, validation_status: 'unvalidated'},
-    {id: 8, low_confidence: false, analyst_validation: {status: 'review'}},
-    {id: 9, low_confidence: true, analyst_validation: {status: 'consistent'}}
+    {id: 7, low_confidence: false, validation_status: 'unvalidated'}
   ];
   assert.deepEqual(evaluate('SkillAnalytics.eligibleJobs(jobs).map(job => job.id)', {jobs}), [1, 2]);
 });
@@ -40,148 +37,6 @@ test('skill catalog counts each posting once and AND filtering crosses both list
   assert.deepEqual(evaluate("SkillAnalytics.matchingJobs(jobs, ['missing'])", {jobs}), []);
 });
 
-test('analytics chat recognizes Slovak paraphrases of the Backend Python and Docker query', () => {
-  const questions = [
-    'Koľko backendových ponúk spomína Python aj Docker?',
-    'Ukáž mi ponuky pre backend vývojárov s Pythonom a Dockerom.',
-    'Zobraz počet back-endových pracovných ponúk, v ktorých sa uvádza Docker aj Python.',
-    'kolko   je backendovych pozicii s Dockerom aj s Pythonom',
-    'Môžete mi ukázať pracovné ponuky pre backend developera so znalosťou Pythonu a Dockeru?'
-  ];
-  for (const question of questions) {
-    assert.equal(evaluate('SkillAnalytics.matchesBackendSkillQuestion(question)', {question}), true, question);
-  }
-});
-
-test('analytics chat rejects questions that change the skills, role, filters or metric', () => {
-  const questions = [
-    'Koľko backendových ponúk spomína Python alebo Docker?',
-    'Ukáž mi backendové pozície s Pythonom bez Dockeru.',
-    'Koľko ponúk spomína Python a Docker?',
-    'Koľko frontendových ponúk spomína Python a Docker?',
-    'Ukáž backendové ponuky s Python a Docker v Bratislave.',
-    'Koľko backendových ponúk spomína Python a Docker a SQL?',
-    'Koľko zarábajú backendoví vývojári s Pythonom a Dockerom?',
-    'Koľko backendových ponúk spomína Python a Docker od 2026?'
-  ];
-  for (const question of questions) {
-    assert.equal(evaluate('SkillAnalytics.matchesBackendSkillQuestion(question)', {question}), false, question);
-  }
-});
-
-test('model filters match all skills, the role, and the recorded city', () => {
-  const jobs = [
-    {id: 1, title: 'Backend developer', location: 'Košice, Slovensko', required_skills: ['C++'], nice_to_have_skills: ['Docker']},
-    {id: 2, title: 'Backend developer', location: 'Košice', required_skills: ['C', 'Docker']},
-    {id: 3, title: 'Frontend developer', location: 'Košice', required_skills: ['C++', 'Docker']},
-    {id: 4, title: 'Backend developer', location: 'okres Košice', required_skills: ['C++', 'Docker']},
-    {id: 5, title: 'Network specialist', specialization: 'Sysadmin/Network', location: 'Bratislava'}
-  ];
-  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {role: 'Backend', skill_groups: includeSkills(['C++', 'Docker']), city: 'Kosice'}
-  }), [1]);
-  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {role: 'Sysadmin/Network', skill_groups: [], city: null}
-  }), [5]);
-});
-
-test('alternative skills count each posting once and still apply role and city filters', () => {
-  const jobs = [
-    {id: 1, title: 'Backend developer', location: 'Košice', required_skills: ['Python']},
-    {id: 2, title: 'Backend developer', location: 'Košice', nice_to_have_skills: ['Docker']},
-    {id: 3, title: 'Backend developer', location: 'Košice', required_skills: ['Python', 'Docker']},
-    {id: 4, title: 'Backend developer', location: 'Košice', required_skills: ['SQL']},
-    {id: 5, title: 'Frontend developer', location: 'Košice', required_skills: ['Python']},
-    {id: 6, title: 'Backend developer', location: 'Bratislava', required_skills: ['Docker']}
-  ];
-  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {role: 'Backend', city: 'Košice', skill_groups: includeSkills(['Python'], ['Docker'])}
-  }), [1, 2, 3]);
-  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {role: 'Backend', city: 'Košice', skill_groups: includeSkills(['Python', 'Docker'])}
-  }), [3]);
-});
-
-test('a mixed query requires every skill in at least one group and counts overlaps once', () => {
-  const jobs = [
-    {id: 1, title: 'Backend developer', location: 'Košice', required_skills: ['Python', 'SQL']},
-    {id: 2, title: 'Backend developer', location: 'Košice', nice_to_have_skills: ['Docker']},
-    {id: 3, title: 'Backend developer', location: 'Košice', required_skills: ['Python', 'SQL', 'Docker']},
-    {id: 4, title: 'Backend developer', location: 'Košice', required_skills: ['Python']},
-    {id: 5, title: 'Frontend developer', location: 'Košice', required_skills: ['Docker']},
-    {id: 6, title: 'Backend developer', location: 'Bratislava', required_skills: ['Docker']},
-  ];
-  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {role: 'Backend', city: 'Košice', skill_groups: includeSkills(['Python', 'SQL'], ['Docker'])}
-  }), [1, 2, 3]);
-  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {role: 'Backend', city: 'Košice', skill_groups: includeSkills(['Python', 'Docker'], ['SQL', 'Docker'])}
-  }), [3]);
-});
-
-test('excluded skills in either skill list invalidate only that group', () => {
-  const jobs = [
-    {id: 1, required_skills: ['Python']},
-    {id: 2, required_skills: ['Python', 'Docker']},
-    {id: 3, required_skills: ['Python'], nice_to_have_skills: [' docker ']},
-    {id: 4, required_skills: ['SQL', 'Docker']},
-    {id: 5, required_skills: ['Java']},
-  ];
-  const withoutDocker = {include: ['Python'], exclude: ['Docker']};
-  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {skill_groups: [withoutDocker]}
-  }), [1]);
-  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {skill_groups: [withoutDocker, ...includeSkills(['SQL'])]}
-  }), [1, 4]);
-  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {skill_groups: [{include: [], exclude: ['Docker']}]}
-  }), [1, 5]);
-});
-
-test('chat combines the stored level with the role, city and skill filters', () => {
-  const posting = {title: 'Backend developer', location: 'Bratislava', required_skills: ['Python']};
-  const jobs = [
-    {id: 1, ...posting, seniority: ' Junior '},
-    {id: 2, ...posting, seniority: 'medior'},
-    {id: 3, ...posting, title: 'Junior Backend developer', seniority: null},
-    {id: 4, ...posting, seniority: 'junior', location: 'Košice'},
-    {id: 5, ...posting, seniority: 'junior', required_skills: ['Docker']},
-    {id: 6, ...posting, seniority: 'junior', title: 'Frontend developer'}
-  ];
-  const filters = {role: 'Backend', city: 'Bratislava', skill_groups: includeSkills(['Python'])};
-  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {...filters, seniority: 'junior'}
-  }), [1]);
-  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters).map(job => job.id)', {
-    jobs, filters: {...filters, seniority: null}
-  }), [1, 2, 3]);
-});
-
-test('chat salary floor uses comparable advertised minimums and keeps the other filters', () => {
-  const posting = {
-    title: 'Backend developer', seniority: 'junior', location: 'Bratislava',
-    required_skills: ['Python'], salary_min: 1500, salary_currency: 'EUR'
-  };
-  const jobs = [
-    {id: 1, ...posting},
-    {id: 2, ...posting, salary_min: 1400, salary_max: 1800},
-    {id: 3, ...posting, salary_min: null, salary_max: 2000},
-    {id: 4, ...posting, salary_min: 18000, salary_period: 'year'},
-    {id: 5, ...posting, salary_min: 2000, salary_basis: 'net'},
-    {id: 6, ...posting, salary_min: 1800, salary_currency: 'USD'},
-    {id: 7, ...posting, salary_min: 2000, salary_currency: 'GBP'},
-    {id: 8, ...posting, salary_min: 3000, location: 'Košice'}
-  ];
-  const filters = {
-    role: 'Backend', seniority: 'junior', city: 'Bratislava',
-    skill_groups: includeSkills(['Python']), min_salary_eur_monthly: 1500
-  };
-  assert.deepEqual(evaluate('SkillAnalytics.filterChatJobs(jobs, filters, rates).map(job => job.id)', {
-    jobs, filters, rates: {USD: 1.2}
-  }), [1, 4, 6]);
-});
-
 test('salary medians use positive lower bounds without mixing currencies or units', () => {
   const jobs = [1000, 2000, 3000, 4000].map(salary_min => ({salary_min, salary_currency: 'eur'}));
   jobs.push(
@@ -200,7 +55,7 @@ test('salary medians use positive lower bounds without mixing currencies or unit
   assert.equal(groups.length, 4);
   assert.deepEqual(groups[0], {
     currency: 'EUR', period: 'month', values: [1000, 2000, 3000, 4000], count: 4,
-    mean: 2500, median: 2500, p25: 1750, p75: 3250, min: 1000, max: 4000
+    median: 2500, p25: 1750, p75: 3250, min: 1000, max: 4000
   });
   const hourly = groups.find(group => group.period === 'hour');
   assert.equal(hourly.median, 20);
@@ -490,7 +345,7 @@ test('converted aggregate and trend count each usable posting once and report co
   const groups = evaluate('SkillAnalytics.salaryGroups(jobs, options)', {jobs, options});
   assert.equal(groups.length, 1);
   assert.deepEqual(groups[0], {currency: 'EUR', period: 'month', values: [1000, 1300, 2000, 3000],
-    derivedCount: 3, excludedCount: 2, count: 4, mean: 1825, median: 1650, p25: 1225, p75: 2250, min: 1000, max: 3000});
+    derivedCount: 3, excludedCount: 2, count: 4, median: 1650, p25: 1225, p75: 2250, min: 1000, max: 3000});
   assert.deepEqual(evaluate('SkillAnalytics.conversionCoverage(jobs, options)', {jobs, options}), {count: 4, derivedCount: 3, excludedCount: 2});
   assert.deepEqual(evaluate('SkillAnalytics.summarize(jobs, options).salaryGroups', {jobs, options}), groups);
   assert.deepEqual(evaluate('SkillAnalytics.trend(jobs, options)[0].salaryGroups', {jobs, options}), groups);

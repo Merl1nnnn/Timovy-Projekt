@@ -5,14 +5,9 @@ const SkillAnalytics = (() => {
   const keyOf = value => clean(value).toLowerCase();
   const byCount = (a, b) => b.count - a.count || a.name.localeCompare(b.name, 'en');
 
-  function isEligible(job) {
-    return job.low_confidence === false && job.analyst_validation?.status !== 'review' &&
-      job.review_required !== true &&
-      (job.validation_status == null || job.validation_status === 'validated');
-  }
-
   function eligibleJobs(jobs) {
-    return jobs.filter(isEligible);
+    return jobs.filter(job => job.low_confidence === false && job.review_required !== true &&
+      (job.validation_status == null || job.validation_status === 'validated'));
   }
 
   function skillsOf(job) {
@@ -57,18 +52,6 @@ const SkillAnalytics = (() => {
     return [...skills.values()].sort(byCount);
   }
 
-  function skillPresence(jobs, target) {
-    const key = keyOf(target);
-    const contains = list => Array.isArray(list) && list.some(value => keyOf(value) === key);
-    const presence = {requiredOnly: 0, niceOnly: 0, both: 0};
-    for (const job of jobs) {
-      const required = contains(job.required_skills);
-      const nice = contains(job.nice_to_have_skills);
-      if (required || nice) presence[required && nice ? 'both' : required ? 'requiredOnly' : 'niceOnly']++;
-    }
-    return presence;
-  }
-
   // hiddenTypes: skill types left out of pairs (languages, soft skills, generic words pair with everything);
   // minCount: pairs seen in fewer postings are noise in a small sample.
   function skillPairs(jobs, {limit = 10, selected = [], hiddenTypes = [], minCount = 1} = {}) {
@@ -92,23 +75,6 @@ const SkillAnalytics = (() => {
     return [...pairs.values()].filter(pair => pair.count >= minCount).sort((a, b) => b.count - a.count ||
       a.keys[0].localeCompare(b.keys[0], 'en') || a.keys[1].localeCompare(b.keys[1], 'en'))
       .slice(0, Math.max(0, limit)).map(pair => ({...pair, share: pair.count / jobs.length}));
-  }
-
-  function skillRelationships(jobs, anchors, {category = 'all', limit = 10} = {}) {
-    const matched = matchingJobs(jobs, anchors);
-    const selected = new Set(anchors.map(keyOf));
-    const baseline = new Map(catalog(jobs).map(skill => [skill.key, skill.count]));
-    const types = skillTypes(jobs);
-    const related = catalog(matched).filter(skill => !selected.has(skill.key));
-    const ranked = related.filter(skill => category === 'all' || types.get(skill.key) === category);
-    const rows = ranked.slice(0, limit).map(skill => {
-      const confidence = skill.count / matched.length;
-      const baseCount = baseline.get(skill.key);
-      const baseShare = baseCount / jobs.length;
-      return {key: skill.key, name: skill.name, count: skill.count, baseCount, baseShare, confidence, support: skill.count / jobs.length, lift: confidence / baseShare};
-    });
-    return {rows, jobs: matched, coverage: {categoryCount: ranked.length,
-      unknown: related.filter(skill => !types.has(skill.key)).length}};
   }
 
   function knownLabel(value) {
@@ -194,56 +160,6 @@ const SkillAnalytics = (() => {
       (!location || keyOf(job.location) === location));
   }
 
-  function filterChatJobs(jobs, filters, rates) {
-    const role = keyOf(canonicalRole(filters.role) || filters.role);
-    const seniority = keyOf(filters.seniority);
-    const cityKey = value => keyOf(value).normalize('NFD').replace(/\p{M}/gu, '');
-    const city = cityKey(filters.city);
-    const minimum = filters.min_salary_eur_monthly;
-    const groups = filters.skill_groups.map(({include, exclude}) => ({
-      include: include.map(keyOf), exclude: exclude.map(keyOf)
-    }));
-    return jobs.filter(job => {
-      if (role && !rolesOf(job).some(value => keyOf(value) === role) && keyOf(job.specialization) !== role) return false;
-      if (seniority && keyOf(job.seniority) !== seniority) return false;
-      if (city && !clean(job.location).split(',').some(value => cityKey(value) === city)) return false;
-      if (minimum != null) {
-        const amount = monthlySalaryInEuro(job, rates);
-        if (amount === null || amount < minimum) return false;
-      }
-      if (!groups.length) return true;
-      const skills = new Set(skillsOf(job).map(keyOf));
-      return groups.some(({include, exclude}) =>
-        include.every(skill => skills.has(skill)) && !exclude.some(skill => skills.has(skill)));
-    });
-  }
-
-  function matchesBackendSkillQuestion(question) {
-    const text = question.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
-      .replace(/\bback[\s\p{Pd}]+end/gu, 'backend')
-      .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-    const required = [
-      /\b(?:kolko|pocet|ukaz|ukazat|ukazte|zobraz|zobrazit|zobrazte|najdi|najst|vypis|vypisat|spocitaj|spocitat)\b/,
-      /\b(?:ponuk(?:a|y|ach|am|ami|u)?|pozici(?:a|e|i|u|iami|ach)?|miest(?:a|ach)?|inzerat(?:y|ov|och)?|job(?:y|ov|och)?)\b/,
-      /\bbackend(?:u|e|om|ovy|ova|ove|ovych|ovym|ovymi|ovu|ovej)?\b/
-    ];
-    const python = 'python(?:u|om|e)?';
-    const docker = 'docker(?:u|om|e)?';
-    const both = '(?:a(?: zaroven)?|aj|i|plus|spolu s|ako aj) (?:s |so )?';
-    const skillPair = new RegExp(`\\b(?:${python} ${both}${docker}|${docker} ${both}${python})\\b`);
-    const skills = new RegExp(`^(?:${python}|${docker})$`);
-    const wording = [
-      /^(?:prosim|mi|ma|mame|najdem|najdeme|mozes|mozete|zisti|zistit|povedz|povedat|je|su|tam|aky|akych|vsetky|vsetkych)$/,
-      /^(?:s|so|pre|na|v|o|sa|kde|ktorych|ktore|ktora|ktorom|sucasne|obe|oboma|a|aj|i|plus|spolu|ako|zaroven)$/,
-      /^(?:praca|pracovn(?:a|e|u|ych|ej)|voln(?:e|ych)|developer(?:a|i|ov)?|vyvojar(?:a|i|ov)?|databaze)$/,
-      /^(?:spomina(?:ju|ne|ny)?|uvadz(?:a|aju|ane)|obsahuj(?:e|u)|hladaju|pracuju|pouziv(?:a|aju))$/,
-      /^(?:znalost(?:ou|ami)?|skusenost(?:ou|ami)?|technologi(?:a|e|i|ou|ami))$/
-    ];
-    const allowed = [...required, ...wording, skills];
-    return skillPair.test(text) && required.every(pattern => pattern.test(text)) &&
-      text.split(' ').every(word => allowed.some(pattern => pattern.test(word)));
-  }
-
   function funnel(jobs, selectedKeys) {
     const total = jobs.length;
     const names = new Map(catalog(jobs).map(skill => [skill.key, skill.name]));
@@ -268,7 +184,7 @@ const SkillAnalytics = (() => {
   function histogram(jobs, field) {
     const groups = new Map();
     for (const job of jobs) {
-      const name = knownLabel(job[field]) || 'unknown';
+      const name = clean(job[field]) || 'unknown';
       const key = keyOf(name);
       if (!groups.has(key)) groups.set(key, {name, count: 0});
       groups.get(key).count++;
@@ -320,10 +236,6 @@ const SkillAnalytics = (() => {
 
   function convertedSalary(job, options) { return options ? salaryObservation(job, options)?.value ?? null : null; }
 
-  function monthlySalaryInEuro(job, rates) {
-    return convertedSalary(job, {currency: 'EUR', period: 'month', rates});
-  }
-
   function conversionCoverage(jobs, options) {
     const converted = jobs.map(job => salaryObservation(job, options)).filter(Boolean);
     return {count: converted.length, derivedCount: converted.filter(value => value.derived).length,
@@ -343,20 +255,9 @@ const SkillAnalytics = (() => {
     }
     return [...groups.values()].map(group => {
       const values = group.values.sort((a, b) => a - b);
-      return {...group, ...(options == null ? {} : {excludedCount: jobs.length - values.length}), count: values.length, mean: values.reduce((sum, value) => sum + value, 0) / values.length, median: quantile(values, 0.5),
+      return {...group, ...(options == null ? {} : {excludedCount: jobs.length - values.length}), count: values.length, median: quantile(values, 0.5),
         p25: quantile(values, 0.25), p75: quantile(values, 0.75), min: values[0], max: values.at(-1)};
     }).sort((a, b) => b.count - a.count || a.currency.localeCompare(b.currency, 'en') || a.period.localeCompare(b.period, 'en'));
-  }
-
-  function salaryHistogram(group) {
-    if (!group?.count) return [];
-    const bins = group.min === group.max ? 1 : Math.min(7, Math.ceil(Math.sqrt(group.count)));
-    const width = (group.max - group.min) / bins || 1;
-    const rows = Array.from({length: bins}, (_, index) => ({
-      from: group.min + index * width, to: bins === 1 ? group.max : group.min + (index + 1) * width, count: 0
-    }));
-    for (const value of group.values) rows[Math.min(bins - 1, Math.floor((value - group.min) / width))].count++;
-    return rows;
   }
 
   function groupedSalary(jobs, field, options) {
@@ -380,7 +281,7 @@ const SkillAnalytics = (() => {
   function summarize(jobs, options) {
     return {
       count: jobs.length,
-      companies: new Set(jobs.map(job => keyOf(knownLabel(job.company))).filter(Boolean)).size,
+      companies: new Set(jobs.map(job => keyOf(job.company)).filter(Boolean)).size,
       remoteCount: jobs.filter(job => job.remote === true).length,
       seniority: histogram(jobs, 'seniority'),
       locations: histogram(jobs, 'location'),
@@ -475,7 +376,6 @@ const SkillAnalytics = (() => {
     }));
   }
 
-  return {canonicalRole, isEligible, eligibleJobs, skillsOf, catalog, skillTypeNames, skillTypes, skillPresence, skillPairs, skillRelationships, companyRanking, matchingJobs, rolesOf, roleOptions, filterProfile,
-    filterChatJobs, monthlySalaryInEuro, matchesBackendSkillQuestion, funnel, histogram, keyOf,
-    compareOffer, compareProfiles, convertedSalary, conversionCoverage, salaryGroups, salaryHistogram, groupedSalary, summarize, dateOf, dateKind, trend};
+  return {eligibleJobs, skillsOf, skillTypeNames, skillTypes, catalog, skillPairs, companyRanking, matchingJobs, rolesOf, roleOptions, filterProfile, funnel,
+    compareOffer, compareProfiles, convertedSalary, conversionCoverage, salaryGroups, groupedSalary, summarize, dateOf, dateKind, trend};
 })();

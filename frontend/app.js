@@ -102,7 +102,7 @@ function matches(job) {
     if (!value) return true;
     if (field === 'site') return job.sources.some(source => source.site === value);
     return job[field] === value;
-  }) && (!$('doubtful').checked || !SkillAnalytics.isEligible(job))
+  }) && (!$('doubtful').checked || job.low_confidence)
     && (!$('duplicates').checked || job.possibleDuplicates.length > 0);
 }
 
@@ -167,7 +167,7 @@ function renderChanges(jobs) {
 function renderMetrics(jobs) {
   $('count').textContent = number(jobs.length);
   $('skills').textContent = number(new Set(jobs.flatMap(skillsOf)).size);
-  $('review').textContent = number(jobs.filter(job => !SkillAnalytics.isEligible(job)).length);
+  $('review').textContent = number(jobs.filter(job => job.low_confidence).length);
   $('remote').textContent = jobs.length
     ? number(jobs.filter(job => job.remote).length / jobs.length, {style: 'percent'}) : '—';
 }
@@ -210,8 +210,9 @@ function renderPostings(jobs) {
     const row = $('jobs').insertRow();
     const titleCell = row.insertCell();
     titleCell.append(button(job.title, () => detail(job), 'link-button job-title'));
-    titleCell.append(jobInfo(job, [job.location, job.specialization], 'small'));
-    if (!SkillAnalytics.isEligible(job)) titleCell.append(element('span', t('needsReview'), 'flag'));
+    const info = [job.location, job.seniority, job.specialization].filter(Boolean).join(' · ');
+    if (info) titleCell.append(element('small', info, 'cell-note'));
+    if (job.low_confidence) titleCell.append(element('span', t('needsReview'), 'flag'));
     if (job.possibleDuplicates.length) titleCell.append(element('span', t('possibleDuplicates'), 'flag'));
     const companyCell = row.insertCell();
     companyCell.append(job.company || '—', element('small',
@@ -488,20 +489,16 @@ function detail(job) {
   const title = element('h2', job.title);
   title.id = 'detail-title';
   clearChart(box, element('div', job.site || '', 'eyebrow'), title,
-    jobInfo(job, [job.company, job.location], 'p'));
+    element('p', [job.company, job.location, job.seniority].filter(Boolean).join(' · ')));
   if (job.summary) box.append(element('p', job.summary, 'summary'));
   const data = element('dl', '', 'detail-data');
   const fields = [];
   if (timestamp(job.published_at) != null) fields.push(['publishedDate', dateTime(timestamp(job.published_at))]);
   fields.push(['salary', salary(job)], ['experience', experience(job)],
     ['education', job.education ? t('edu_' + job.education) : '—'], ['company_size', t(job.company_size)],
-    ['company_headcount', job.company_headcount ? number(job.company_headcount) : '—']);
-  if (dataset.snapshot_kind === 'sample' && job.scraped_at) {
-    fields.push(['samplePeriod', dateTime(timestamp(job.scraped_at))]);
-  } else {
-    fields.push(['firstSeen', dateTime(job.firstSeen)], ['lastSeen', dateTime(job.lastSeen)]);
-  }
-  if (dataset.snapshot_kind !== 'sample' && job.firstSeen !== job.versionAt) fields.push(['lastChanged', dateTime(job.versionAt)]);
+    ['company_headcount', job.company_headcount ? number(job.company_headcount) : '—'],
+    ['firstSeen', dateTime(job.firstSeen)], ['lastSeen', dateTime(job.lastSeen)]);
+  if (job.firstSeen !== job.versionAt) fields.push(['lastChanged', dateTime(job.versionAt)]);
   for (const [label, value] of fields) data.append(element('dt', t(label)), element('dd', value));
   box.append(data);
   const links = element('div', '', 'detail-links');
@@ -511,7 +508,6 @@ function detail(job) {
   }
   box.append(links);
   renderSalaryHistory(box, job);
-  renderEscoDetail(box, job);
   const candidates = baseJobs.filter(candidate => candidate.key !== job.key
     && candidate.sources.some(source => job.possibleDuplicates.includes(source.key)));
   if (candidates.length) {
@@ -584,29 +580,19 @@ function filtersExpanded(expanded) {
 
 function showScreen(focusHeading = false) {
   const route = location.hash.replace(/^#\/?/, '');
-  const section = Object.hasOwn(analyticsSections, route);
-  const nextScreen = section ? 'analytics' : Object.hasOwn(routes, route) ? route : 'overview';
-  if (activeScreen === nextScreen && (!section || analyticsRoute === route)) return;
-  if (section) {
-    analyticsRoute = route;
-    $('analytics-title').dataset.i18n = analyticsSections[route];
-    $('analytics-title').textContent = t(analyticsSections[route]);
-    $('skill-search').value = '';
-    analyticsExpanded = false;
-    escoLimit = 20;
-    syncAnalyticsTabContext();
-  }
+  const nextScreen = Object.hasOwn(routes, route) ? route : 'overview';
+  if (activeScreen === nextScreen) return;
   activeScreen = nextScreen;
   const allowFilters = filterRoutes.has(activeScreen);
   $('filter-panel').hidden = $('filter-toggle').hidden = !allowFilters;
   for (const key of Object.keys(routes)) $('screen-' + key).hidden = key !== activeScreen;
   for (const link of $('app-nav').querySelectorAll('a[data-route]')) {
-    if (link.dataset.route === (section ? route : activeScreen)) link.setAttribute('aria-current', 'page');
+    if (link.dataset.route === activeScreen) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   menuExpanded(false);
   filtersExpanded(false);
-  document.title = t(activeScreen === 'analytics' ? analyticsSections[analyticsRoute] : routes[activeScreen]) + ' · SkillMiner';
+  document.title = t(routes[activeScreen]) + ' · SkillMiner';
   if ($('detail').open) $('detail').close();
   window.scrollTo(0, 0);
   if (focusHeading) $(activeScreen + '-title').focus({preventScroll: true});
@@ -615,7 +601,7 @@ function showScreen(focusHeading = false) {
 
 function applyLanguage() {
   document.documentElement.lang = language;
-  document.title = t(activeScreen === 'analytics' ? analyticsSections[analyticsRoute] : routes[activeScreen]) + ' · SkillMiner';
+  document.title = t(routes[activeScreen]) + ' · SkillMiner';
   $('language').value = language;
   document.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = t(node.dataset.i18n); });
   document.querySelectorAll('[data-i18n-aria]').forEach(node => node.setAttribute('aria-label', t(node.dataset.i18nAria)));
@@ -663,10 +649,7 @@ async function refreshSnapshot(checkMock = true) {
   const requested = kind;
   pending = (async () => {
     try {
-      const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
-      const sqlite = local && requested === 'real' && new URLSearchParams(location.search).get('source') === 'sqlite';
-      const url = sqlite ? 'api/v1/postings?history=1' : SOURCES[requested];
-      const snapshot = await fetch(url, {cache: 'no-store'});
+      const snapshot = await fetch(SOURCES[requested], {cache: 'no-store'});
       if (token !== loadToken) return false;
       if (snapshot.status === 404 && requested === 'real') {
         missing = true;  // real data is published manually; until then the Real view says so
@@ -680,18 +663,18 @@ async function refreshSnapshot(checkMock = true) {
       }
       const demo = data.dataset_kind === 'synthetic' ? await fetchJSON('data/demo.json') : null;
       const storageKey = statePrefix + data.dataset_kind;
-      let previous = data.snapshot_id ? null : readHistory(storageKey) ?? (dataset?.dataset_kind === data.dataset_kind ? state : null);
+      let previous = readHistory(storageKey) ?? (dataset?.dataset_kind === data.dataset_kind ? state : null);
       for (const archived of data.snapshot_history ?? []) {
         const at = timestamp(archived.generated_at);
         if (!Array.isArray(archived.jobs) || at == null || at <= (timestamp(previous?.generatedAt) ?? -Infinity)) continue;
         previous = reconcileSnapshot(archived, previous, demo, at);
         previous.generatedAt = archived.generated_at;
       }
-      const at = data.snapshot_history || data.snapshot_id ? (timestamp(data.generated_at) ?? Date.now()) : Date.now();
+      const at = data.snapshot_history ? (timestamp(data.generated_at) ?? Date.now()) : Date.now();
       const current = reconcileSnapshot(data, previous, demo, at);
       current.checkedAt = Date.now();
       current.generatedAt = data.generated_at;
-      if (!data.snapshot_id) savePreference(storageKey, JSON.stringify(current));
+      savePreference(storageKey, JSON.stringify(current));
       loadError = null;
       showSnapshot(data, current);
       return snapshot.headers.get('X-SkillMiner-Refresh') === 'mock';

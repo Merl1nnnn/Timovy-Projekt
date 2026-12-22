@@ -78,7 +78,7 @@ def main() -> int:
         if ids != case["job_ids"]:
             print(f"{case['id']}: reference expected {case['job_ids']}, got {ids}", file=sys.stderr)
             return 1
-    print(f"Dashboard filter with reference inputs: {len(supported)}/{len(supported)} exact posting lists", flush=True)
+    print(f"Chat filters matched {len(supported)}/{len(supported)} reference posting lists", flush=True)
     if args.fixture_only:
         return 0
 

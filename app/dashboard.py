@@ -161,8 +161,7 @@ class Refresh:
 
 def serve(port: int, refresh_after: int, *, demo: bool = False, open_browser: bool = False, real: bool = False,
           database: Path = DEFAULT_DB) -> None:
-    start_page = ("?data=real&source=sqlite#/analytics" if database.is_file()
-                  else "?data=real#/analytics") if real else ""
+    start_page = "?data=real#/analytics" if real else ""
     refresh = Refresh(CACHE, refresh_after)
     demo_source = Demo(FRONTEND / "data" / "jobs.json", DEMO_CACHE / "jobs.json") if demo else None
 
