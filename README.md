@@ -2,6 +2,9 @@
 
 A student team project for analysing IT job postings and mapping skills to ESCO. Requirements: [English SRS](docs/SRS_SkillMiner_EN.docx) · [Slovak SRS](docs/SRS_SkillMiner_SK.docx).
 
+See [Local analyst services](docs/ANALYST.md) for SQLite imports, snapshot queries,
+ESCO occupation suggestions and the optional chat API.
+
 ## Download and run the backend
 
 Download the repository with **Code → Download ZIP**, or clone it:
