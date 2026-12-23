@@ -5,6 +5,7 @@ turns block tags into line breaks and list items into "- ".
 """
 
 import re
+from html import unescape
 from html.parser import HTMLParser
 
 SKIP_TAGS = {"head", "script", "style", "noscript", "nav", "header", "footer", "svg", "button", "input"}
@@ -47,3 +48,19 @@ def html_to_text(html: str) -> str:
             continue
         out.append(line)
     return "\n".join(out)
+
+
+_ITEMPROP_TITLE = re.compile(r"""<(\w+)[^>]*\bitemprop=["']title["'][^>]*>(.*?)</\1>""", re.DOTALL | re.IGNORECASE)
+_H1 = re.compile(r"<h1\b[^>]*>(.*?)</h1>", re.DOTALL | re.IGNORECASE)
+# Branded Profesia templates put a menu heading into <h1> as well.
+_MENU_HEADING = re.compile(r"(?:open positions|careers?|kari[eé]ra|pracovn[eé] pr[ií]le[zž]itosti|about us)\b", re.IGNORECASE)
+
+
+def page_title(html: str) -> str | None:
+    """Job title from the markup; None if the page has no usable heading (then the LLM's title is used)."""
+    candidates = [m.group(2) for m in _ITEMPROP_TITLE.finditer(html)] + [m.group(1) for m in _H1.finditer(html)]
+    for raw in candidates:
+        title = " ".join(unescape(re.sub(r"<[^>]+>", " ", raw)).split())
+        if title and not _MENU_HEADING.match(title):
+            return title
+    return None

@@ -2,7 +2,7 @@
 /*
  * Analytics section: shared filter, sticky tab bar and one render function per tab.
  * Loaded before app.js; it only defines things. app.js calls initAnalytics() once its own
- * globals ($, element, bars, rank, ...) exist, and renderAnalytics() on every update.
+ * globals ($, element, bars, rank, ...) exist, and renderInsights() on every update.
  */
 
 const ANALYTICS_TABS = ['overview', 'lang', 'tech', 'human', 'skills', 'trends', 'links', 'pay', 'seniority', 'market', 'esco', 'forecast'];
@@ -12,7 +12,8 @@ const SMALL_SAMPLE = 30;
 
 const ANALYTICS_MESSAGES = {
   en: {
-    analyticsIntro: 'Skills, pay and demand across the collected IT postings. The filter applies to every tab.',
+    insights: 'Analytics 2',
+    insIntro: 'Skills, pay and demand across the collected IT postings. The filter applies to every tab.',
     analyticsFilters: 'Analysis filter', analyticsSections: 'Analytics sections', editFilters: 'Change filter',
     tabOverview: 'Market overview', tabSkills: 'Skills', tabTrends: 'Trends', tabLinks: 'Skill links',
     tabPay: 'Pay', tabMarket: 'Market', tabEsco: 'ESCO', tabForecast: 'Forecast', soon: 'soon',
@@ -56,7 +57,8 @@ const ANALYTICS_MESSAGES = {
     seniorityStarTip: 'The posting names no level; it is equivalent to the position shown, based on the required years of experience.'
   },
   uk: {
-    analyticsIntro: 'Навички, зарплати й попит за зібраними IT-вакансіями. Фільтр діє на всіх вкладках.',
+    insights: 'Аналітика 2',
+    insIntro: 'Навички, зарплати й попит за зібраними IT-вакансіями. Фільтр діє на всіх вкладках.',
     analyticsFilters: 'Фільтр аналізу', analyticsSections: 'Розділи аналітики', editFilters: 'Змінити фільтр',
     tabOverview: 'Огляд ринку', tabSkills: 'Навички', tabTrends: 'Тренди', tabLinks: 'Зв’язки навичок',
     tabPay: 'Зарплати', tabMarket: 'Ринок', tabEsco: 'ESCO', tabForecast: 'Прогноз', soon: 'скоро',
@@ -100,7 +102,8 @@ const ANALYTICS_MESSAGES = {
     seniorityStarTip: 'У вакансії рівень не вказано; вона еквівалентна показаній позиції за вимогою до років досвіду.'
   },
   sk: {
-    analyticsIntro: 'Zručnosti, mzdy a dopyt v zozbieraných IT ponukách. Filter platí pre všetky záložky.',
+    insights: 'Analytika 2',
+    insIntro: 'Zručnosti, mzdy a dopyt v zozbieraných IT ponukách. Filter platí pre všetky záložky.',
     analyticsFilters: 'Filter analýzy', analyticsSections: 'Sekcie analytiky', editFilters: 'Zmeniť filter',
     tabOverview: 'Prehľad trhu', tabSkills: 'Zručnosti', tabTrends: 'Trendy', tabLinks: 'Väzby zručností',
     tabPay: 'Mzdy', tabMarket: 'Trh', tabEsco: 'ESCO', tabForecast: 'Prognóza', soon: 'čoskoro',
@@ -198,7 +201,86 @@ function registerAnalyticsSection(render, init) {
   analyticsSections.push({render, init});
 }
 
-function renderAnalytics(jobs) {
+let insRankMode = 'required';
+
+// The activity chart replays the whole posting history, which is slow with a large real dataset
+// (tens of seconds), so it is drawn only when the Trends section is on screen and only if its inputs changed.
+let insActivityJobs = [], insActivityKey = '', insTrendsVisible = false;
+function scheduleInsightsActivity(jobs) {
+  insActivityJobs = jobs;
+  if (insTrendsVisible) runInsightsActivity();
+}
+function runInsightsActivity() {
+  const key = [kind, state.history.length, state.anchor, $('ins-period').value, language,
+    ...analyticsFields.map(field => $('a-' + field).value), $('a-form').value].join('|');
+  if (key === insActivityKey) return;
+  insActivityKey = key;
+  renderInsightsActivity(insActivityJobs);
+}
+
+function renderInsightsActivity(jobs) {
+  $('ins-activity-legend').replaceChildren();
+  if (!state.history.length) {
+    clearChart($('ins-activity'), element('p', t('queueEmpty'), 'empty'));
+    return;
+  }
+  const days = Number($('ins-period').value);
+  const anchor = Math.max(state.anchor, state.history.at(-1).at);
+  const end = (Math.floor(anchor / DAY) + 1) * DAY;
+  const start = end - days * DAY;
+  const step = (days > 30 ? 7 : 1) * DAY;
+  const series = [
+    {key: 'active', label: t('active'), color: colors[0]},
+    {key: 'added', label: t('added'), color: colors[1]},
+    {key: 'updated', label: t('updatedSeries'), color: colors[2]}
+  ];
+  for (const item of series) {
+    const key = element('span', '', 'legend-key');
+    const dot = element('span', '', 'legend-dot');
+    dot.style.setProperty('--series', 'var(' + item.color + ')');
+    key.append(dot, item.label);
+    $('ins-activity-legend').append(key);
+  }
+  const activityChoices = countHistory(state, start, end, step, analyticsMatches);
+  if (selectedPeriod) selectedPeriod = activityChoices.find(point => point.at === selectedPeriod.at);
+  const preview = element('p', '', 'activity-selection');
+  const select = point => {
+    selectedPeriod = point;
+    visible = pageSize;
+    renderPostings(jobs);
+    location.hash = '/postings';
+  };
+  const plot = chart(activityChoices, series, {
+    zero: true, select,
+    preview: point => {
+      preview.textContent = point ? [periodLabel(point), ...series.map(item =>
+        item.label + ' ' + number(point[item.key]))].join(' · ') : '';
+    }
+  });
+  const values = chartTable([t('date'), ...series.map(item => item.label)], activityChoices.map(point => [
+    button(periodLabel(point), () => select(point)), ...series.map(item => number(point[item.key]))
+  ]));
+  clearChart($('ins-activity'), plot, preview, values);
+}
+
+function renderInsightsPayComparison(jobs) {
+  const groups = salaryComparisons(jobs);
+  $('ins-pay-comparison').replaceChildren();
+  if (!groups.length) $('ins-pay-comparison').append(element('p', t('noSalaryData'), 'empty'));
+  for (const {currency, period, baseline, rows} of groups) {
+    const block = element('div', '', 'pay-block');
+    const columns = [t('company_size'), t('salaryMinimum') + ' · ' + unit(currency, period), t('sample'), t('difference')];
+    const values = rows.map(({size, count, amount, delta}) => [
+      t(size), amount == null ? '—' : number(amount), number(count),
+      delta == null ? '—' : size === baseline ? t('baseline')
+        : element('span', number(delta / 100, {style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero'}), 'delta')
+    ]);
+    block.append(table(columns, values));
+    $('ins-pay-comparison').append(block);
+  }
+}
+
+function renderInsights(jobs) {
   updateAnalyticsSummary(jobs);
   for (const render of [renderOverview, renderSkills, renderTrends, renderPay, renderMarket]) render(jobs);
   for (const section of analyticsSections) section.render(jobs);
@@ -212,7 +294,7 @@ function renderOverview(jobs) {
   $('ao-remote').textContent = percent(jobs.filter(job => job.remote).length, jobs.length);
   const skills = rank(jobs, job => job.required_skills ?? [], 10);
   bars($('ov-skills'), skills, jobs.length);
-  bars($('distribution'), rank(jobs, job => [job[$('group-by').value] || t('unknown')]), jobs.length);
+  bars($('ins-distribution'), rank(jobs, job => [job[$('ins-group-by').value] || t('unknown')]), jobs.length);
 
   const facts = [];
   if (skills.length) facts.push(t('hlSkill', {skill: skills[0][0], pct: percent(skills[0][1], jobs.length)}));
@@ -233,7 +315,7 @@ function renderOverview(jobs) {
   ];
   $('ov-jumps').replaceChildren(...jumps.map(([tab, label, value]) => {
     const card = element('a', '', 'jump-card');
-    card.href = '#/analytics/' + tab;
+    card.href = '#/insights/' + tab;
     card.append(element('span', t('tab' + tab[0].toUpperCase() + tab.slice(1)), 'jump-title'),
       element('strong', value ?? t('noData')), element('small', t(label)));
     return card;
@@ -245,17 +327,17 @@ function renderOverview(jobs) {
 }
 
 function renderSkills(jobs) {
-  bars($('bars'), rank(jobs, job => (rankMode === 'nice' ? job.nice_to_have_skills : job.required_skills) ?? [], 15), jobs.length);
+  bars($('ins-bars'), rank(jobs, job => (insRankMode === 'nice' ? job.nice_to_have_skills : job.required_skills) ?? [], 15), jobs.length);
 }
 
 function renderTrends(jobs) {
   const span = state.history.length ? Math.max(1, Math.round((state.history.at(-1).at - state.history[0].at) / DAY)) : 0;
   $('trends-note').textContent = t('trendsNote', {days: number(span)});
-  renderActivity(jobs);
+  scheduleInsightsActivity(jobs);
 }
 
 function renderPay(jobs) {
-  renderPayComparison(jobs);
+  renderInsightsPayComparison(jobs);
   const field = $('pay-group').value;
   const groups = new Map();
   for (const job of jobs) {
@@ -298,7 +380,7 @@ function scrollToSection(tab) {
   $('sub-' + tab).scrollIntoView({behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start'});
 }
 
-// Called from app.js showScreen(): old per-tab links (#/analytics/pay) scroll to the matching section.
+// Called from app.js showScreen(): old per-tab links (#/insights/pay) scroll to the matching section.
 function showAnalyticsTab(previousTab) {
   markActiveTab();
   if (activeSub !== 'overview' || previousTab) requestAnimationFrame(() => scrollToSection(activeSub));
@@ -307,7 +389,7 @@ function showAnalyticsTab(previousTab) {
 // Highlights the tab whose section is currently under the sticky bar.
 let tabLockUntil = 0, tabLockTimer = 0;
 function updateActiveTabFromScroll() {
-  if (activeScreen !== 'analytics' || Date.now() < tabLockUntil) return;
+  if (activeScreen !== 'insights' || Date.now() < tabLockUntil) return;
   const line = $('analytics-tabs').getBoundingClientRect().bottom + 30;
   let current = ANALYTICS_TABS[0];
   for (const tab of ANALYTICS_TABS) if ($('sub-' + tab).getBoundingClientRect().top <= line) current = tab;
@@ -317,17 +399,33 @@ function updateActiveTabFromScroll() {
 
 function initAnalytics() {
   for (const id of [...analyticsFields, 'form']) {
-    $('a-' + id).addEventListener('input', () => { if (state) renderAnalytics(baseJobs.filter(analyticsMatches)); });
+    $('a-' + id).addEventListener('input', () => { if (state) renderInsights(baseJobs.filter(analyticsMatches)); });
   }
   $('a-reset').onclick = () => {
     resetAnalyticsFilters();
-    if (state) renderAnalytics(baseJobs.filter(analyticsMatches));
+    if (state) renderInsights(baseJobs.filter(analyticsMatches));
   };
   $('a-edit').onclick = () => {
     $('analytics-filters').scrollIntoView({behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start'});
     $('a-specialization').focus({preventScroll: true});
   };
-  $('pay-group').onchange = () => { if (state) renderAnalytics(baseJobs.filter(analyticsMatches)); };
+  for (const mode of ['required', 'nice']) {
+    $('ins-rank-' + mode).onclick = () => {
+      insRankMode = mode;
+      for (const other of ['required', 'nice']) {
+        $('ins-rank-' + other).classList.toggle('active', other === mode);
+        $('ins-rank-' + other).setAttribute('aria-pressed', String(other === mode));
+      }
+      if (state) renderInsights(baseJobs.filter(analyticsMatches));
+    };
+  }
+  $('ins-group-by').onchange = () => { if (state) renderInsights(baseJobs.filter(analyticsMatches)); };
+  new IntersectionObserver(([entry]) => {
+    insTrendsVisible = entry.isIntersecting;
+    if (insTrendsVisible && state) runInsightsActivity();
+  }).observe($('sub-trends'));
+  $('ins-period').onchange = () => { if (state) renderInsights(baseJobs.filter(analyticsMatches)); };
+  $('pay-group').onchange = () => { if (state) renderInsights(baseJobs.filter(analyticsMatches)); };
   for (const link of document.querySelectorAll('#analytics-tabs [data-sub]')) {
     link.addEventListener('click', event => {
       event.preventDefault();
@@ -335,13 +433,15 @@ function initAnalytics() {
       markActiveTab();
       tabLockUntil = Infinity;
       clearTimeout(tabLockTimer);
-      tabLockTimer = setTimeout(() => { tabLockUntil = 0; }, 1500);
+      tabLockTimer = setTimeout(() => { tabLockUntil = 0; }, 3000);
       scrollToSection(activeSub);
-      history.replaceState(null, '', activeSub === 'overview' ? '#/analytics' : '#/analytics/' + activeSub);
+      history.replaceState(null, '', activeSub === 'overview' ? '#/insights' : '#/insights/' + activeSub);
     });
   }
-  // Keep the clicked tab highlighted until its smooth scroll ends (short sections at the page bottom can't reach the top).
-  window.addEventListener('scrollend', () => { if (tabLockUntil === Infinity) { clearTimeout(tabLockTimer); tabLockTimer = setTimeout(() => { tabLockUntil = 0; }, 150); } });
+  // A clicked tab stays highlighted while the page scrolls to it (short sections at the page bottom can't reach the top).
+  // The lock ends on any user scroll input or after a few seconds.
+  const unlock = () => { tabLockUntil = 0; clearTimeout(tabLockTimer); };
+  for (const type of ['wheel', 'touchstart', 'keydown']) window.addEventListener(type, unlock, {passive: true});
   let ticking = false;
   window.addEventListener('scroll', () => {
     if (ticking) return;
