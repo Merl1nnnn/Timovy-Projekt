@@ -15,12 +15,13 @@
         ? mode : (theme === 'zive' || theme === 'dark' ? 'dark' : 'light');
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=21">
   <script src="i18n.js?v=5" defer></script>
   <script src="interface-i18n.js?v=4" defer></script>
   <script src="jobs-model.js?v=2" defer></script>
-  <script src="analytics.js?v=1" defer></script>
-  <script src="app.js?v=9" defer></script>
+  <script src="analytics.js?v=11" defer></script>
+  <script src="languages.js?v=2" defer></script>
+  <script src="app.js?v=12" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -32,15 +33,6 @@
           <a href="#/overview" data-route="overview" data-i18n-aria="overview"><span aria-hidden="true">▦</span><span data-i18n="overview"></span></a>
           <a href="#/postings" data-route="postings" data-i18n-aria="postings"><span aria-hidden="true">▤</span><span data-i18n="postings"></span></a>
           <a id="nav-analytics" href="#/analytics" data-route="analytics" data-i18n-aria="analytics"><span aria-hidden="true">▥</span><span data-i18n="analytics"></span></a>
-          <div class="subnav" id="analytics-subnav" hidden>
-            <a href="#/analytics/skills" data-sub="skills"><span data-i18n="tabSkills"></span></a>
-            <a href="#/analytics/trends" data-sub="trends"><span data-i18n="tabTrends"></span></a>
-            <a href="#/analytics/links" data-sub="links"><span data-i18n="tabLinks"></span></a>
-            <a href="#/analytics/pay" data-sub="pay"><span data-i18n="tabPay"></span></a>
-            <a href="#/analytics/market" data-sub="market"><span data-i18n="tabMarket"></span></a>
-            <a href="#/analytics/esco" data-sub="esco"><span data-i18n="tabEsco"></span></a>
-            <a href="#/analytics/forecast" data-sub="forecast"><span data-i18n="tabForecast"></span></a>
-          </div>
           <a href="#/settings" data-route="settings" data-i18n-aria="settings"><span aria-hidden="true">⚙</span><span data-i18n="settings"></span></a>
           <a href="#/about" data-route="about" data-i18n-aria="about"><span aria-hidden="true">ⓘ</span><span data-i18n="about"></span></a>
         </nav>
@@ -139,7 +131,7 @@
         <section class="panel analytics-filters" id="analytics-filters" aria-labelledby="af-title">
           <div class="section-title">
             <h2 id="af-title" data-i18n="analyticsFilters"></h2>
-            <div class="filter-actions"><span class="pill" id="a-count"></span><button id="a-reset" type="button" class="secondary" data-i18n="reset"></button></div>
+            <div class="filter-actions"><button id="a-reset" type="button" class="secondary" data-i18n="reset"></button></div>
           </div>
           <div class="af-grid">
             <label><span data-i18n="specialization"></span><select id="a-specialization"><option value="" data-i18n="allFilterValues"></option></select></label>
@@ -159,21 +151,32 @@
           <p id="a-sample" class="sample-warning" role="status" hidden></p>
         </section>
         <div class="tabs-bar" id="analytics-tabs">
-          <nav class="tabs" data-i18n-aria="analyticsSections">
-            <a href="#/analytics" data-sub="overview" data-i18n="tabOverview"></a>
-            <a href="#/analytics/skills" data-sub="skills" data-i18n="tabSkills"></a>
-            <a href="#/analytics/trends" data-sub="trends" data-i18n="tabTrends"></a>
-            <a href="#/analytics/links" data-sub="links"><span data-i18n="tabLinks"></span></a>
-            <a href="#/analytics/pay" data-sub="pay" data-i18n="tabPay"></a>
-            <a href="#/analytics/market" data-sub="market" data-i18n="tabMarket"></a>
-            <a href="#/analytics/esco" data-sub="esco"><span data-i18n="tabEsco"></span></a>
-            <a href="#/analytics/forecast" data-sub="forecast"><span data-i18n="tabForecast"></span></a>
-          </nav>
-          <div class="tabs-summary"><span id="a-summary"></span><button id="a-edit" type="button" class="secondary" data-i18n="editFilters"></button></div>
+          <div class="tabs-scroller" id="tabs-scroller">
+            <button type="button" class="tabs-arrow tabs-arrow-left" id="tabs-prev" data-i18n-aria="tabsPrev" tabindex="-1"></button>
+            <nav class="tabs" data-i18n-aria="analyticsSections">
+              <a href="#/analytics" data-sub="overview" data-i18n="tabOverview"></a>
+              <a href="#/analytics/lang" data-sub="lang" data-i18n="tabLang"></a>
+              <a href="#/analytics/tech" data-sub="tech" data-i18n="tabTech"></a>
+              <a href="#/analytics/human" data-sub="human" data-i18n="tabHuman"></a>
+              <a href="#/analytics/skills" data-sub="skills" data-i18n="tabSkills"></a>
+              <a href="#/analytics/trends" data-sub="trends" data-i18n="tabTrends"></a>
+              <a href="#/analytics/links" data-sub="links"><span data-i18n="tabLinks"></span></a>
+              <a href="#/analytics/pay" data-sub="pay" data-i18n="tabPay"></a>
+              <a href="#/analytics/seniority" data-sub="seniority" data-i18n="tabSeniority"></a>
+              <a href="#/analytics/market" data-sub="market" data-i18n="tabMarket"></a>
+              <a href="#/analytics/esco" data-sub="esco"><span data-i18n="tabEsco"></span></a>
+              <a href="#/analytics/forecast" data-sub="forecast"><span data-i18n="tabForecast"></span></a>
+            </nav>
+            <button type="button" class="tabs-arrow tabs-arrow-right" id="tabs-next" data-i18n-aria="tabsNext" tabindex="-1"></button>
+          </div>
+          <div class="tabs-actions">
+            <button id="a-edit" type="button" class="secondary tabs-edit" data-i18n="editFilters"></button>
+          </div>
         </div>
 
         <div id="analytics" class="analytics">
-          <div id="sub-overview" class="analytics-tab">
+          <section id="sub-overview" class="analytics-tab" aria-labelledby="sec-overview-title">
+            <h2 class="section-heading" id="sec-overview-title" data-i18n="tabOverview"></h2>
             <section class="metrics" data-i18n-aria="metrics">
               <article><span data-i18n="count"></span><strong id="ao-count">—</strong></article>
               <article><span data-i18n="skills"></span><strong id="ao-skills">—</strong></article>
@@ -206,9 +209,70 @@
               <div class="section-title"><h2 data-i18n="qualityTitle"></h2></div>
               <p id="ov-quality"></p>
             </article>
-          </div>
+          </section>
 
-          <div id="sub-skills" class="analytics-tab" hidden>
+          <section id="sub-lang" class="analytics-tab" aria-labelledby="sec-lang-title">
+            <h2 class="section-heading" id="sec-lang-title" data-i18n="tabLang"></h2>
+            <p class="section-intro" data-i18n="langIntro"></p>
+            <div class="chart-grid">
+              <article class="panel chart-panel">
+                <div class="section-title">
+                  <div><h2 data-i18n="langTop"></h2><p data-i18n="langTopNote"></p></div>
+                  <div class="segmented" role="group" data-i18n-aria="rankMode">
+                    <button id="lang-required" type="button" class="active" aria-pressed="true" data-i18n="rankRequired"></button>
+                    <button id="lang-nice" type="button" aria-pressed="false" data-i18n="rankNice"></button>
+                  </div>
+                </div>
+                <div id="lang-top"></div>
+              </article>
+              <article class="panel chart-panel lang-search">
+                <div class="section-title"><h2 data-i18n="langSearch"></h2></div>
+                <label class="lang-search-field"><span class="sr-only" data-i18n="langSearch"></span>
+                  <input id="lang-search" type="search" list="lang-suggestions" data-i18n-placeholder="langSearchPh" autocomplete="off">
+                </label>
+                <datalist id="lang-suggestions"></datalist>
+                <p class="empty" data-i18n="langSearchHint"></p>
+                <div id="lang-result" aria-live="polite"></div>
+              </article>
+            </div>
+            <article class="panel chart-panel">
+              <div class="section-title"><div><h2 data-i18n="langBySpec"></h2><p data-i18n="langBySpecNote"></p></div></div>
+              <div id="lang-by-spec"></div>
+            </article>
+            <article class="panel chart-panel">
+              <div class="section-title"><div><h2 data-i18n="langPay"></h2><p id="lang-pay-note"></p></div></div>
+              <div id="lang-pay"></div>
+            </article>
+          </section>
+
+          <section id="sub-tech" class="analytics-tab" aria-labelledby="sec-tech-title">
+            <h2 class="section-heading" id="sec-tech-title" data-i18n="tabTech"></h2>
+            <article class="panel chart-panel soon"><span class="pill" data-i18n="inDevelopment"></span><h2 data-i18n="soonTechTitle"></h2><p data-i18n="soonTech"></p></article>
+          </section>
+
+          <section id="sub-human" class="analytics-tab" aria-labelledby="sec-human-title">
+            <h2 class="section-heading" id="sec-human-title" data-i18n="tabHuman"></h2>
+            <p class="sample-warning" role="note" data-i18n="humanNote"></p>
+            <article class="panel chart-panel">
+              <div class="section-title"><h2 data-i18n="humanFact"></h2></div>
+              <ul class="facts"><li class="placeholder" data-i18n="humanFactText"></li></ul>
+            </article>
+            <div class="chart-grid">
+              <article class="panel chart-panel">
+                <div class="section-title"><h2 data-i18n="humanTop"></h2></div>
+                <p class="empty" data-i18n="humanNoData"></p>
+              </article>
+              <article class="panel chart-panel">
+                <div class="section-title"><h2 data-i18n="humanLevels"></h2>
+                  <label class="period"><span class="sr-only" data-i18n="humanPick"></span><select disabled><option data-i18n="humanPick"></option></select></label>
+                </div>
+                <p class="empty" data-i18n="humanNoData"></p>
+              </article>
+            </div>
+          </section>
+
+          <section id="sub-skills" class="analytics-tab" aria-labelledby="sec-skills-title">
+            <h2 class="section-heading" id="sec-skills-title" data-i18n="tabSkills"></h2>
             <article class="panel chart-panel">
               <div class="section-title"><h2 data-i18n="technologiesSample"></h2>
                 <div class="segmented" role="group" data-i18n-aria="rankMode">
@@ -218,9 +282,10 @@
               </div>
               <div id="bars"></div>
             </article>
-          </div>
+          </section>
 
-          <div id="sub-trends" class="analytics-tab" hidden>
+          <section id="sub-trends" class="analytics-tab" aria-labelledby="sec-trends-title">
+            <h2 class="section-heading" id="sec-trends-title" data-i18n="tabTrends"></h2>
             <article class="panel chart-panel">
               <div class="section-title">
                 <div><h2 data-i18n="activity"></h2><p data-i18n="activityNote"></p></div>
@@ -232,13 +297,15 @@
               <div class="chart-legend" id="activity-legend"></div>
               <div id="activity"></div>
             </article>
-          </div>
+          </section>
 
-          <div id="sub-links" class="analytics-tab" hidden>
+          <section id="sub-links" class="analytics-tab" aria-labelledby="sec-links-title">
+            <h2 class="section-heading" id="sec-links-title" data-i18n="tabLinks"></h2>
             <article class="panel chart-panel soon"><span class="pill" data-i18n="inDevelopment"></span><h2 data-i18n="soonLinksTitle"></h2><p data-i18n="soonLinks"></p></article>
-          </div>
+          </section>
 
-          <div id="sub-pay" class="analytics-tab" hidden>
+          <section id="sub-pay" class="analytics-tab" aria-labelledby="sec-pay-title">
+            <h2 class="section-heading" id="sec-pay-title" data-i18n="tabPay"></h2>
             <article class="panel chart-panel">
               <div class="section-title">
                 <div><h2 data-i18n="payBy"></h2><p data-i18n="payByNote"></p></div>
@@ -252,24 +319,36 @@
               <div class="section-title"><div><h2 data-i18n="payComparison"></h2><p data-i18n="payMethod"></p></div></div>
               <div id="pay-comparison"></div>
             </article>
-          </div>
+          </section>
 
-          <div id="sub-market" class="analytics-tab" hidden>
+          <section id="sub-seniority" class="analytics-tab" aria-labelledby="sec-seniority-title">
+            <h2 class="section-heading" id="sec-seniority-title" data-i18n="tabSeniority"></h2>
+            <div class="chart-grid">
+              <article class="panel chart-panel"><div class="section-title"><h2 data-i18n="seniorityDist"></h2></div><div id="seniority-dist"></div></article>
+              <article class="panel chart-panel"><div class="section-title"><h2 data-i18n="seniorityYears"></h2></div><div id="seniority-years"></div></article>
+            </div>
+            <p class="star-note"><span class="star-badge" tabindex="0" data-i18n-title="seniorityStarTip">*</span> <span data-i18n="seniorityStar"></span></p>
+          </section>
+
+          <section id="sub-market" class="analytics-tab" aria-labelledby="sec-market-title">
+            <h2 class="section-heading" id="sec-market-title" data-i18n="tabMarket"></h2>
             <div class="chart-grid">
               <article class="panel chart-panel"><div class="section-title"><h2 data-i18n="marketCity"></h2></div><div id="market-city"></div></article>
               <article class="panel chart-panel"><div class="section-title"><h2 data-i18n="marketCompany"></h2></div><div id="market-company"></div></article>
               <article class="panel chart-panel"><div class="section-title"><h2 data-i18n="marketSize"></h2></div><div id="market-size"></div></article>
               <article class="panel chart-panel"><div class="section-title"><h2 data-i18n="marketForm"></h2></div><div id="market-form"></div></article>
             </div>
-          </div>
+          </section>
 
-          <div id="sub-esco" class="analytics-tab" hidden>
+          <section id="sub-esco" class="analytics-tab" aria-labelledby="sec-esco-title">
+            <h2 class="section-heading" id="sec-esco-title" data-i18n="tabEsco"></h2>
             <article class="panel chart-panel soon"><span class="pill" data-i18n="inDevelopment"></span><h2 data-i18n="soonEscoTitle"></h2><p data-i18n="soonEsco"></p></article>
-          </div>
+          </section>
 
-          <div id="sub-forecast" class="analytics-tab" hidden>
+          <section id="sub-forecast" class="analytics-tab" aria-labelledby="sec-forecast-title">
+            <h2 class="section-heading" id="sec-forecast-title" data-i18n="tabForecast"></h2>
             <article class="panel chart-panel soon"><span class="pill" data-i18n="inDevelopment"></span><h2 data-i18n="soonForecastTitle"></h2><p data-i18n="soonForecast"></p></article>
-          </div>
+          </section>
         </div>
       </section>
 
