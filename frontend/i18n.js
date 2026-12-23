@@ -8,7 +8,7 @@ const MESSAGES = {
     filters: 'Filtre', search: 'Vyhľadávanie', searchPlaceholder: 'Názov, spoločnosť, zručnosť…', specialization: 'Špecializácia', seniority: 'Úroveň', site: 'Zdroj', allSpecializations: 'Všetky špecializácie', allLevels: 'Všetky úrovne', allSources: 'Všetky zdroje', doubtful: 'Iba sporné záznamy', reset: 'Zrušiť filtre', asideNote: 'Výsledky sa spracúvajú lokálne. Web zobrazuje posledný zverejnený súbor.',
     rankRequired: 'Požadované', rankNice: 'Výhodou', rankMode: 'Typ zručností', summary: 'Stručne o pozícii', facts: 'Požiadavky', experience: 'Prax', experienceYears: 'min. {n} r.', noExperience: 'bez praxe', education: 'Vzdelanie', edu_secondary: 'stredoškolské', edu_bachelor: 'VŠ I. stupňa', edu_master: 'VŠ II. stupňa', edu_phd: 'VŠ III. stupňa (PhD)', noSummary: 'Popis nie je k dispozícii.', technologiesSample: 'Zručnosti vo výbere', jobCount: 'Počet ponúk', postings: 'Pracovné ponuky', export: 'Export CSV ↓', more: 'Zobraziť ďalšie', footer: 'SkillMiner · Študentský tímový projekt', pipeline: 'Lokálne spracovanie → verejné výsledky', close: 'Zavrieť',
     results: 'Výsledky: {n}', empty: 'Žiadne ponuky nezodpovedajú týmto filtrom.', unspecified: 'Neuvedené', untitled: 'Bez názvu', noLocation: 'Mesto neuvedené', noLevel: 'Úroveň neuvedená', needsReview: 'Vyžaduje kontrolu', salaryNote: 'Brutto / mesiac · výstup modelu', details: 'Podrobnosti ↗',
-    required: 'Požadované zručnosti', nice: 'Výhodou', technologies: 'Technológie', quality: 'Kontrola kvality', confidence: 'Skóre pravidiel: {score}. Ide o heuristiku, nie o pravdepodobnosť správnosti.', model: 'Model:', sourceLink: 'Otvoriť zdroj ↗', localSource: 'Zdroj je lokálny testovací web; z internetu nie je dostupný.', evidence: 'Aktuálna schéma parsera zatiaľ nepodporuje dôkazové citácie.', unavailable: 'Údaje nie sú dostupné', invalidData: 'Neplatný formát údajov', loadError: 'Údaje sa nepodarilo načítať: {error}. Skúste obnoviť stránku.'
+    required: 'Požadované zručnosti', nice: 'Výhodou', technologies: 'Technológie', quality: 'Kontrola kvality', confidence: 'Skóre pravidiel: {score}. Ide o heuristiku, nie o pravdepodobnosť správnosti.', model: 'Model:', sourceLink: 'Otvoriť zdroj ↗', localSource: 'Zdroj je lokálny testovací web; z internetu nie je dostupný.', unavailable: 'Údaje nie sú dostupné', invalidData: 'Neplatný formát údajov', loadError: 'Údaje sa nepodarilo načítať: {error}. Skúste obnoviť stránku.'
   },
   en: {
     locale: 'en-GB', title: 'SkillMiner — job overview', language: 'Language', theme: 'Theme', light: 'Light', dark: 'Dark',
@@ -18,7 +18,7 @@ const MESSAGES = {
     filters: 'Filters', search: 'Search', searchPlaceholder: 'Title, company, skill…', specialization: 'Specialisation', seniority: 'Seniority', site: 'Source', allSpecializations: 'All specialisations', allLevels: 'All levels', allSources: 'All sources', doubtful: 'Flagged records only', reset: 'Reset filters', asideNote: 'Results are processed locally. This site shows the latest published dataset.',
     rankRequired: 'Required', rankNice: 'Nice to have', rankMode: 'Skill type', summary: 'About the role', facts: 'Requirements', experience: 'Experience', experienceYears: '{n}+ yrs', noExperience: 'none required', education: 'Education', edu_secondary: 'secondary', edu_bachelor: 'bachelor', edu_master: 'master', edu_phd: 'PhD', noSummary: 'No description available.', technologiesSample: 'Skills in selection', jobCount: 'Number of jobs', postings: 'Job postings', export: 'Export CSV ↓', more: 'Show more', footer: 'SkillMiner · Student team project', pipeline: 'Local processing → public results', close: 'Close',
     results: 'Results: {n}', empty: 'No jobs match these filters.', unspecified: 'Not specified', untitled: 'Untitled', noLocation: 'City not specified', noLevel: 'Level not specified', needsReview: 'Needs review', salaryNote: 'Gross / month · model output', details: 'Details ↗',
-    required: 'Required skills', nice: 'Nice-to-have skills', technologies: 'Technologies', quality: 'Quality check', confidence: 'Rule score: {score}. This is a heuristic, not a probability of correctness.', model: 'Model:', sourceLink: 'Open source ↗', localSource: 'The source is a local mock site and is not accessible online.', evidence: 'The current parser schema does not support evidence quotes yet.', unavailable: 'Data unavailable', invalidData: 'Invalid data format', loadError: 'Could not load data: {error}. Try refreshing the page.'
+    required: 'Required skills', nice: 'Nice-to-have skills', technologies: 'Technologies', quality: 'Quality check', confidence: 'Rule score: {score}. This is a heuristic, not a probability of correctness.', model: 'Model:', sourceLink: 'Open source ↗', localSource: 'The source is a local mock site and is not accessible online.', unavailable: 'Data unavailable', invalidData: 'Invalid data format', loadError: 'Could not load data: {error}. Try refreshing the page.'
   },
   uk: {
     locale: 'uk-UA', title: 'SkillMiner — огляд вакансій', language: 'Мова', theme: 'Тема', light: 'Світла', dark: 'Темна',
@@ -28,7 +28,7 @@ const MESSAGES = {
     filters: 'Фільтри', search: 'Пошук', searchPlaceholder: 'Назва, компанія, навичка…', specialization: 'Спеціалізація', seniority: 'Рівень', site: 'Джерело', allSpecializations: 'Усі спеціалізації', allLevels: 'Усі рівні', allSources: 'Усі джерела', doubtful: 'Лише сумнівні', reset: 'Скинути фільтри', asideNote: 'Результати обробляються локально. На сайті показано останній опублікований набір.',
     rankRequired: 'Обов’язкові', rankNice: 'Бажані', rankMode: 'Тип навичок', summary: 'Коротко про вакансію', facts: 'Вимоги', experience: 'Досвід', experienceYears: 'від {n} р.', noExperience: 'без досвіду', education: 'Освіта', edu_secondary: 'середня', edu_bachelor: 'бакалавр', edu_master: 'магістр', edu_phd: 'PhD', noSummary: 'Опису немає.', technologiesSample: 'Навички у вибірці', jobCount: 'Кількість вакансій', postings: 'Вакансії', export: 'Експорт CSV ↓', more: 'Показати ще', footer: 'SkillMiner · Навчальний командний проєкт', pipeline: 'Локальна обробка → публічні результати', close: 'Закрити',
     results: 'Результатів: {n}', empty: 'За цими фільтрами вакансій немає.', unspecified: 'Не вказано', untitled: 'Без назви', noLocation: 'Місто не вказано', noLevel: 'Рівень не вказано', needsReview: 'Потребує перевірки', salaryNote: 'Брутто / місяць · результат моделі', details: 'Деталі ↗',
-    required: 'Обов’язкові навички', nice: 'Бажані навички', technologies: 'Технології', quality: 'Перевірка якості', confidence: 'Оцінка правил: {score}. Це евристика, а не ймовірність правильності.', model: 'Модель:', sourceLink: 'Відкрити джерело ↗', localSource: 'Джерело — локальний мок-сайт; з інтернету недоступне.', evidence: 'Цитати-докази поки не підтримуються поточною схемою парсера.', unavailable: 'Дані недоступні', invalidData: 'Неправильний формат даних', loadError: 'Не вдалося завантажити дані: {error}. Спробуйте оновити сторінку.'
+    required: 'Обов’язкові навички', nice: 'Бажані навички', technologies: 'Технології', quality: 'Перевірка якості', confidence: 'Оцінка правил: {score}. Це евристика, а не ймовірність правильності.', model: 'Модель:', sourceLink: 'Відкрити джерело ↗', localSource: 'Джерело — локальний мок-сайт; з інтернету недоступне.', unavailable: 'Дані недоступні', invalidData: 'Неправильний формат даних', loadError: 'Не вдалося завантажити дані: {error}. Спробуйте оновити сторінку.'
   }
 };
 function readPreference(key) { try { return localStorage.getItem(key); } catch { return null; } }
@@ -49,7 +49,7 @@ const DASHBOARD_MESSAGES = {
     position: 'Position', company: 'Company', location: 'City', allLocations: 'All cities', salary: 'Salary',
     company_size: 'Company size', company_headcount: 'Employees', headcount: '{n} employees',
     allSizes: 'All sizes', small: 'Small · 1–49', medium: 'Medium · 50–249', large: 'Large · 250+', unknown: 'Unknown',
-    possibleDuplicates: 'Possible duplicates', copies: '{n} linked sources', demoLink: 'Demo link ↗',
+    showQuote: 'Show the quote from the posting', showQuotes: 'Show all quotes', hideQuotes: 'Hide quotes', possibleDuplicates: 'Possible duplicates', copies: '{n} linked sources', demoLink: 'Demo link ↗',
     salary_period: 'Pay period', month: 'month', hour: 'hour', year: 'year',
     activity: 'Vacancies over time', activityNote: 'Unique active vacancies, new listings and updates for the selected filters.',
     period: 'Time range', last7: 'Last 7 days', last30: 'Last 30 days', last90: 'Last 90 days',
@@ -75,7 +75,7 @@ const DASHBOARD_MESSAGES = {
     position: 'Pozícia', company: 'Spoločnosť', location: 'Mesto', allLocations: 'Všetky mestá', salary: 'Mzda',
     company_size: 'Veľkosť firmy', company_headcount: 'Zamestnanci', headcount: 'Počet zamestnancov: {n}',
     allSizes: 'Všetky veľkosti', small: 'Malá · 1–49', medium: 'Stredná · 50–249', large: 'Veľká · 250+', unknown: 'Neznáma',
-    possibleDuplicates: 'Možné duplikáty', copies: 'Priradené zdroje: {n}', demoLink: 'Demo odkaz ↗',
+    showQuote: 'Zobraziť citát z ponuky', showQuotes: 'Zobraziť všetky citáty', hideQuotes: 'Skryť citáty', possibleDuplicates: 'Možné duplikáty', copies: 'Priradené zdroje: {n}', demoLink: 'Demo odkaz ↗',
     salary_period: 'Obdobie mzdy', month: 'mesiac', hour: 'hodina', year: 'rok',
     activity: 'Vývoj pracovných ponúk', activityNote: 'Unikátne aktívne, nové a zmenené ponuky podľa zvolených filtrov.',
     period: 'Obdobie', last7: 'Posledných 7 dní', last30: 'Posledných 30 dní', last90: 'Posledných 90 dní',
@@ -101,7 +101,7 @@ const DASHBOARD_MESSAGES = {
     position: 'Посада', company: 'Компанія', location: 'Місто', allLocations: 'Усі міста', salary: 'Зарплата',
     company_size: 'Розмір компанії', company_headcount: 'Працівники', headcount: 'Працівників: {n}',
     allSizes: 'Усі розміри', small: 'Мала · 1–49', medium: 'Середня · 50–249', large: 'Велика · 250+', unknown: 'Невідомо',
-    possibleDuplicates: 'Можливі дублікати', copies: 'Пов’язані джерела: {n}', demoLink: 'Демопосилання ↗',
+    showQuote: 'Показати цитату з вакансії', showQuotes: 'Показати всі цитати', hideQuotes: 'Сховати цитати', possibleDuplicates: 'Можливі дублікати', copies: 'Пов’язані джерела: {n}', demoLink: 'Демопосилання ↗',
     salary_period: 'Період оплати', month: 'місяць', hour: 'година', year: 'рік',
     activity: 'Динаміка вакансій', activityNote: 'Унікальні активні, нові та змінені вакансії за вибраними фільтрами.',
     period: 'Період', last7: 'Останні 7 днів', last30: 'Останні 30 днів', last90: 'Останні 90 днів',
