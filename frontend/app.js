@@ -10,7 +10,7 @@ const dateTime = at => new Intl.DateTimeFormat(MESSAGES[language].locale, {
 }).format(at);
 const colors = ['--accent', '--blue', '--green'];
 const statePrefix = 'skillminer-history-v1-';
-const routes = {overview: 'overview', postings: 'postings', analytics: 'analytics',
+const routes = {overview: 'overview', postings: 'postings', analytics: 'analytics', insights: 'insights',
   settings: 'settings', about: 'about'};
 const filterRoutes = new Set(['overview', 'postings']);
 let pageSize = Number(restoreSelection('rows-per-page', 'skillminer-page-size'));
@@ -19,7 +19,7 @@ let preferredMode = readPreference('skillminer-mode');
 if (!['light', 'dark'].includes(preferredMode)) preferredMode = null;
 let dataset, state, baseJobs = [], visible = pageSize, selectedJob, selectedPeriod;
 let loadError, pending, mockStatus, mockRequest, listedJobs = [];
-let activeScreen;
+let activeScreen, activeSub = '';
 // Each dataset kind has its own file; jobs_real.json exists only after the team publishes real data.
 const SOURCES = {synthetic: 'data/jobs.json', real: 'data/jobs_real.json'};
 let kind = initialKind(), missing = false, loadToken = 0, rankMode = 'required';
@@ -121,6 +121,7 @@ function populateFilters() {
     }
     select.value = values.has(selected) ? selected : '';
   }
+  populateAnalyticsFilters();
 }
 
 function formatChange(field, value) {
@@ -248,12 +249,12 @@ function bars(container, entries, total) {
   }
 }
 
-function rank(jobs, groups) {
+function rank(jobs, groups, limit = 8) {
   const counts = new Map();
   for (const job of jobs) {
     for (const label of new Set(groups(job))) counts.set(label, (counts.get(label) ?? 0) + 1);
   }
-  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8);
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit);
 }
 
 const charts = new WeakMap();
@@ -419,6 +420,7 @@ function render() {
   renderMetrics(filtered);
   renderChanges(filtered);
   if (activeScreen === 'analytics') renderAnalytics(filtered);
+  if (activeScreen === 'insights') renderInsights(baseJobs.filter(analyticsMatches));
   renderPostings(filtered);
 }
 
@@ -579,10 +581,13 @@ function filtersExpanded(expanded) {
 }
 
 function showScreen(focusHeading = false) {
-  const route = location.hash.replace(/^#\/?/, '');
+  const [route, sub = ''] = location.hash.replace(/^#\/?/, '').split('/');
   const nextScreen = Object.hasOwn(routes, route) ? route : 'overview';
-  if (activeScreen === nextScreen) return;
+  const nextSub = nextScreen === 'insights' ? analyticsTab(sub) : '';
+  if (activeScreen === nextScreen && activeSub === nextSub) return;
+  const previousScreen = activeScreen, previousSub = activeSub;
   activeScreen = nextScreen;
+  activeSub = nextSub;
   const allowFilters = filterRoutes.has(activeScreen);
   $('filter-panel').hidden = $('filter-toggle').hidden = !allowFilters;
   for (const key of Object.keys(routes)) $('screen-' + key).hidden = key !== activeScreen;
@@ -594,9 +599,14 @@ function showScreen(focusHeading = false) {
   filtersExpanded(false);
   document.title = t(routes[activeScreen]) + ' · SkillMiner';
   if ($('detail').open) $('detail').close();
-  window.scrollTo(0, 0);
-  if (focusHeading) $(activeScreen + '-title').focus({preventScroll: true});
+  const screenChanged = previousScreen !== activeScreen;
+  if (screenChanged) window.scrollTo(0, 0);
+  if (focusHeading && screenChanged) $(activeScreen + '-title').focus({preventScroll: true});
   if (activeScreen === 'analytics' && state) renderAnalytics(baseJobs.filter(matches));
+  if (activeScreen === 'insights') {
+    showAnalyticsTab(screenChanged ? '' : previousSub);
+    if (state) renderInsights(baseJobs.filter(analyticsMatches));
+  }
 }
 
 function applyLanguage() {
@@ -605,6 +615,7 @@ function applyLanguage() {
   $('language').value = language;
   document.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = t(node.dataset.i18n); });
   document.querySelectorAll('[data-i18n-aria]').forEach(node => node.setAttribute('aria-label', t(node.dataset.i18nAria)));
+  document.querySelectorAll('[data-i18n-title]').forEach(node => node.setAttribute('title', t(node.dataset.i18nTitle)));
   document.querySelectorAll('[data-i18n-placeholder]').forEach(node => node.setAttribute('placeholder', t(node.dataset.i18nPlaceholder)));
   renderTheme();
   render();
@@ -709,6 +720,7 @@ function switchDataset(next) {
   loadError = null;
   selectedPeriod = null;
   visible = pageSize;
+  resetAnalyticsFilters();
   for (const id of ['search', ...filterFields]) $(id).value = '';
   $('doubtful').checked = $('duplicates').checked = false;
   if ($('detail').open) $('detail').close();
@@ -864,6 +876,7 @@ document.addEventListener('keydown', event => {
 window.addEventListener('hashchange', () => showScreen(true));
 window.addEventListener('pageshow', event => { if (event.persisted) refreshSnapshot(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshSnapshot(); });
+initAnalytics();
 showScreen();
 applyLanguage();
 restoreSnapshot();
