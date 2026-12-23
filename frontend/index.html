@@ -15,12 +15,13 @@
         ? mode : (theme === 'zive' || theme === 'dark' ? 'dark' : 'light');
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
   <script src="i18n.js?v=5" defer></script>
   <script src="interface-i18n.js?v=4" defer></script>
   <script src="jobs-model.js?v=2" defer></script>
   <script src="analytics.js?v=11" defer></script>
-  <script src="languages.js?v=2" defer></script>
+  <script src="languages.js?v=4" defer></script>
+  <script src="seniority.js?v=1" defer></script>
   <script src="app.js?v=12" defer></script>
 </head>
 <body>
@@ -228,7 +229,8 @@
               <article class="panel chart-panel lang-search">
                 <div class="section-title"><h2 data-i18n="langSearch"></h2></div>
                 <label class="lang-search-field"><span class="sr-only" data-i18n="langSearch"></span>
-                  <input id="lang-search" type="search" list="lang-suggestions" data-i18n-placeholder="langSearchPh" autocomplete="off">
+                  <input id="lang-search" type="text" list="lang-suggestions" data-i18n-placeholder="langSearchPh" autocomplete="off" spellcheck="false">
+                  <button id="lang-clear" type="button" class="lang-clear" data-i18n-aria="langClear" hidden></button>
                 </label>
                 <datalist id="lang-suggestions"></datalist>
                 <p class="empty" data-i18n="langSearchHint"></p>
