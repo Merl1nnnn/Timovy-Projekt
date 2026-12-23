@@ -25,31 +25,52 @@ class LLMError(RuntimeError):
     pass
 
 
+# A normal reply is a few hundred tokens. Without a limit the model sometimes repeats one skill until the
+# request times out ("Správa bezpečnosti", "Správa bezpečnosti", ...).
+MAX_REPLY_TOKENS = 2048
+LOOP_PENALTY = {"repeat_penalty": 1.3}  # only for the second try: it would change ordinary replies
+
+
 class OllamaClient:
-    def __init__(self, url: str, model: str, num_ctx: int = 4096, timeout: float = 600) -> None:
+    def __init__(self, url: str, model: str, num_ctx: int = 4096, timeout: float = 600,
+                 *, think: bool | None = None) -> None:
         self.name = f"ollama:{model}"
         self.url = url.rstrip("/")
         self.model = model
         self.num_ctx = num_ctx
+        self.think = think
         self.http = httpx.Client(timeout=timeout)
         self.last_prompt_tokens = 0
 
     def complete(self, system: str, messages: list[Message], schema: dict[str, Any]) -> str:
-        resp = self.http.post(f"{self.url}/api/chat", json={
-            "model": self.model,
-            "messages": [{"role": "system", "content": system}, *messages],
-            "format": schema,  # structured output: Ollama constrains generation to the JSON Schema
-            "stream": False,
-            "keep_alive": "10m",
-            "options": {"temperature": 0, "num_ctx": self.num_ctx},
-        })
+        data = self._chat(system, messages, schema, {})
+        if data.get("done_reason") == "length":
+            data = self._chat(system, messages, schema, LOOP_PENALTY)
+            if data.get("done_reason") == "length":
+                raise LLMError(f"відповідь обірвано після {MAX_REPLY_TOKENS} токенів (модель зациклилась)")
+        return data["message"]["content"]
+
+    def _chat(self, system: str, messages: list[Message], schema: dict[str, Any],
+              extra: dict[str, float]) -> dict[str, Any]:
+        try:
+            resp = self.http.post(f"{self.url}/api/chat", json={
+                "model": self.model,
+                "messages": [{"role": "system", "content": system}, *messages],
+                "format": schema,  # structured output: Ollama constrains generation to the JSON Schema
+                "stream": False,
+                **({"think": self.think} if self.think is not None else {}),
+                "keep_alive": "10m",
+                "options": {"temperature": 0, "num_ctx": self.num_ctx, "num_predict": MAX_REPLY_TOKENS} | extra,
+            })
+        except httpx.ReadTimeout:  # one slow page must not end the whole run
+            raise LLMError("Ollama не відповіла вчасно") from None
         if resp.status_code != 200:
             raise LLMError(f"Ollama HTTP {resp.status_code}: {resp.text[:300]}")
         data = resp.json()
         self.last_prompt_tokens = data.get("prompt_eval_count", 0)
         if self.last_prompt_tokens >= self.num_ctx:
             raise LLMError(f"prompt ({self.last_prompt_tokens} tok) не вміщається в num_ctx={self.num_ctx}")
-        return data["message"]["content"]
+        return data
 
 
 class ClaudeClient:

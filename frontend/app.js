@@ -10,7 +10,7 @@ const dateTime = at => new Intl.DateTimeFormat(MESSAGES[language].locale, {
 }).format(at);
 const colors = ['--accent', '--blue', '--green'];
 const statePrefix = 'skillminer-history-v1-';
-const routes = {overview: 'overview', postings: 'postings', analytics: 'analytics',
+const routes = {overview: 'overview', postings: 'postings', analytics: 'analytics', insights: 'insights',
   settings: 'settings', about: 'about'};
 const filterRoutes = new Set(['overview', 'postings']);
 let pageSize = Number(restoreSelection('rows-per-page', 'skillminer-page-size'));
@@ -390,48 +390,7 @@ function periodLabel(point) {
 }
 
 function renderActivity(jobs) {
-  $('activity-legend').replaceChildren();
-  if (!state.history.length) {
-    clearChart($('activity'), element('p', t('queueEmpty'), 'empty'));
-    return;
-  }
-  const days = Number($('period').value);
-  const anchor = Math.max(state.anchor, state.history.at(-1).at);
-  const end = (Math.floor(anchor / DAY) + 1) * DAY;
-  const start = end - days * DAY;
-  const step = (days > 30 ? 7 : 1) * DAY;
-  const series = [
-    {key: 'active', label: t('active'), color: colors[0]},
-    {key: 'added', label: t('added'), color: colors[1]},
-    {key: 'updated', label: t('updatedSeries'), color: colors[2]}
-  ];
-  for (const item of series) {
-    const key = element('span', '', 'legend-key');
-    const dot = element('span', '', 'legend-dot');
-    dot.style.setProperty('--series', 'var(' + item.color + ')');
-    key.append(dot, item.label);
-    $('activity-legend').append(key);
-  }
-  const activityChoices = countHistory(state, start, end, step, analyticsMatches);
-  if (selectedPeriod) selectedPeriod = activityChoices.find(point => point.at === selectedPeriod.at);
-  const preview = element('p', '', 'activity-selection');
-  const select = point => {
-    selectedPeriod = point;
-    visible = pageSize;
-    renderPostings(jobs);
-    location.hash = '/postings';
-  };
-  const plot = chart(activityChoices, series, {
-    zero: true, select,
-    preview: point => {
-      preview.textContent = point ? [periodLabel(point), ...series.map(item =>
-        item.label + ' ' + number(point[item.key]))].join(' · ') : '';
-    }
-  });
-  const values = chartTable([t('date'), ...series.map(item => item.label)], activityChoices.map(point => [
-    button(periodLabel(point), () => select(point)), ...series.map(item => number(point[item.key]))
-  ]));
-  clearChart($('activity'), plot, preview, values);
+  renderSkillTrend(jobs);
 }
 
 function renderPayComparison(jobs) {
@@ -451,12 +410,17 @@ function renderPayComparison(jobs) {
   }
 }
 
+function renderAnalytics() {
+  renderSkillAnalytics();
+}
+
 function render() {
   if (!state) return;
   const filtered = baseJobs.filter(matches);
   renderMetrics(filtered);
   renderChanges(filtered);
-  if (activeScreen === 'analytics') renderAnalytics(baseJobs.filter(analyticsMatches));
+  if (activeScreen === 'analytics') renderAnalytics(filtered);
+  if (activeScreen === 'insights') renderInsights(baseJobs.filter(analyticsMatches));
   renderPostings(filtered);
 }
 
@@ -481,6 +445,44 @@ function renderSalaryHistory(container, job) {
       dateTime(point.at), point.job ? salary(point.job) : '—'
     ])));
   }
+}
+
+// Skill tags; a skill with a quote from the posting is a button that shows or hides it.
+function skillTags(job, field) {
+  const tags = element('div', '', 'tags');
+  const quotes = element('ul', '', 'quotes');
+  const buttons = [];
+  job[field].forEach((skill, index) => {
+    const quote = job.skill_evidence?.[skill];
+    if (typeof quote !== 'string' || !quote) {
+      tags.append(element('span', skill, 'tag'));
+      return;
+    }
+    const item = element('li');
+    item.id = 'quote-' + field + '-' + index;
+    item.hidden = true;
+    const text = element('q', quote);
+    text.lang = job.language ?? '';
+    item.append(element('strong', skill), text);
+    quotes.append(item);
+    const tag = button(skill, () => toggle(tag, tag.getAttribute('aria-expanded') !== 'true'), 'tag tag-button');
+    tag.title = t('showQuote');
+    tag.setAttribute('aria-expanded', 'false');
+    tag.setAttribute('aria-controls', item.id);
+    tags.append(tag);
+    buttons.push([tag, item]);
+  });
+  if (!buttons.length) return [tags];
+  const all = button(t('showQuotes'), () => {
+    const show = buttons.some(([, item]) => item.hidden);
+    for (const [tag] of buttons) toggle(tag, show);
+  });
+  function toggle(tag, show) {
+    tag.setAttribute('aria-expanded', String(show));
+    buttons.find(([candidate]) => candidate === tag)[1].hidden = !show;
+    all.textContent = t(buttons.some(([, item]) => item.hidden) ? 'showQuotes' : 'hideQuotes');
+  }
+  return [tags, quotes, all];
 }
 
 function detail(job) {
@@ -522,9 +524,7 @@ function detail(job) {
   }
   for (const field of listFields) {
     if (!job[field]?.length) continue;
-    const tags = element('div', '', 'tags');
-    tags.append(...job[field].map(label => element('span', label, 'tag')));
-    box.append(element('h3', t(field)), tags);
+    box.append(element('h3', t(field)), ...skillTags(job, field));
   }
   if (job.confidence != null || job.quality_issues?.length) {
     box.append(element('h3', t('quality')), element('p', t('confidence', {score: job.confidence ?? '—'})));
@@ -583,7 +583,7 @@ function filtersExpanded(expanded) {
 function showScreen(focusHeading = false) {
   const [route, sub = ''] = location.hash.replace(/^#\/?/, '').split('/');
   const nextScreen = Object.hasOwn(routes, route) ? route : 'overview';
-  const nextSub = nextScreen === 'analytics' ? analyticsTab(sub) : '';
+  const nextSub = nextScreen === 'insights' ? analyticsTab(sub) : '';
   if (activeScreen === nextScreen && activeSub === nextSub) return;
   const previousScreen = activeScreen, previousSub = activeSub;
   activeScreen = nextScreen;
@@ -592,8 +592,7 @@ function showScreen(focusHeading = false) {
   $('filter-panel').hidden = $('filter-toggle').hidden = !allowFilters;
   for (const key of Object.keys(routes)) $('screen-' + key).hidden = key !== activeScreen;
   for (const link of $('app-nav').querySelectorAll('a[data-route]')) {
-    const current = link.dataset.route === activeScreen;
-    if (current) link.setAttribute('aria-current', 'page');
+    if (link.dataset.route === activeScreen) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   menuExpanded(false);
@@ -603,9 +602,10 @@ function showScreen(focusHeading = false) {
   const screenChanged = previousScreen !== activeScreen;
   if (screenChanged) window.scrollTo(0, 0);
   if (focusHeading && screenChanged) $(activeScreen + '-title').focus({preventScroll: true});
-  if (activeScreen === 'analytics') {
+  if (activeScreen === 'analytics' && state) renderAnalytics(baseJobs.filter(matches));
+  if (activeScreen === 'insights') {
     showAnalyticsTab(screenChanged ? '' : previousSub);
-    if (state) renderAnalytics(baseJobs.filter(analyticsMatches));
+    if (state) renderInsights(baseJobs.filter(analyticsMatches));
   }
 }
 
@@ -643,6 +643,7 @@ function showSnapshot(data, current) {
   state = current;
   baseJobs = canonicalJobs(Object.values(state.current));
   populateFilters();
+  syncAnalyticsSelection();
   render();
 }
 
@@ -707,6 +708,7 @@ async function refreshSnapshot(checkMock = true) {
 function switchDataset(next) {
   if (next === kind) return;
   kind = next;
+  resetAnalyticsDataset();
   loadToken += 1;
   savePreference('skillminer-dataset-kind', kind);
   const url = new URL(location.href);
@@ -718,9 +720,9 @@ function switchDataset(next) {
   loadError = null;
   selectedPeriod = null;
   visible = pageSize;
+  resetAnalyticsFilters();
   for (const id of ['search', ...filterFields]) $(id).value = '';
   $('doubtful').checked = $('duplicates').checked = false;
-  resetAnalyticsFilters();
   if ($('detail').open) $('detail').close();
   for (const id of ['count', 'skills', 'review', 'remote', 'change-count']) $(id).textContent = '—';
   for (const id of ['change-list', 'jobs', 'bars', 'distribution', 'pay-comparison']) $(id).replaceChildren();
@@ -734,6 +736,7 @@ function switchDataset(next) {
   populateFilters();
   restoreSnapshot();
   renderMetadata();
+  if (activeScreen === 'analytics') renderSkillAnalytics();
   refreshSnapshot();
 }
 
@@ -878,3 +881,5 @@ showScreen();
 applyLanguage();
 restoreSnapshot();
 refreshSnapshot();
+
+initSkillAnalytics();

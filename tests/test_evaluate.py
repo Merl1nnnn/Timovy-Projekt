@@ -9,7 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from scripts.evaluate import evaluate, field_equal, load_gold, prf, skill_key
+from scripts.evaluate import (evaluate, field_equal, load_gold, prf, skill_key, split_ids, totals_only,
+                              with_skill_dictionary)
 from scripts.evaluation_data import DatasetError, load_predictions, select_gold
 from scripts.evaluation_report import add_metadata, compare_reports, save_report
 
@@ -52,6 +53,19 @@ def test_evaluate_counts_skills_lists_and_fields() -> None:
     assert r["skills"]["all"] == prf(3, 1, 1)           # java, docker, selenium found; kafka extra; sql missed
     assert r["skills"]["matched_but_wrong_list"]["count"] == 1  # docker: nice in gold, required in pred
     assert r["confidence_check"]["low_confidence"]["jobs"] == 1
+
+
+def test_split_is_stable_and_disjoint() -> None:
+    ids = [str(n) for n in range(50)]
+    dev, test = split_ids(ids, "dev"), split_ids(reversed(ids), "test")
+    assert len(dev) == 30 and len(test) == 20
+    assert dev | test == split_ids(ids, "all") and not dev & test
+
+
+def test_test_split_report_hides_individual_errors() -> None:
+    report = totals_only(evaluate({"1": job(required_skills=["Java"])}, {"1": job(title="X")}))
+    assert "fields" in report and "skills" in report
+    assert "X" not in json.dumps(report) and "java" not in json.dumps(report)
 
 
 def test_load_gold_keeps_one_copy_of_control_jobs(tmp_path: Path) -> None:
@@ -242,3 +256,36 @@ def test_cli_validate_report_and_compare(tmp_path):
     report = json.loads((second / "report.json").read_text())
     assert report["comparison"]["metrics"]["coverage"]["delta"] == 0
     assert run("--out-dir", str(first)).returncode == 2
+
+
+def test_skill_dictionary_mode_compares_canonical_names() -> None:
+    gold = {"1": job(required_skills=["PowerShell", "IEC 62443", "HTML", "CSS"], nice_to_have_skills=[])}
+    raw = [{"raw": name, "source": "llm", "llm_list": "required", "skill": skill, "status": "kept",
+            "list": "required", "quote": "q"}
+           for name, skill in (("Powershell", "Powershell"), ("IEC 62443", "IEC"), ("HTML/CSS", "HTML/CSS"))]
+    pred = {"1": job(required_skills=["Powershell", "IEC", "HTML/CSS"], skills_raw=raw)}
+    # The parser's keys cut every standard to "IEC" (so IEC 62443 would also match IEC 61508) and miss HTML/CSS.
+    assert evaluate(gold, pred)["skills"]["all"]["tp"] == 2
+    scored_gold, scored_pred, coverage, key = with_skill_dictionary(gold, pred)
+    report = evaluate(scored_gold, scored_pred, key)
+    assert report["skills"]["all"] == prf(4, 0, 0)  # raw "IEC 62443" survives, "HTML/CSS" is split
+    assert coverage["pred_known_share"] == 1.0 and coverage["gold_known_share"] == 1.0
+    assert pred["1"]["required_skills"] == ["Powershell", "IEC", "HTML/CSS"]  # inputs are not changed
+
+
+def test_role_and_ai_focus_are_scored_when_the_gold_has_them() -> None:
+    gold = {"1": job(specialization="ERP/CRM", ai_focus=False), "2": job(specialization="Backend", ai_focus=True)}
+    pred = {"1": job(specialization="ERP/CRM", ai_focus=False), "2": job(specialization="Java", ai_focus=False)}
+    report = evaluate(gold, pred)
+    assert report["fields"]["specialization"]["correct"] == 1  # an old role in a prediction scores wrong
+    assert report["fields"]["ai_focus"]["correct"] == 1
+    assert "specialization" not in report["unscored_fields"]
+    plain = evaluate({"1": job()}, {"1": job()})  # gold without them: unscored, as before
+    assert "specialization" not in plain["fields"] and "specialization" in plain["unscored_fields"]
+
+
+def test_gold_roles_must_come_from_the_list(tmp_path: Path) -> None:
+    (tmp_path / "gold_a.json").write_text(json.dumps({"jobs": [job(id="1", specialization="DevOps")]}),
+                                          encoding="utf-8")
+    with pytest.raises(DatasetError):
+        load_gold(tmp_path)

@@ -14,7 +14,10 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Seniority = Literal["junior", "medior", "senior", "lead"]
 EmploymentType = Literal["full_time", "part_time", "contract"]
-Specialization = Literal["Python", "Java", "DevOps", "Data", "QA", "Frontend"]
+# Role by the main content of the duties (definitions in parser/extract.py and the annotation guide).
+Specialization = Literal["Backend", "Frontend", "Fullstack", "Mobile", "DevOps/Cloud", "Data/BI/ML", "QA/Testing",
+                         "Security", "Sysadmin/Network", "Support", "ERP/CRM", "Management/Analysis", "Other"]
+SenioritySource = Literal["title", "experience"]
 WorkplaceType = Literal["on-site", "hybrid", "remote"]
 Education = Literal["secondary", "bachelor", "master", "phd"]
 
@@ -44,8 +47,10 @@ class JobExtraction(_SalaryCheck):
     location: str | None = Field(description="City only, canonical Slovak spelling; null if fully remote")
     workplace_type: WorkplaceType
     employment_type: EmploymentType | None
-    seniority: Seniority | None
-    specialization: Specialization | None
+    specialization: Specialization | None = Field(description="Role by the main content of the duties")
+    ai_focus: bool = Field(description="AI/ML is the product or the main subject of the work, not just a tool")
+    # Quotes are not requested from the LLM: with them qwen2.5:7b lists far fewer skills (dev F1 0.50 instead
+    # of 0.61) and about a third of the quotes do not name the skill. parser/sections.py:place_skill finds them.
     required_skills: list[str] = Field(description="Short skill names (1-4 words) from the requirements")
     nice_to_have_skills: list[str] = Field(description="Short skill names marked as an advantage / a plus")
     min_experience_years: int | None = Field(description="Minimum years of required experience; null if not stated")
@@ -57,6 +62,27 @@ class JobExtraction(_SalaryCheck):
     summary: str = Field(description="2-3 sentences in English: what the job is about")
     # language is deliberately not requested from the LLM: qwen2.5:7b kept answering "Slovak" for English
     # postings (0.38-0.56 accuracy). The rule parser/normalize.py:detect_language sets the language.
+    # seniority is not requested either: the model invents a level when the title has none (0.48 accuracy
+    # on the gold set). Rules set it: from the title, otherwise from the stated years of experience.
+
+
+SkillStatus = Literal["kept", "unsupported", "experience", "too_long", "language", "trait", "empty"]
+SkillList = Literal["required", "nice"]
+
+
+class RawSkill(BaseModel):
+    """One skill as the LLM (or a rule) returned it, before any dictionary.
+
+    Canonical names are built from these after parsing (skills/), so the dictionary can change
+    without a re-parse.
+    """
+    raw: str  # exactly as returned
+    source: Literal["llm", "rule"]  # rule: human languages found by parser/rules.py
+    llm_list: SkillList | None  # the list the LLM put it in (None for rule skills)
+    skill: str | None  # after parser/normalize.py:normalize_skill
+    status: SkillStatus  # kept, or why the parser left it out
+    list: SkillList | None  # final list for kept skills
+    quote: str | None  # the page line that names it, if found
 
 
 class JobPosting(_SalaryCheck):
@@ -66,9 +92,17 @@ class JobPosting(_SalaryCheck):
     remote: bool  # true for both fully remote and hybrid work
     employment_type: EmploymentType | None
     seniority: Seniority | None
+    seniority_source: SenioritySource | None = None  # "experience": derived from the years, the title names no level
     specialization: Specialization | None
+    ai_focus: bool = False  # AI/ML is the product or the main subject of the work
     required_skills: list[str]  # required skills (technical + English/Slovak/Scrum/Communication)
     nice_to_have_skills: list[str]  # nice-to-have ("výhodou", "a plus"); never overlap with required
+    # skill -> short quote from the page that names it
+    skill_evidence: dict[str, str]
+    # Returned by the LLM but not named on the page, or only among duties, benefits or the company description.
+    unsupported_skills: list[str]
+    # Every skill the LLM returned, kept or not, with its raw spelling (input for skills/ canonicalisation).
+    skills_raw: list[RawSkill] = Field(default_factory=list)
     min_experience_years: int | None
     education: Education | None
     salary_min: int | None
