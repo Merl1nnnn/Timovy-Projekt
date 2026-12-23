@@ -5,7 +5,7 @@
  * globals ($, element, bars, rank, ...) exist, and renderAnalytics() on every update.
  */
 
-const ANALYTICS_TABS = ['overview', 'skills', 'trends', 'links', 'pay', 'market', 'esco', 'forecast'];
+const ANALYTICS_TABS = ['overview', 'lang', 'tech', 'human', 'skills', 'trends', 'links', 'pay', 'seniority', 'market', 'esco', 'forecast'];
 const analyticsFields = ['specialization', 'seniority', 'location', 'company_size'];
 const SENIORITY_ORDER = ['junior', 'medior', 'senior', 'lead'];
 const SMALL_SAMPLE = 30;
@@ -35,7 +35,25 @@ const ANALYTICS_MESSAGES = {
     soonLinksTitle: 'Skill links', soonLinks: 'Which technologies are requested together, and what usually comes next to a given set of skills.',
     soonEscoTitle: 'ESCO mapping', soonEsco: 'Coverage of the official ESCO occupations and skills, and skills that could not be mapped.',
     soonForecastTitle: 'Forecast', soonForecast: 'Demand outlook. It needs several weeks of collected history.',
-    inDevelopment: 'In development'
+    inDevelopment: 'In development',
+    humanNote: 'Preview. Needs a new parser field with the languages required from the candidate (to be agreed with the team).', humanFact: 'Key finding', humanFactText: 'English is required in — % of postings.', humanTop: 'Most requested languages', humanLevels: 'Required level', humanPick: 'Language', humanNoData: 'Data not available yet.', tabsPrev: 'Scroll tabs left', tabsNext: 'Scroll tabs right',
+    tabLang: 'Programming languages',
+    tabTech: 'Technologies',
+    tabHuman: 'Spoken languages',
+    tabSeniority: 'Seniority',
+    soonLangTitle: 'Most popular programming languages',
+    soonLang: 'Ranking of languages by demand. Needs a skill → category dictionary (to be agreed with the team).',
+    soonTechTitle: 'Frameworks, databases, cloud and tools',
+    soonTech: 'Ranking of the technical stack by popularity. Needs a skill → category dictionary (to be agreed with the team).',
+    soonHumanTitle: 'Required human languages',
+    soonHuman: 'Which languages (Slovak, English, German…) postings ask for. Needs a source field in the data (to be agreed with the team).',
+    langSearch: 'Find a language',
+    langSearchPh: 'e.g. Haskell, Elixir, Rust…',
+    langSearchHint: 'Search a rare language to see its demand, pay and related skills.',
+    seniorityDist: 'Postings by seniority',
+    seniorityYears: 'Minimum years of experience',
+    seniorityStar: '* level derived from years of experience',
+    seniorityStarTip: 'The posting names no level; it is equivalent to the position shown, based on the required years of experience.'
   },
   uk: {
     analyticsIntro: 'Навички, зарплати й попит за зібраними IT-вакансіями. Фільтр діє на всіх вкладках.',
@@ -61,7 +79,25 @@ const ANALYTICS_MESSAGES = {
     soonLinksTitle: 'Зв’язки навичок', soonLinks: 'Які технології потрібні разом і що зазвичай додається до заданого набору навичок.',
     soonEscoTitle: 'Мапінг на ESCO', soonEsco: 'Покриття офіційних професій і навичок ESCO та навички, які не вдалося зіставити.',
     soonForecastTitle: 'Прогноз', soonForecast: 'Прогноз попиту. Потрібна історія за кілька тижнів збору.',
-    inDevelopment: 'У розробці'
+    inDevelopment: 'У розробці',
+    humanNote: 'Макет. Потрібне нове поле в парсері з мовами, яких вимагають від кандидата (треба узгодити з командою).', humanFact: 'Ключовий висновок', humanFactText: 'Англійська потрібна у — % вакансій.', humanTop: 'Найзатребуваніші мови', humanLevels: 'Потрібний рівень', humanPick: 'Мова', humanNoData: 'Даних поки немає.', tabsPrev: 'Прокрутити вкладки ліворуч', tabsNext: 'Прокрутити вкладки праворуч',
+    tabLang: 'Мови програмування',
+    tabTech: 'Технології',
+    tabHuman: 'Мови спілкування',
+    tabSeniority: 'Рівень (seniority)',
+    soonLangTitle: 'Найпопулярніші мови програмування',
+    soonLang: 'Рейтинг мов за попитом. Потрібен словник «навичка → категорія» (треба узгодити з командою).',
+    soonTechTitle: 'Фреймворки, бази даних, хмара й інструменти',
+    soonTech: 'Рейтинг технічного стеку за популярністю. Потрібен словник «навичка → категорія» (треба узгодити з командою).',
+    soonHumanTitle: 'Потрібні мови спілкування',
+    soonHuman: 'Які мови (словацька, англійська, німецька…) вимагають вакансії. Потрібне окреме поле в даних (треба узгодити з командою).',
+    langSearch: 'Знайти мову',
+    langSearchPh: 'напр. Haskell, Elixir, Rust…',
+    langSearchHint: 'Знайдіть рідкісну мову, щоб побачити попит, зарплату й суміжні навички.',
+    seniorityDist: 'Вакансії за рівнем',
+    seniorityYears: 'Мінімальний досвід, років',
+    seniorityStar: '* рівень визначено за роками досвіду',
+    seniorityStarTip: 'У вакансії рівень не вказано; вона еквівалентна показаній позиції за вимогою до років досвіду.'
   },
   sk: {
     analyticsIntro: 'Zručnosti, mzdy a dopyt v zozbieraných IT ponukách. Filter platí pre všetky záložky.',
@@ -87,7 +123,25 @@ const ANALYTICS_MESSAGES = {
     soonLinksTitle: 'Väzby zručností', soonLinks: 'Ktoré technológie sa vyžadujú spolu a čo zvyčajne pribudne k danej sade zručností.',
     soonEscoTitle: 'Mapovanie na ESCO', soonEsco: 'Pokrytie oficiálnych povolaní a zručností ESCO a zručnosti, ktoré sa nepodarilo priradiť.',
     soonForecastTitle: 'Prognóza', soonForecast: 'Výhľad dopytu. Vyžaduje históriu z niekoľkých týždňov zberu.',
-    inDevelopment: 'V príprave'
+    inDevelopment: 'V príprave',
+    humanNote: 'Náhľad. Vyžaduje nové pole v parseri s jazykmi požadovanými od kandidáta (dohodnúť s tímom).', humanFact: 'Kľúčové zistenie', humanFactText: 'Angličtina sa vyžaduje v — % ponúk.', humanTop: 'Najžiadanejšie jazyky', humanLevels: 'Požadovaná úroveň', humanPick: 'Jazyk', humanNoData: 'Údaje zatiaľ nie sú k dispozícii.', tabsPrev: 'Posunúť záložky doľava', tabsNext: 'Posunúť záložky doprava',
+    tabLang: 'Programovacie jazyky',
+    tabTech: 'Technológie',
+    tabHuman: 'Jazykové znalosti',
+    tabSeniority: 'Seniorita',
+    soonLangTitle: 'Najpopulárnejšie programovacie jazyky',
+    soonLang: 'Rebríček jazykov podľa dopytu. Vyžaduje slovník zručnosť → kategória (dohodnúť s tímom).',
+    soonTechTitle: 'Frameworky, databázy, cloud a nástroje',
+    soonTech: 'Rebríček technického stacku podľa popularity. Vyžaduje slovník zručnosť → kategória (dohodnúť s tímom).',
+    soonHumanTitle: 'Požadované jazyky',
+    soonHuman: 'Aké jazyky (slovenčina, angličtina, nemčina…) ponuky vyžadujú. Vyžaduje samostatné pole v dátach (dohodnúť s tímom).',
+    langSearch: 'Nájsť jazyk',
+    langSearchPh: 'napr. Haskell, Elixir, Rust…',
+    langSearchHint: 'Vyhľadajte zriedkavý jazyk a uvidíte dopyt, mzdu a súvisiace zručnosti.',
+    seniorityDist: 'Ponuky podľa seniority',
+    seniorityYears: 'Minimálna prax v rokoch',
+    seniorityStar: '* úroveň odvodená z rokov praxe',
+    seniorityStarTip: 'Ponuka úroveň neuvádza; zodpovedá zobrazenej pozícii podľa požadovaných rokov praxe.'
   }
 };
 for (const [code, messages] of Object.entries(ANALYTICS_MESSAGES)) Object.assign(MESSAGES[code], messages);
@@ -122,20 +176,7 @@ function resetAnalyticsFilters() {
   for (const id of [...analyticsFields, 'form']) $('a-' + id).value = '';
 }
 
-function filterSummary(count) {
-  const parts = [t(kind === 'real' ? 'dataReal' : 'dataMock')];
-  for (const field of analyticsFields) {
-    const value = $('a-' + field).value;
-    if (value) parts.push(field === 'company_size' ? t(value) : value);
-  }
-  if ($('a-form').value) parts.push(t($('a-form').value === 'remote' ? 'remoteOnly' : 'officeOnly'));
-  parts.push(t('sampleOf', {n: number(count)}));
-  return parts.join(' · ');
-}
-
 function updateAnalyticsSummary(jobs) {
-  $('a-summary').textContent = filterSummary(jobs.length);
-  $('a-count').textContent = t('sampleOf', {n: number(jobs.length)});
   const warning = $('a-sample');
   warning.hidden = jobs.length >= SMALL_SAMPLE;
   warning.textContent = jobs.length ? t('sampleSmall', {n: number(jobs.length)}) : t('sampleNone');
@@ -151,11 +192,16 @@ function medianPay(jobs) {
   return {value: median(amounts), n: amounts.length};
 }
 
+// Sections with their own script (languages.js, seniority.js) register here, so each can live on its own branch.
+const analyticsSections = [];
+function registerAnalyticsSection(render, init) {
+  analyticsSections.push({render, init});
+}
+
 function renderAnalytics(jobs) {
   updateAnalyticsSummary(jobs);
-  const renderers = {overview: renderOverview, skills: renderSkills, trends: renderTrends,
-    pay: renderPay, market: renderMarket};
-  renderers[activeSub]?.(jobs);
+  for (const render of [renderOverview, renderSkills, renderTrends, renderPay, renderMarket]) render(jobs);
+  for (const section of analyticsSections) section.render(jobs);
 }
 
 function renderOverview(jobs) {
@@ -234,19 +280,39 @@ function renderMarket(jobs) {
   bars($('market-form'), rank(jobs, job => [t(job.remote ? 'remoteOnly' : 'officeOnly')]), jobs.length);
 }
 
-// Called from app.js showScreen(): marks the active tab everywhere and keeps the sticky bar in view.
-function showAnalyticsTab(previousTab) {
-  for (const tab of ANALYTICS_TABS) $('sub-' + tab).hidden = tab !== activeSub;
-  for (const link of document.querySelectorAll('[data-sub]')) {
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function markActiveTab() {
+  for (const link of document.querySelectorAll('#analytics-tabs [data-sub]')) {
     if (link.dataset.sub === activeSub) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  $('analytics-subnav').hidden = activeScreen !== 'analytics';
-  $('nav-analytics').classList.toggle('is-parent', activeScreen === 'analytics' && activeSub !== 'overview');
-  if (previousTab && previousTab !== activeSub) {
-    const top = $('analytics-tabs').getBoundingClientRect().top + scrollY;
-    if (scrollY > top) window.scrollTo(0, top);
+  const nav = document.querySelector('#analytics-tabs .tabs'), active = nav.querySelector('[aria-current]');
+  if (active) {
+    const left = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+    nav.scrollTo({left, behavior: reducedMotion() ? 'auto' : 'smooth'});
   }
+}
+
+function scrollToSection(tab) {
+  $('sub-' + tab).scrollIntoView({behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start'});
+}
+
+// Called from app.js showScreen(): old per-tab links (#/analytics/pay) scroll to the matching section.
+function showAnalyticsTab(previousTab) {
+  markActiveTab();
+  if (activeSub !== 'overview' || previousTab) requestAnimationFrame(() => scrollToSection(activeSub));
+}
+
+// Highlights the tab whose section is currently under the sticky bar.
+let tabLockUntil = 0, tabLockTimer = 0;
+function updateActiveTabFromScroll() {
+  if (activeScreen !== 'analytics' || Date.now() < tabLockUntil) return;
+  const line = $('analytics-tabs').getBoundingClientRect().bottom + 30;
+  let current = ANALYTICS_TABS[0];
+  for (const tab of ANALYTICS_TABS) if ($('sub-' + tab).getBoundingClientRect().top <= line) current = tab;
+  if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) current = ANALYTICS_TABS.at(-1);
+  if (current !== activeSub) { activeSub = current; markActiveTab(); }
 }
 
 function initAnalytics() {
@@ -258,12 +324,70 @@ function initAnalytics() {
     if (state) renderAnalytics(baseJobs.filter(analyticsMatches));
   };
   $('a-edit').onclick = () => {
-    window.scrollTo({top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    $('analytics-filters').scrollIntoView({behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start'});
     $('a-specialization').focus({preventScroll: true});
   };
   $('pay-group').onchange = () => { if (state) renderAnalytics(baseJobs.filter(analyticsMatches)); };
-  // Show the filter summary inside the sticky bar once the full filter has scrolled out of view.
-  new IntersectionObserver(([entry]) => {
-    $('analytics-tabs').classList.toggle('is-compact', !entry.isIntersecting);
-  }).observe($('analytics-filters'));
+  for (const link of document.querySelectorAll('#analytics-tabs [data-sub]')) {
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      activeSub = link.dataset.sub;
+      markActiveTab();
+      tabLockUntil = Infinity;
+      clearTimeout(tabLockTimer);
+      tabLockTimer = setTimeout(() => { tabLockUntil = 0; }, 1500);
+      scrollToSection(activeSub);
+      history.replaceState(null, '', activeSub === 'overview' ? '#/analytics' : '#/analytics/' + activeSub);
+    });
+  }
+  // Keep the clicked tab highlighted until its smooth scroll ends (short sections at the page bottom can't reach the top).
+  window.addEventListener('scrollend', () => { if (tabLockUntil === Infinity) { clearTimeout(tabLockTimer); tabLockTimer = setTimeout(() => { tabLockUntil = 0; }, 150); } });
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; updateActiveTabFromScroll(); });
+  }, {passive: true});
+  for (const section of analyticsSections) section.init?.();
+  initTabsScroller();
+}
+
+// Horizontal tab bar: arrows and edge fades show that more tabs exist; wheel and mouse drag scroll it.
+function initTabsScroller() {
+  const scroller = $('tabs-scroller'), nav = scroller.querySelector('.tabs');
+  const update = () => {
+    scroller.classList.toggle('can-left', nav.scrollLeft > 4);
+    scroller.classList.toggle('can-right', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4);
+  };
+  const step = direction => nav.scrollBy({left: direction * nav.clientWidth * 0.6, behavior: reducedMotion() ? 'auto' : 'smooth'});
+  $('tabs-prev').onclick = () => step(-1);
+  $('tabs-next').onclick = () => step(1);
+  nav.addEventListener('scroll', update, {passive: true});
+  window.addEventListener('resize', update);
+  nav.addEventListener('wheel', event => {
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    const atStart = nav.scrollLeft <= 0 && delta < 0, atEnd = nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 1 && delta > 0;
+    if (nav.scrollWidth <= nav.clientWidth || atStart || atEnd) return;
+    event.preventDefault();
+    nav.scrollLeft += delta;
+  }, {passive: false});
+  let startX = 0, startLeft = 0, dragging = false, moved = false;
+  nav.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    dragging = true; moved = false; startX = event.clientX; startLeft = nav.scrollLeft;
+  });
+  window.addEventListener('pointermove', event => {
+    if (!dragging) return;
+    const dx = event.clientX - startX;
+    if (!moved && Math.abs(dx) < 5) return;
+    moved = true;
+    nav.classList.add('is-dragging');
+    nav.scrollLeft = startLeft - dx;
+  });
+  window.addEventListener('pointerup', () => { dragging = false; nav.classList.remove('is-dragging'); });
+  nav.addEventListener('click', event => {
+    if (moved) { event.preventDefault(); event.stopImmediatePropagation(); moved = false; }
+  }, true);
+  nav.addEventListener('dragstart', event => event.preventDefault());
+  update();
 }

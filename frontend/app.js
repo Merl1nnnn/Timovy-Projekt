@@ -592,7 +592,7 @@ function showScreen(focusHeading = false) {
   $('filter-panel').hidden = $('filter-toggle').hidden = !allowFilters;
   for (const key of Object.keys(routes)) $('screen-' + key).hidden = key !== activeScreen;
   for (const link of $('app-nav').querySelectorAll('a[data-route]')) {
-    const current = link.dataset.route === activeScreen && (activeScreen !== 'analytics' || activeSub === 'overview');
+    const current = link.dataset.route === activeScreen;
     if (current) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
@@ -606,9 +606,6 @@ function showScreen(focusHeading = false) {
   if (activeScreen === 'analytics') {
     showAnalyticsTab(screenChanged ? '' : previousSub);
     if (state) renderAnalytics(baseJobs.filter(analyticsMatches));
-  } else {
-    $('analytics-subnav').hidden = true;
-    $('nav-analytics').classList.remove('is-parent');
   }
 }
 
@@ -618,6 +615,7 @@ function applyLanguage() {
   $('language').value = language;
   document.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = t(node.dataset.i18n); });
   document.querySelectorAll('[data-i18n-aria]').forEach(node => node.setAttribute('aria-label', t(node.dataset.i18nAria)));
+  document.querySelectorAll('[data-i18n-title]').forEach(node => node.setAttribute('title', t(node.dataset.i18nTitle)));
   document.querySelectorAll('[data-i18n-placeholder]').forEach(node => node.setAttribute('placeholder', t(node.dataset.i18nPlaceholder)));
   renderTheme();
   render();
